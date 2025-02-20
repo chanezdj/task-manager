@@ -5,9 +5,13 @@ import { loginAction } from "@/actions/auth";
 export function useLogin() {
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState(false); // Ajout du loader
 
     const handleLogin = async (email: string, password: string) => {
+        setLoading(true); // Commence le chargement
         const response = await loginAction(email, password);
+        setLoading(false); // Arrête le chargement après la réponse
+
         if (response?.success) {
             router.push("/dashboard");
         } else {
@@ -15,5 +19,5 @@ export function useLogin() {
         }
     };
 
-    return { handleLogin, error };
+    return { handleLogin, error, loading };
 }

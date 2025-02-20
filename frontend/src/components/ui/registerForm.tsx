@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+
 import { useRegister } from "@/hooks/useRegister";
 import EmailInput from "./inputs/EmailInput";
 import PasswordInput from "./inputs/PasswordInput";
@@ -7,17 +7,28 @@ import AuthImage from "./AuthImage";
 import DjezzyLogo from "@/components/ui/DjezzyLogo";
 import Link from "next/link";
 import Button from "./Button";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signUpSchema, SignUpFormInputs } from "@/lib/definitions/authShema";
+
+
 
 export default function RegisterForm() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const { handleRegister, error } = useRegister();
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        handleRegister(email, password, confirmPassword);
-    };
+    const { handleRegister, error,loading } = useRegister();
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+      } = useForm<SignUpFormInputs>({
+        resolver: zodResolver(signUpSchema),
+      });
+    
+      // Fonction exécutée lors de la soumission
+      const onSubmit = (data:SignUpFormInputs) => {
+        handleRegister(data.email, data.password, data.confirmPassword);
+      };
 
     return (
         <main className="h-screen flex items-center justify-center">
@@ -32,13 +43,16 @@ export default function RegisterForm() {
                     <DjezzyLogo/>
                     <h2 className="text-2xl font-bold mb-4 mt-10">SIGN UP</h2>
                     <p className="text-gray-500 text-sm mb-6">Create an account to access the platform</p>
-                    {error && <p className="error-text">{error}</p>}
+                    {error && <p className="text-red-500 text-sm">{error}</p>}
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <EmailInput value={email} onChange={(e) => setEmail(e.target.value)} />
-                        <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} />
-                        <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm Password" />
-                        <Button  type="submit"  label={"Sign Up"}/>
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                        <EmailInput {...register("email")} error={errors.email?.message}/>
+                        
+                        <PasswordInput {...register("password")}error={errors.password?.message}/>
+                      
+                        <PasswordInput {...register("confirmPassword")}error={errors.confirmPassword?.message}  />
+                       
+                        <Button  type="submit"  label={"Sign Up"} loading={loading} disabled={loading}/>
                     </form>
                     <div className="text-sm text-gray-600 mt-2">
                     Already have an account?<Link href="/login" className="text-red-500 hover:underline"> Sign In</Link>
