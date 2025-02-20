@@ -10,6 +10,8 @@ Route::get('/user', function (Request $request) {
 
 
 
-include("./auth_api.php");
+require_once base_path('routes/auth_api.php');
+
+
 
 
