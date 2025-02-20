@@ -7,15 +7,15 @@ export async function middleware(request: NextRequest)  {
   const { pathname } = request.nextUrl;
 
   const isAuthenticated = await checkSession();
-  console.log("isAuthenticated:", isAuthenticated); // <-- Ajoute ceci
+  console.log("isAuthenticated:", isAuthenticated);
 
   if (isAuthenticated) {
-    if (pathname === "/login") {
+    if (pathname === "/login" || pathname==="/register") {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
     return NextResponse.next();
   } else {
-    if (pathname === "/login") {
+    if (pathname === "/login"|| pathname==="/register") {
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL("/login", request.url));

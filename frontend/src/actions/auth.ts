@@ -2,10 +2,10 @@
 
 import { cookies } from "next/headers";
 
-import axiosClient, { setAuthToken } from "@/api/axiosClient";
+import  { setAuthToken } from "@/api/axiosClient";
 import { authApi } from "@/api/endPoints/auth";
 
-export async function loginAction(email, password) {
+export async function loginAction(email:string , password :string) {
   try {
     const response = await authApi.login({ email, password });
 
@@ -34,18 +34,26 @@ export async function loginAction(email, password) {
     }
 
     return { success: false, error: "Token not received" };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.message || "Une erreur est survenue.",
-    };
+  } catch (error:unknown) {
+    let errorMessage = "Une erreur est survenue.";
+
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+  
+    if (typeof error === "object" && error !== null && "response" in error) {
+      const axiosError = error as { response?: { data?: { message?: string } } };
+      errorMessage = axiosError.response?.data?.message || errorMessage;
+    }
+  
+    return { success: false, error: errorMessage };
   }
 }
 
 export async function checkSession() {
   console.log("🔍 Vérification de la session...");
   const cookieStore = await cookies();
-  let token = cookieStore.get("auth_token");
+  const token = cookieStore.get("auth_token");
   console.log("token", token);
 //   if (!token) {
 //     console.log("⚠️ Aucun token trouvé, l'utilisateur est déconnecté.");
@@ -58,7 +66,7 @@ export async function checkSession() {
     console.log("✅ Données de l'utilisateur :", response.data);
     return response.data;
   } catch (error) {
-    console.log("❌ Impossible de récupérer les données utilisateur.");
+    console.log("❌ Impossible de récupérer les données utilisateur.",error);
     return null;
   }
 }
@@ -103,7 +111,7 @@ export async function refreshToken() {
   }
 }
 
-export async function registerAction(email, password) {
+export async function registerAction(email:string, password:string) {
   try {
     const response = await authApi.register({
       email,
@@ -135,12 +143,29 @@ export async function registerAction(email, password) {
     }
 
     return { success: false, error: "Token not received" };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.message || "Une erreur est survenue.",
-    };
+  } catch (error: unknown) {
+    let errorMessage = "Une erreur est survenue.";
+  
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+  
+    if (typeof error === "object" && error !== null && "response" in error) {
+      const axiosError = error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
+      const { data } = axiosError.response || {};
+  
+      if (data?.errors) {
+        // Extraire toutes les erreurs sous forme de liste
+        const detailedErrors = Object.values(data.errors).flat().join(" | ");
+        return { success: false, error: detailedErrors };
+      }
+  
+      return { success: false, error: data?.message || "Erreur inconnue du serveur." };
+    }
+  
+    return { success: false, error: errorMessage };
   }
+  
 }
 
 export async function logoutAction() {
