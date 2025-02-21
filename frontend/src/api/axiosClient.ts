@@ -44,7 +44,7 @@ axiosClient.interceptors.request.use(
   }
 );
 
-export function setAuthToken(token) {
+export function setAuthToken(token :string | null) {
   if (token) {
     axiosClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
   } else {

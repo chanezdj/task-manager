@@ -54,16 +54,17 @@ export async function checkSession() {
   console.log("🔍 Vérification de la session...");
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token");
-  console.log("token", token);
-//   if (!token) {
-//     console.log("⚠️ Aucun token trouvé, l'utilisateur est déconnecté.");
-//     return null;
-//   }
+  //console.log("token", token);
+   if (!token) {
+     console.log("⚠️ Aucun token trouvé, l'utilisateur est déconnecté.");
+     return null;
+   }
+
 
   try {
     const response = await authApi.checkUser();
-    console.log("response", response); // Si 401, l'intercepteur se déclenche
-    console.log("✅ Données de l'utilisateur :", response.data);
+    //console.log("response", response); // Si 401, l'intercepteur se déclenche
+    //console.log("✅ Données de l'utilisateur :", response.data);
     return response.data;
   } catch (error) {
     console.log("❌ Impossible de récupérer les données utilisateur.",error);

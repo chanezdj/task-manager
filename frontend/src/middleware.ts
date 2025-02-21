@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest)  {
   const { pathname } = request.nextUrl;
 
   const isAuthenticated = await checkSession();
-  console.log("isAuthenticated:", isAuthenticated);
+  
 
   if (isAuthenticated) {
     if (pathname === "/login" || pathname==="/register") {
