@@ -12,7 +12,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const Button: React.FC<ButtonProps> = ({ label,loading, className, ...props }) => {
   return (
     <button
-      className={`w-full bg-red-500 text-white p-2 rounded hover:bg-red-600 ${className}`}
+      className={` bg-red-500 text-white p-2 rounded hover:bg-red-600 ${className}`}
       {...props}
       disabled={loading || props.disabled}
     >

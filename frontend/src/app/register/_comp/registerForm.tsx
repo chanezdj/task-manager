@@ -1,15 +1,17 @@
 "use client";
 
-import { useRegister } from "@/hooks/useRegister";
-import EmailInput from "./inputs/EmailInput";
-import PasswordInput from "./inputs/PasswordInput";
-import AuthImage from "./AuthImage";
+
+import { useRegister } from "@/app/register/view-model";
+import EmailInput from "@/components/ui/inputs/EmailInput";
+import PasswordInput from "@/components/ui/inputs/PasswordInput";
+import AuthImage from "@/components/ui/AuthImage";
 import DjezzyLogo from "@/components/ui/DjezzyLogo";
+
 import Link from "next/link";
-import Button from "./Button";
+import Button from "@/components/ui/Button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signUpSchema, SignUpFormInputs } from "@/lib/definitions/authShema";
+import { signUpSchema, SignUpFormInputs } from "@/app/register/model";
 
 
 
@@ -52,7 +54,7 @@ export default function RegisterForm() {
                       
                         <PasswordInput {...register("confirmPassword")}error={errors.confirmPassword?.message}  />
                        
-                        <Button  type="submit"  label={"Sign Up"} loading={loading} disabled={loading}/>
+                        <Button  type="submit"  label={"Sign Up"} loading={loading} disabled={loading} className="w-full"/>
                     </form>
                     <div className="text-sm text-gray-600 mt-2">
                     Already have an account?<Link href="/login" className="text-red-500 hover:underline"> Sign In</Link>

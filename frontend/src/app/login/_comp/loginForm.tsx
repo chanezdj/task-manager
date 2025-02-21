@@ -1,14 +1,14 @@
 "use client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, SignInFormInputs } from "@/lib/definitions/authShema";
-import { useLogin } from "@/hooks/useLogin";
-import EmailInput from "./inputs/EmailInput";
-import PasswordInput from "./inputs/PasswordInput";
-import AuthImage from "./AuthImage";
-import DjezzyLogo from "./DjezzyLogo";
+import { signInSchema, SignInFormInputs } from "@/app/login/model";
+import { useLogin } from "@/app/login/view-model";
+import EmailInput from "@/components/ui/inputs/EmailInput";
+import PasswordInput from "@/components/ui/inputs/PasswordInput";
+import AuthImage from "@/components/ui/AuthImage";
+import DjezzyLogo from "@/components/ui/DjezzyLogo";
 import Link from "next/link";
-import Button from "./Button";
+import Button from "@/components/ui/Button";
 
 
 export default function LoginForm() {
@@ -53,7 +53,7 @@ export default function LoginForm() {
             <PasswordInput {...register("password")} error={errors.password?.message} />
            
             {/* Bouton de soumission */}
-            <Button type="submit" label={"Sign In"} loading={loading} disabled={loading} />
+            <Button type="submit" label={"Sign In"} loading={loading} disabled={loading}  className="w-full"/>
           </form>
 
           <div className="text-sm text-gray-600 mt-2">
