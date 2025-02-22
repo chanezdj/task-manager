@@ -7,10 +7,13 @@ import { authApi } from "@/api/endPoints/auth";
 
 export async function loginAction(email:string , password :string) {
   try {
+    console.log("je suis dans login action ");
     const response = await authApi.login({ email, password });
+    console.log("appel api");
 
     const accessToken = response.data.data.token.access_token;
     const refreshToken = response.data.data.token.refresh_token;
+      console.log("accessToken",accessToken);
 
     if (accessToken && refreshToken) {
       const cookieStore = await cookies();

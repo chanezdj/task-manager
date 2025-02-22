@@ -99,15 +99,15 @@ class AuthController extends Controller
     /**
      * Get authenticated user
      */
-    public function me(): JsonResponse
-    {
-        return response()->json([
-            'success' => true,
-            'statusCode' => 200,
-            'message' => 'Authenticated user info.',
-            'data' => new UserResource(Auth::user()),
-        ], 200);
-    }
+    // public function me(): JsonResponse
+    // {
+    //     return response()->json([
+    //         'success' => true,
+    //         'statusCode' => 200,
+    //         'message' => 'Authenticated user info.',
+    //         'data' => new UserResource(Auth::user()),
+    //     ], 200);
+    // }
 
     /**
      * Refresh token
