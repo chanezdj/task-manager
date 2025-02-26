@@ -9,8 +9,16 @@ export async function listUsersAction() {
     console.log("✅ Liste des utilisateurs récupérée :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
-    console.error("❌ Erreur lors de la récupération des utilisateurs :", error);
-    return { success: false, error: error.response?.data?.message || "Erreur lors du chargement des utilisateurs." };
+    console.error(
+      "❌ Erreur lors de la récupération des utilisateurs :",
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors du chargement des utilisateurs.",
+    };
   }
 }
 // Récupérer un utilisateur par ID
@@ -21,8 +29,16 @@ export async function getUserByIdAction(id: number | string) {
     console.log("✅ Utilisateur récupéré :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
-    console.error(`❌ Erreur lors de la récupération de l'utilisateur ${id} :`, error);
-    return { success: false, error: error.response?.data?.message || "Erreur lors de la récupération de l'utilisateur." };
+    console.error(
+      `❌ Erreur lors de la récupération de l'utilisateur ${id} :`,
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors de la récupération de l'utilisateur.",
+    };
   }
 }
 
@@ -33,8 +49,16 @@ export async function listRolesAction() {
     console.log("✅ Liste desrolesrécupérée :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
-    console.error("❌ Erreur lors de la récupération des utilisateurs :", error);
-    return { success: false, error: error.response?.data?.message || "Erreur lors du chargement des utilisateurs." };
+    console.error(
+      "❌ Erreur lors de la récupération des utilisateurs :",
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors du chargement des utilisateurs.",
+    };
   }
 }
 
@@ -45,8 +69,16 @@ export async function updateUserAction(id: number | string, userData: object) {
     console.log("✅ Utilisateur mis à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
-    console.error(`❌ Erreur lors de la mise à jour de l'utilisateur ${id} :`, error);
-    return { success: false, error: error.response?.data?.message || "Erreur lors de la mise à jour de l'utilisateur." };
+    console.error(
+      `❌ Erreur lors de la mise à jour de l'utilisateur ${id} :`,
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors de la mise à jour de l'utilisateur.",
+    };
   }
 }
 
@@ -57,7 +89,15 @@ export async function deleteUserAction(id: number | string) {
     console.log("✅ Utilisateur supprimé.");
     return { success: true };
   } catch (error) {
-    console.error(`❌ Erreur lors de la suppression de l'utilisateur ${id} :`, error);
-    return { success: false, error: error.response?.data?.message || "Erreur lors de la suppression de l'utilisateur." };
+    console.error(
+      `❌ Erreur lors de la suppression de l'utilisateur ${id} :`,
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors de la suppression de l'utilisateur.",
+    };
   }
 }

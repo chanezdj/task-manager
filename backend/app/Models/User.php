@@ -51,6 +51,11 @@ class User extends Authenticatable
 {
     return $this->belongsToMany(Role::class)->withPivot('user_type');
 }
+public function service()
+{
+    return $this->belongsTo(Service::class);
+}
+
 
     
 

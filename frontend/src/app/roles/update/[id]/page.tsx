@@ -1,6 +1,6 @@
 "use client";
-import UpdateRoleForm from "@/app/roles/_comp/UpdateRoleForm";
+import RoleFormPage from "@/app/roles/_comp/RoleForm";
 
 export default function UpdateUserPage() {
-  return <UpdateRoleForm />;
+  return <RoleFormPage />;
 }

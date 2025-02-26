@@ -12,18 +12,25 @@ const axiosClient = axios.create({
 
 // Intercepteur pour rafraîchir le token en cas d'erreur 401
 axiosClient.interceptors.response.use(
-  (response) => response, // Si tout va bien, on retourne la réponse normalement
+  (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
-        console.log("🔄 Token expiré, tentative de rafraîchissement...");
-        const newToken = await refreshToken();
+    const originalRequest = error.config;
 
-        if (newToken) {
-            console.log("✅ Token rafraîchi, re-tentative de la requête...");
-            setAuthToken(newToken);
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      console.log("🔄 Token expiré, tentative de rafraîchissement...");
 
-            return axiosClient(error.config); // Re-tente la requête avec le nouveau token
-        }
+      originalRequest._retry = true; // Empêche la boucle infinie
+
+      const newToken = await refreshToken();
+
+      if (newToken) {
+        console.log("✅ Token rafraîchi, re-tentative de la requête...");
+
+        originalRequest.headers.Authorization = `Bearer ${newToken}`; // Applique immédiatement pour cette requête
+        setAuthToken(newToken); // Met à jour les cookies pour les prochaines requêtes
+
+        return axiosClient(originalRequest); // Réessaie avec le bon token
+      }
     }
     return Promise.reject(error);
   }
@@ -44,7 +51,7 @@ axiosClient.interceptors.request.use(
   }
 );
 
-export function setAuthToken(token :string | null) {
+export function setAuthToken(token: string | null) {
   if (token) {
     axiosClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
   } else {
