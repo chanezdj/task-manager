@@ -17,7 +17,6 @@ export default function UpdateUserForm() {
     handleSubmit,
     onSubmit,
     setValue,
-    values,
     selectedRoles,
     allRoles,
     isLoading,
@@ -27,11 +26,6 @@ export default function UpdateUserForm() {
   } = useUpdateUser();
 
   // Affichage des erreurs globales
-  const globalErrors = Object.keys(errors).map((key) => (
-    <p key={key} className="text-red-600">
-      {errors[key]?.message}
-    </p>
-  ));
 
   // Affichage des données envoyées
   //console.log("Erreurs actuelles : ", errors);
@@ -40,10 +34,10 @@ export default function UpdateUserForm() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Modifier l'utilisateur</h1>
+      <h1 className="text-2xl font-bold mb-4">Update User</h1>
 
       {isLoading ? (
-        <p>Chargement des données...</p>
+        <p>loading...</p>
       ) : (
         <form
           onSubmit={handleSubmit((data) => {
@@ -51,19 +45,16 @@ export default function UpdateUserForm() {
             onSubmit(data);
           })}
         >
-          {/* Affichage des erreurs globales */}
-          <div className="space-y-2">{globalErrors}</div>
-
-          {/* Prénom */}
+          {/* firstname */}
           <div>
             <label htmlFor="firstname" className="block font-medium mb-1">
-              Prénom
+              firstname
             </label>
             <Input
               id="firstname"
               {...register("firstname")}
               name="firstname"
-              placeholder="Prénom"
+              placeholder="firstname"
               autoComplete="given-name"
             />
             {errors.firstname && (
@@ -74,13 +65,13 @@ export default function UpdateUserForm() {
           {/* Nom */}
           <div>
             <label htmlFor="lastname" className="block font-medium mb-1">
-              Nom
+              lastname
             </label>
             <Input
               id="lastname"
               {...register("lastname")}
               name="lastname"
-              placeholder="Nom"
+              placeholder="lastname"
               autoComplete="family-name"
             />
             {errors.lastname && (
@@ -91,13 +82,13 @@ export default function UpdateUserForm() {
           {/* Poste */}
           <div>
             <label htmlFor="position" className="block font-medium mb-1">
-              Poste
+              Position
             </label>
             <Input
               id="position"
               {...register("position")}
               name="position"
-              placeholder="Poste"
+              placeholder="Position"
               autoComplete="organization-title"
             />
             {errors.position && (
@@ -111,8 +102,8 @@ export default function UpdateUserForm() {
               Service :
             </label>
             <Select
-              onValueChange={(value) => setValue("service_id", value)} // ✅ Convertir en string
-              defaultValue={selectedService} // ✅ Convertir en string
+              onValueChange={(value) => setValue("service_id", Number(value))}
+              value={selectedService ? String(selectedService) : ""} // Correction ici
               name="service_id"
             >
               <SelectTrigger id="service_id">
@@ -120,7 +111,7 @@ export default function UpdateUserForm() {
               </SelectTrigger>
               <SelectContent>
                 {allServices.map((service) => (
-                  <SelectItem key={service.id} value={service.id}>
+                  <SelectItem key={service.id} value={String(service.id)}>
                     {service.name}
                   </SelectItem>
                 ))}
@@ -177,7 +168,7 @@ export default function UpdateUserForm() {
             className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700"
             disabled={false}
           >
-            Mettre à jour l'utilisateur
+            Update users
           </button>
         </form>
       )}

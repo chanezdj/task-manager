@@ -1,9 +1,16 @@
 export type User = {
+  id: number;
+  registration_number: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+  position: string;
+  service?: {
     id: number;
-    email: string;
-    roles: string[];
+    name: string;
+  };
+  roles: { id: number; name: string }[];
 };
-
 
 import { z } from "zod";
 

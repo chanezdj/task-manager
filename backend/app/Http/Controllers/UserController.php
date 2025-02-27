@@ -17,7 +17,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::with('roles')->paginate(20);
+        $users = User::with('service','roles')->paginate(20);
     
         return UserResource::collection($users);
     }
@@ -47,7 +47,7 @@ public function show($id)
             Log::info('User Found:', [$user]);
 
             // Mise à jour des informations utilisateur
-            $user->update($request->only(['name', 'email', 'password']));
+            $user->update($request->only(['firstname', 'lastname', 'position', 'service_id', 'email']));
 
             // Mise à jour des rôles
             if ($request->has('roles')) {

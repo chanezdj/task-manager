@@ -29,7 +29,10 @@ class UserResource extends JsonResource
             ]),
 
             // Optionnel : Inclure les détails du service si nécessaire
-            'service' => new ServiceResource($this->whenLoaded('service')),
+            'service' => $this->whenLoaded('service', fn() => [
+                'id' => $this->service->id,
+                'name' => $this->service->name,
+            ]),
         ];
 
     }

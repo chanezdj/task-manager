@@ -62,7 +62,7 @@ export function useUpdateUser() {
       firstname: "",
       lastname: "",
       position: "",
-      service_id: 2,
+      service_id: undefined,
       email: "",
       roles: [],
     },
@@ -70,7 +70,6 @@ export function useUpdateUser() {
 
   const selectedRoles = watch("roles");
   const selectedService = watch("service_id");
-  const values = watch();
 
   useEffect(() => {
     async function fetchData() {
@@ -91,7 +90,7 @@ export function useUpdateUser() {
         setValue("lastname", userData.lastname);
         setValue("position", userData.position);
         setValue("service_id", userData.service_id);
-        console.log("User service_id récupéré :", userData.service_id);
+        //console.log("User service_id récupéré :", userData.service_id);
 
         setValue("email", userData.email);
         setValue(
@@ -101,7 +100,7 @@ export function useUpdateUser() {
         setAllServices(serviceData);
         setAllRoles(rolesData);
       } catch (err) {
-        console.error("Erreur lors du chargement des données :", err);
+        //console.error("Erreur lors du chargement des données :", err);
       } finally {
         setIsLoading(false);
       }
@@ -137,7 +136,7 @@ export function useUpdateUser() {
     isLoading,
     allServices,
     selectedService,
-    values,
+
     errors,
   };
 }
