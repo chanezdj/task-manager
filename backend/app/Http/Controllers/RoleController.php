@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RoleRequest;
 use App\Http\Resources\RoleResource;
 use App\Models\Permission;
 use App\Models\Role;
@@ -17,7 +18,7 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = Role::with('permissions')->get();
+        $roles = Role::with('permissions')->paginate(20);
         return RoleResource::collection($roles);
     }
 
@@ -39,21 +40,8 @@ class RoleController extends Controller
     /**
      * Crée un nouveau rôle et lui assigne des permissions
      */
-    public function store(Request $request)
+    public function store(RoleRequest $request)
     {
-        Log::info('Create Role Request:', $request->all());
-
-        // Validation des données
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255|unique:roles,name',
-            'permissions' => 'nullable|array',
-            'permissions.*' => 'exists:permissions,id'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         try {
             $role = Role::create(['name' => $request->name]);
 
@@ -71,25 +59,10 @@ class RoleController extends Controller
     /**
      * Met à jour un rôle et ses permissions
      */
-    public function update(Request $request, $id)
+    public function update(RoleRequest $request, $id)
     {
-        Log::info('Update Role Request:', $request->all());
-
-        // Validation des données
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255|unique:roles,name,' . $id,
-            'permissions' => 'nullable|array',
-            'permissions.*' => 'exists:permissions,id'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         try {
             $role = Role::findOrFail($id);
-            Log::info('Role Found:', [$role]);
-
             $role->update(['name' => $request->name]);
 
             if ($request->has('permissions')) {

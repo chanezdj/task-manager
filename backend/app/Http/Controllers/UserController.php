@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -16,7 +17,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::with('roles')->get();
+        $users = User::with('roles')->paginate(20);
     
         return UserResource::collection($users);
     }
@@ -26,7 +27,7 @@ class UserController extends Controller
 public function show($id)
 {
     try {
-        $user = User::with('roles')->findOrFail($id);
+        $user = User::with('roles', 'service')->findOrFail($id);
         return new UserResource($user);
     } catch (ModelNotFoundException $e) {
         return response()->json(['error' => 'User not found'], 404);
@@ -39,23 +40,8 @@ public function show($id)
     /**
      * Mettre à jour un utilisateur et ses rôles.
      */
-    public function update(Request $request, $id)
+    public function update(UserRequest $request, $id)
     {
-        Log::info('Update User Request:', $request->all());
-
-        // Validation des données
-        $validator = Validator::make($request->all(), [
-           // 'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:users,email,' . $id,
-            'password' => 'sometimes|string|min:6',
-            'roles' => 'nullable|array',
-            'roles.*' => 'exists:roles,id'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         try {
             $user = User::findOrFail($id);
             Log::info('User Found:', [$user]);
@@ -70,10 +56,9 @@ public function show($id)
 
             return response()->json(['message' => 'User updated successfully', 'user' => $user]);
         } catch (ModelNotFoundException $e) {
-            Log::error('User Not Found:', ['userId' => $id]);
             return response()->json(['error' => 'User not found'], 404);
         } catch (\Exception $e) {
-            Log::error('Exception:', [$e->getMessage()]);
+         
             return response()->json(['error' => 'An error occurred while updating the user'], 500);
         }
     }

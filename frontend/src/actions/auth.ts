@@ -2,10 +2,11 @@
 
 import { cookies } from "next/headers";
 
-import  { setAuthToken } from "@/api/axiosClient";
+import { setAuthToken } from "@/api/axiosClient";
 import { authApi } from "@/api/endPoints/auth";
+import { SignUpFormInputs } from "@/app/register/model";
 
-export async function loginAction(email:string , password :string) {
+export async function loginAction(email: string, password: string) {
   try {
     console.log("je suis dans login action ");
     const response = await authApi.login({ email, password });
@@ -13,7 +14,7 @@ export async function loginAction(email:string , password :string) {
 
     const accessToken = response.data.data.token.access_token;
     const refreshToken = response.data.data.token.refresh_token;
-      console.log("accessToken",accessToken);
+    console.log("accessToken", accessToken);
 
     if (accessToken && refreshToken) {
       const cookieStore = await cookies();
@@ -37,18 +38,20 @@ export async function loginAction(email:string , password :string) {
     }
 
     return { success: false, error: "Token not received" };
-  } catch (error:unknown) {
+  } catch (error: unknown) {
     let errorMessage = "Une erreur est survenue.";
 
     if (error instanceof Error) {
       errorMessage = error.message;
     }
-  
+
     if (typeof error === "object" && error !== null && "response" in error) {
-      const axiosError = error as { response?: { data?: { message?: string } } };
+      const axiosError = error as {
+        response?: { data?: { message?: string } };
+      };
       errorMessage = axiosError.response?.data?.message || errorMessage;
     }
-  
+
     return { success: false, error: errorMessage };
   }
 }
@@ -58,11 +61,10 @@ export async function checkSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token");
   //console.log("token", token);
-   if (!token) {
-     console.log("⚠️ Aucun token trouvé, l'utilisateur est déconnecté.");
-     return null;
-   }
-
+  if (!token) {
+    console.log("⚠️ Aucun token trouvé, l'utilisateur est déconnecté.");
+    return null;
+  }
 
   try {
     const response = await authApi.checkUser();
@@ -70,7 +72,7 @@ export async function checkSession() {
     //console.log("✅ Données de l'utilisateur :", response.data);
     return response.data;
   } catch (error) {
-    console.log("❌ Impossible de récupérer les données utilisateur.",error);
+    console.log("❌ Impossible de récupérer les données utilisateur.", error);
     return null;
   }
 }
@@ -115,11 +117,16 @@ export async function refreshToken() {
   }
 }
 
-export async function registerAction(email:string, password:string) {
+export async function registerAction(data: SignUpFormInputs) {
   try {
     const response = await authApi.register({
-      email,
-      password,
+      registration_number: data.registration_number,
+      firstname: data.firstname,
+      lastname: data.lastname,
+      position: data.position,
+      service_id: data.service_id,
+      email: data.email,
+      password: data.password,
     });
 
     const accessToken = response.data.data.token.access_token;
@@ -149,27 +156,33 @@ export async function registerAction(email:string, password:string) {
     return { success: false, error: "Token not received" };
   } catch (error: unknown) {
     let errorMessage = "Une erreur est survenue.";
-  
+
     if (error instanceof Error) {
       errorMessage = error.message;
     }
-  
+
     if (typeof error === "object" && error !== null && "response" in error) {
-      const axiosError = error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
+      const axiosError = error as {
+        response?: {
+          data?: { message?: string; errors?: Record<string, string[]> };
+        };
+      };
       const { data } = axiosError.response || {};
-  
+
       if (data?.errors) {
         // Extraire toutes les erreurs sous forme de liste
         const detailedErrors = Object.values(data.errors).flat().join(" | ");
         return { success: false, error: detailedErrors };
       }
-  
-      return { success: false, error: data?.message || "Erreur inconnue du serveur." };
+
+      return {
+        success: false,
+        error: data?.message || "Erreur inconnue du serveur.",
+      };
     }
-  
+
     return { success: false, error: errorMessage };
   }
-  
 }
 
 export async function logoutAction() {

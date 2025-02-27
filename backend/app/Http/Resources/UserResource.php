@@ -16,11 +16,20 @@ class UserResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'registration_number' => $this->registration_number,
+            'firstname' => $this->firstname,
+            'lastname' => $this->lastname,
+            'position' => $this->position,
+            'service_id' => $this->service_id,
             'email' => $this->email,
+
             'roles' => $this->roles->map(fn($role) => [
                 'id' => $role->id,
                 'name' => $role->name
-            ])
+            ]),
+
+            // Optionnel : Inclure les détails du service si nécessaire
+            'service' => new ServiceResource($this->whenLoaded('service')),
         ];
 
     }

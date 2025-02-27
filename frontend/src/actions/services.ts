@@ -4,9 +4,8 @@ import { UserApi } from "@/api/endPoints/service";
 
 export async function listServiceAction() {
   try {
-    console.log("📋 Récupération de la liste des services...");
     const response = await UserApi.list();
-    console.log("✅ Liste des services récupérée :", response.data);
+
     return { success: true, data: response.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des services :", error);
@@ -21,9 +20,8 @@ export async function listServiceAction() {
 // Récupérer un utilisateur par ID
 export async function getServiceByIdAction(id: number | string) {
   try {
-    console.log(`🔍 Récupération de l'service avec ID ${id}...`);
     const response = await UserApi.show(id);
-    console.log("✅ service récupéré :", response.data);
+
     return { success: true, data: response.data };
   } catch (error) {
     console.error(

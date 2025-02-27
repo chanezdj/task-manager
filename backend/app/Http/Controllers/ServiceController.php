@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ServiceRequest;
 use App\Http\Resources\ServiceResource;
 use App\Models\Service;
 use App\Models\User;
+use GuzzleHttp\Psr7\ServerRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -12,21 +14,11 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 class ServiceController extends Controller
 {
     public function index(){
-        $services= Service::with('users')->get();
+        $services= Service::with('users')->paginate(20);
         return ServiceResource::collection($services);
     }
-    public function store(Request $request)
+    public function store(ServiceRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255|unique:services,name',
-            'users' => 'nullable|array',
-            'users.*' => 'exists:users,id',
-        ]);
-    
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-    
         try {
             $service = Service::create(['name' => $request->name]);
     
@@ -58,18 +50,8 @@ class ServiceController extends Controller
     /**
      * Met à jour un service et ses users
      */
-    public function update(Request $request, $id)
+    public function update(ServiceRequest $request, $id)
 {
-    $validator = Validator::make($request->all(), [
-        'name' => 'sometimes|string|max:255|unique:services,name,' . $id,
-        'users' => 'nullable|array',
-        'users.*' => 'exists:users,id',
-    ]);
-
-    if ($validator->fails()) {
-        return response()->json(['errors' => $validator->errors()], 422);
-    }
-
     try {
         $service = Service::findOrFail($id);
 

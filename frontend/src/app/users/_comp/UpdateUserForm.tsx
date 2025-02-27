@@ -1,6 +1,15 @@
 import { useUpdateUser } from "@/app/users/view-model";
 import EmailInput from "@/components/ui/inputs/EmailInput";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function UpdateUserForm() {
   const {
@@ -8,11 +17,26 @@ export default function UpdateUserForm() {
     handleSubmit,
     onSubmit,
     setValue,
+    values,
     selectedRoles,
     allRoles,
     isLoading,
     errors,
+    selectedService,
+    allServices,
   } = useUpdateUser();
+
+  // Affichage des erreurs globales
+  const globalErrors = Object.keys(errors).map((key) => (
+    <p key={key} className="text-red-600">
+      {errors[key]?.message}
+    </p>
+  ));
+
+  // Affichage des données envoyées
+  //console.log("Erreurs actuelles : ", errors);
+
+  //console.log("Form data submitted: ", register("firstname")); // Affiche les données envoyées (pour la validation)
 
   return (
     <div className="p-6">
@@ -21,13 +45,105 @@ export default function UpdateUserForm() {
       {isLoading ? (
         <p>Chargement des données...</p>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Champ Email Modifiable */}
+        <form
+          onSubmit={handleSubmit((data) => {
+            //console.log("handleSubmit appelé avec :", data);
+            onSubmit(data);
+          })}
+        >
+          {/* Affichage des erreurs globales */}
+          <div className="space-y-2">{globalErrors}</div>
+
+          {/* Prénom */}
           <div>
-            <EmailInput {...register("email")} error={errors.email?.message} />
+            <label htmlFor="firstname" className="block font-medium mb-1">
+              Prénom
+            </label>
+            <Input
+              id="firstname"
+              {...register("firstname")}
+              name="firstname"
+              placeholder="Prénom"
+              autoComplete="given-name"
+            />
+            {errors.firstname && (
+              <p className="text-red-600">{errors.firstname.message}</p>
+            )}
           </div>
 
-          {/* Liste des Rôles avec Checkbox ShadCN */}
+          {/* Nom */}
+          <div>
+            <label htmlFor="lastname" className="block font-medium mb-1">
+              Nom
+            </label>
+            <Input
+              id="lastname"
+              {...register("lastname")}
+              name="lastname"
+              placeholder="Nom"
+              autoComplete="family-name"
+            />
+            {errors.lastname && (
+              <p className="text-red-600">{errors.lastname.message}</p>
+            )}
+          </div>
+
+          {/* Poste */}
+          <div>
+            <label htmlFor="position" className="block font-medium mb-1">
+              Poste
+            </label>
+            <Input
+              id="position"
+              {...register("position")}
+              name="position"
+              placeholder="Poste"
+              autoComplete="organization-title"
+            />
+            {errors.position && (
+              <p className="text-red-600">{errors.position.message}</p>
+            )}
+          </div>
+
+          {/* Service */}
+          <div>
+            <label htmlFor="service_id" className="block font-medium mb-2">
+              Service :
+            </label>
+            <Select
+              onValueChange={(value) => setValue("service_id", value)} // ✅ Convertir en string
+              defaultValue={selectedService} // ✅ Convertir en string
+              name="service_id"
+            >
+              <SelectTrigger id="service_id">
+                <SelectValue placeholder="Sélectionner un service" />
+              </SelectTrigger>
+              <SelectContent>
+                {allServices.map((service) => (
+                  <SelectItem key={service.id} value={service.id}>
+                    {service.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {errors.service_id && (
+              <p className="text-red-600">{errors.service_id.message}</p>
+            )}
+          </div>
+
+          {/* Email */}
+          <div>
+            <EmailInput
+              id="email"
+              {...register("email")}
+              name="email"
+              error={errors.email?.message}
+              autoComplete="email"
+            />
+          </div>
+
+          {/* Rôles */}
           <div>
             <p className="block font-medium mb-2">Rôles :</p>
             <ul className="space-y-2">
@@ -51,12 +167,15 @@ export default function UpdateUserForm() {
                 </li>
               ))}
             </ul>
-            {errors.roles && <p className="text-red-600">{errors.roles.message}</p>}
+            {errors.roles && (
+              <p className="text-red-600">{errors.roles.message}</p>
+            )}
           </div>
 
           <button
             type="submit"
             className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700"
+            disabled={false}
           >
             Mettre à jour l'utilisateur
           </button>
