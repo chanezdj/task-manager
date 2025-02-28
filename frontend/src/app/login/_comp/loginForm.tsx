@@ -8,7 +8,7 @@ import PasswordInput from "@/components/ui/inputs/PasswordInput";
 import AuthImage from "@/components/ui/AuthImage";
 import DjezzyLogo from "@/components/ui/DjezzyLogo";
 import Link from "next/link";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/Buttonl";
 
 
 export default function LoginForm() {

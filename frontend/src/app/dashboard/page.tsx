@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { checkSession, logoutAction } from "@/actions/auth";
 import {  User,userSchema } from "@/lib/definitions/ModelUser";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/Buttonl";
 export default function Dashboard() {
     const [user, setUser] = useState<User | null>(null);
 

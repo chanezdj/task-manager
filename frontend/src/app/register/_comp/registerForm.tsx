@@ -14,7 +14,7 @@ import {
 import AuthImage from "@/components/ui/AuthImage";
 import DjezzyLogo from "@/components/ui/DjezzyLogo";
 import Link from "next/link";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/Buttonl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpFormInputs } from "@/app/register/model";
