@@ -8,13 +8,13 @@ import { SignUpFormInputs } from "@/app/register/model";
 
 export async function loginAction(email: string, password: string) {
   try {
-    console.log("je suis dans login action ");
+    //console.log("je suis dans login action ");
     const response = await authApi.login({ email, password });
-    console.log("appel api");
+    //console.log("appel api");
 
     const accessToken = response.data.data.token.access_token;
     const refreshToken = response.data.data.token.refresh_token;
-    console.log("accessToken", accessToken);
+    //console.log("accessToken", accessToken);
 
     if (accessToken && refreshToken) {
       const cookieStore = await cookies();
@@ -55,67 +55,7 @@ export async function loginAction(email: string, password: string) {
     return { success: false, error: errorMessage };
   }
 }
-
-export async function checkSession() {
-  console.log("🔍 Vérification de la session...");
-  const cookieStore = await cookies();
-  const token = cookieStore.get("auth_token");
-  //console.log("token", token);
-  if (!token) {
-    console.log("⚠️ Aucun token trouvé, l'utilisateur est déconnecté.");
-    return null;
-  }
-
-  try {
-    const response = await authApi.checkUser();
-    //console.log("response", response); // Si 401, l'intercepteur se déclenche
-    //console.log("✅ Données de l'utilisateur :", response.data);
-    return response.data;
-  } catch (error) {
-    console.log("❌ Impossible de récupérer les données utilisateur.", error);
-    return null;
-  }
-}
-
-export async function refreshToken() {
-  const cookieStore = await cookies();
-  const refresh_token = cookieStore.get("refresh_token");
-
-  if (!refresh_token) return null;
-
-  try {
-    const response = await authApi.refresh({
-      refresh_token: refresh_token.value,
-    });
-
-    const newAccessToken = response.data.data.access_token;
-    const newRefreshToken = response.data.data.refresh_token;
-
-    if (newAccessToken && newRefreshToken) {
-      cookieStore.set("auth_token", newAccessToken, {
-        httpOnly: true,
-        secure: true,
-        path: "/",
-        maxAge: 60 * 60,
-      });
-
-      cookieStore.set("refresh_token", newRefreshToken, {
-        httpOnly: true,
-        secure: true,
-        path: "/",
-        maxAge: 60 * 60 * 24 * 7,
-      });
-
-      setAuthToken(newAccessToken);
-
-      return newAccessToken;
-    }
-  } catch (error) {
-    console.error("Erreur de rafraîchissement du token", error);
-    logoutAction();
-    return null;
-  }
-}
+//
 
 export async function registerAction(data: SignUpFormInputs) {
   try {
@@ -182,6 +122,63 @@ export async function registerAction(data: SignUpFormInputs) {
     }
 
     return { success: false, error: errorMessage };
+  }
+}
+export async function checkSession() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token");
+
+  if (!token) {
+    return await refreshToken();
+  }
+
+  try {
+    const response = await authApi.checkUser();
+    return response.data;
+  } catch (error) {
+    if (error.response?.status === 401) {
+      return await refreshToken();
+    }
+    return null;
+  }
+}
+
+export async function refreshToken() {
+  const cookieStore = await cookies();
+  const refresh_token = cookieStore.get("refresh_token");
+
+  if (!refresh_token) return null;
+
+  try {
+    const response = await authApi.refresh({
+      refresh_token: refresh_token.value,
+    });
+    const newAccessToken = response.data.data.access_token;
+    const newRefreshToken = response.data.data.refresh_token;
+
+    if (newAccessToken && newRefreshToken) {
+      cookieStore.set("auth_token", newAccessToken, {
+        httpOnly: true,
+        secure: true,
+        path: "/",
+        maxAge: 60 * 60,
+      });
+
+      cookieStore.set("refresh_token", newRefreshToken, {
+        httpOnly: true,
+        secure: true,
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7,
+      });
+
+      setAuthToken(newAccessToken);
+
+      return newAccessToken;
+    }
+  } catch (error) {
+    console.error("Erreur de rafraîchissement du token", error);
+    logoutAction();
+    return null;
   }
 }
 
