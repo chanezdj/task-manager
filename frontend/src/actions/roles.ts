@@ -83,7 +83,7 @@ export async function createRoleAction(RoleData: {
   permissions?: number[];
 }) {
   try {
-    console.log("🆕 Création d'un Role...");
+    console.log("🆕 Création d'un Role avec les données :", RoleData);
     const response = await UserApi.createrole(RoleData);
     console.log("✅ Role créé :", response.data);
     return { success: true, data: response.data };

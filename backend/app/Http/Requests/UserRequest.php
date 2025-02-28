@@ -22,11 +22,11 @@ class UserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'sometimes|email|unique:users,email,' . $this->route('id'),
+            'email' => 'sometimes|email|unique:users,email,' . ($this->route('id') ?? 'NULL'),
             'password' => 'sometimes|string|min:8',
             'roles' => 'nullable|array',
             'roles.*' => 'exists:roles,id',
-            'registration_number' => 'sometimes|string|unique:users,registration_number,' . $this->route('id'),
+            'registration_number' => 'sometimes|string|unique:users,registration_number,' . ($this->route('id') ?? 'NULL'),
             'firstname' => 'sometimes|string|max:255',
             'lastname' => 'sometimes|string|max:255',
             'position' => 'sometimes|string|max:255',
