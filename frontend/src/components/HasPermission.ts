@@ -17,5 +17,6 @@ export default function HasPermission({
   const permissionsArray = Array.isArray(permissions)
     ? permissions
     : Object.values(permissions);
+  console.log("permissions", permissionsArray);
   return permissionsArray.includes(permission) ? children : null;
 }

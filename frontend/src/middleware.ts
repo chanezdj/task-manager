@@ -14,16 +14,17 @@ export async function middleware(request: NextRequest) {
   }
 
   const userPermissions = sessionData.permissions || [];
+  const userPermissionsArray = Object.values(sessionData.permissions);
 
   // Vérifier l'accès à certaines pages
   if (pathname.startsWith("/users/update/")) {
-    if (!userPermissions.includes("edit-user")) {
+    if (!userPermissionsArray.includes("edit-user")) {
       return NextResponse.redirect(new URL("/users", request.url));
     }
   }
-
+  
   if (pathname.startsWith("/roles/update/")) {
-    if (!userPermissions.includes("edit-role")) {
+    if (!userPermissionsArray.includes("edit-role")) {
       return NextResponse.redirect(new URL("/roles", request.url));
     }
   }
