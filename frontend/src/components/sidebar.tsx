@@ -1,72 +1,39 @@
-import Image from "next/image";
-import Link from "next/link";
-import { Home, Users, Layers, ShieldCheck, Grid } from "lucide-react";
+import { Home, Users, Layers, ShieldCheck, Grid, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import DjezzyLogo from "./ui/DjezzyLogo";
-import { ReactNode } from "react";
 
-export function Sidebar() {
+export function Sidebar({ isOpen }: { isOpen: boolean }) {
   return (
-    <aside className="w-64 min-h-screen bg-white border-r shadow-sm flex flex-col">
-      {/* Box pour Logo et Nom (même style que la Navbar) */}
-      <div className="h-16 bg-white border-b flex items-center justify-center gap-3 shadow-sm px-4">
-        <DjezzyLogo />
-
-        <span className="text-xl font-bold text-gray-800">Taskapp</span>
+    <aside className={cn(
+      "h-screen bg-gray-100 shadow-sm flex flex-col  dark:bg-gray-900 transition-all h-screen transition-all duration-300",
+      isOpen ? "w-52" : "w-16"
+    )}>
+      {/* Logo + Task App sur une seule ligne */}
+      <div className="h-16 flex items-center px-4 space-x-14   ">
+        <DjezzyLogo className="w-8 h-8   " />
+        <span className={cn("text-lg font-bold transition-opacity duration-300", !isOpen && "opacity-0 hidden")}>
+          Task App
+        </span>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex flex-col gap-2 p-4">
-        <SidebarItem
-          href="/dashboard"
-          icon={<Home className="w-6 h-6" />}
-          label=" Home "
-        />
-        <SidebarItem
-          href="/dashboard"
-          icon={<Grid className="w-6 h-6" />}
-          label="Dashboard"
-        />
-        <SidebarItem
-          href="/users"
-          icon={<Users className="w-6 h-6" />}
-          label="Users"
-        />
-        <SidebarItem
-          href="/services"
-          icon={<Layers className="w-6 h-6" />}
-          label="Services"
-        />
-        <SidebarItem
-          href="/roles"
-          icon={<ShieldCheck className="w-6 h-6" />}
-          label="Roles"
-        />
+      <nav className="flex flex-col gap-2 p-3 mt-4">
+        <SidebarItem href="/dashboard" icon={<Home />} label="Home" isOpen={isOpen} />
+        <SidebarItem href="/dashboard" icon={<Grid />} label="Dashboard" isOpen={isOpen} />
+        <SidebarItem href="/users" icon={<Users />} label="Users" isOpen={isOpen} />
+        <SidebarItem href="/services" icon={<Layers />} label="Services" isOpen={isOpen} />
+        <SidebarItem href="/roles" icon={<ShieldCheck />} label="Roles" isOpen={isOpen} />
       </nav>
     </aside>
   );
 }
 
-/* Composant réutilisable pour les liens */
-function SidebarItem({
-  href,
-  icon,
-  label,
-}: {
-  href: string;
-  icon: ReactNode;
-  label: string;
-}) {
+function SidebarItem({ href, icon, label, isOpen }: any) {
   return (
-    <Link
-      href={href}
-      className={cn(
-        "flex items-center gap-3 p-3 rounded-md transition-colors",
-        "hover:bg-gray-100 text-gray-700 font-medium hover:text-red-500"
-      )}
-    >
+    <Link href={href} className={cn("flex items-center font-bold gap-3 p-2.5 rounded-md", 
+      "hover:bg-gray-200 dark:hover:bg-transparent", !isOpen && "justify-center")}>
       {icon}
-      <span className="text-base">{label}</span>
+      {isOpen && <span>{label}</span>}
     </Link>
   );
 }

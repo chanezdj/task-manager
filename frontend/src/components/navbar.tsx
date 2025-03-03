@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, usePathname } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import avatar from "@/assets/images/avatar.png";
 import { Button } from "@/components/ui/Button";
@@ -9,40 +10,81 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation";
-import { Bell, Search, LogOut, Settings } from "lucide-react";
+import { Bell, LogOut, Settings, ChevronRight, Sun, Moon, Menu, PanelLeft } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
+import Link from "next/link";
+import { useTheme } from "next-themes";
 
-export function Navbar() {
+const getBreadcrumbs = (pathname: string) => {
+  const pathSegments = pathname.split("/").filter((seg) => seg);
+  return pathSegments.map((seg, index) => {
+    const href = "/" + pathSegments.slice(0, index + 1).join("/");
+    return {
+      name: seg.charAt(0).toUpperCase() + seg.slice(1),
+      href,
+    };
+  });
+};
+
+interface NavbarProps {
+  isSidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+}
+
+export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const breadcrumbs = getBreadcrumbs(pathname);
+  const { theme, setTheme } = useTheme();
 
   const handleLogout = async () => {
     await logoutAction();
-
     router.push("/login");
   };
 
   return (
-    <header className="h-16 bg-white border-b flex items-center justify-between px-6 shadow-sm">
-      {/* Barre de recherche */}
-      <div className="relative flex items-center">
-        <Search className="absolute left-3 w-5 h-5 text-red-500" />
-        <Input
-          type="text"
-          placeholder="Search..."
-          className="w-[300px] md:w-[400px] pl-10 border-red-500"
-        />
+    <header className="w-full flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-900">
+      {/* Bouton Menu pour le Sidebar + Breadcrumb */}
+      <div className="flex items-center gap-4">
+      <button
+  onClick={() => setSidebarOpen(!isSidebarOpen)}
+  className="p-2 rounded-md transition-all 
+    active:bg-gray-200 dark:active:bg-gray-200 
+    hover:bg-gray-100 dark:hover:bg-gray-200"
+>
+  <PanelLeft className="w-6 h-6 text-gray-600 dark:text-gray-200" />
+</button>
+
+
+
+        {/* Breadcrumbs */}
+        <nav className="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white">
+          <Link href="/dashboard" className="text-red-500 hover:underline">Home</Link>
+          {breadcrumbs.length > 0 && <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />}
+          {breadcrumbs.map((item, index) => (
+            <div key={index} className="flex items-center gap-2">
+              <Link href={item.href} className="hover:underline">{item.name}</Link>
+              {index < breadcrumbs.length - 1 && <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />}
+            </div>
+          ))}
+        </nav>
       </div>
 
-      {/* Icône notification + Profil */}
+      {/* Icônes et profil */}
       <div className="flex items-center gap-4">
-        {/* Icône Notification */}
-        <Button variant="ghost" className="p-3 min-w-[50px] min-h-[50px]">
-          <Bell className="!w-6 !h-6 text-gray-600 hover:text-gray-800" />
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="p-3 min-w-[50px] min-h-[50px]"
+        >
+          {theme === "light" ? <Sun className="w-6 h-6 text-gray-600 dark:text-gray-200" /> : <Moon className="w-6 h-6 text-gray-600 dark:text-gray-200" />}
         </Button>
 
-        {/* Avatar avec menu déroulant */}
+        <Button variant="ghost" className="p-3 min-w-[50px] min-h-[50px]">
+          <Bell className="!w-6 !h-6 text-gray-600 dark:text-gray-200 hover:text-gray-800 dark:hover:text-white" />
+        </Button>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="cursor-pointer">
@@ -50,13 +92,9 @@ export function Navbar() {
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem>
-              <Settings className="w-5 h-5 mr-2 " /> Settings
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleLogout}>
-              <LogOut className="w-5 h-5 mr-2 " /> Logout
-            </DropdownMenuItem>
+          <DropdownMenuContent align="end" className="w-48 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
+            <DropdownMenuItem><Settings className="w-5 h-5 mr-2" /> Settings</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}><LogOut className="w-5 h-5 mr-2" /> Logout</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
