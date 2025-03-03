@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { listUsersAction, updateUserAction, deleteUserAction } from "@/actions/users"; // Add updateUserAction and deleteUserAction
-import { User } from "@/app/users/model";
+import { useUserAction } from "@/app/users/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
 import { MoreVertical, Search, ChevronDown, Edit, Trash } from "lucide-react";
@@ -21,85 +19,20 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { useRouter } from 'next/navigation'; // Import the useRouter hook for navigation
+import HasPermission from "@/components/HasPermission";
 
 export default function UsersTable() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Column visibility state
-  const [visibleColumns, setVisibleColumns] = useState({
-    registration_number: true,
-    firstname: true,
-    lastname: true,
-    email: true,
-    position: true,
-    service: true,
-    roles: true,
-  });
-
-  const router = useRouter(); // For navigation
-
-  // Fetching users
-  useEffect(() => {
-    async function fetchUsers() {
-      setLoading(true);
-      const result = await listUsersAction();
-
-      if (result.success && Array.isArray(result.data.data)) {
-        setUsers(result.data.data);
-        setFilteredUsers(result.data.data);
-      } else {
-        setError(result.error || "Invalid data received.");
-      }
-
-      setLoading(false);
-    }
-    fetchUsers();
-  }, []);
-
-  // Filter users based on search
-  useEffect(() => {
-    if (!search) {
-      setFilteredUsers(users);
-    } else {
-      const lowercasedSearch = search.toLowerCase();
-      setFilteredUsers(
-        users.filter(
-          (user) =>
-            user.firstname.toLowerCase().includes(lowercasedSearch) ||
-            user.lastname.toLowerCase().includes(lowercasedSearch) ||
-            user.email.toLowerCase().includes(lowercasedSearch) ||
-            user.registration_number.toLowerCase().includes(lowercasedSearch)
-        )
-      );
-    }
-  }, [search, users]);
-
-  const handleUpdateUser = (userId: string) => {
-    // Redirecting to the edit page
-    router.push(`/users/update/${userId}`);
-  };
-
-  const handleDeleteUser = async (userId: string) => {
-    // Confirming delete action
-    if (window.confirm("Are you sure you want to delete this user?")) {
-      setLoading(true);
-      const result = await deleteUserAction(userId);
-
-      if (result.success) {
-        setUsers(users.filter((user) => user.id !== userId));
-        setFilteredUsers(filteredUsers.filter((user) => user.id !== userId));
-        alert("User deleted successfully.");
-      } else {
-        setError(result.error || "An error occurred while deleting the user.");
-      }
-      setLoading(false);
-    }
-  };
+  const {
+    filteredUsers,
+    search,
+    setSearch,
+    loading,
+    error,
+    visibleColumns,
+    setVisibleColumns,
+    handleUpdateUser,
+    handleDeleteUser,
+  } = useUserAction();
 
   return (
     <div className="p-6">
@@ -156,62 +89,97 @@ export default function UsersTable() {
                   <TableHead className="font-bold text-gray-600">ID</TableHead>
                 )}
                 {visibleColumns.firstname && (
-                  <TableHead className="font-bold text-gray-600">First Name</TableHead>
+                  <TableHead className="font-bold text-gray-600">
+                    First Name
+                  </TableHead>
                 )}
                 {visibleColumns.lastname && (
-                  <TableHead className="font-bold text-gray-600">Last Name</TableHead>
+                  <TableHead className="font-bold text-gray-600">
+                    Last Name
+                  </TableHead>
                 )}
                 {visibleColumns.email && (
-                  <TableHead className="font-bold text-gray-600">Email</TableHead>
+                  <TableHead className="font-bold text-gray-600">
+                    Email
+                  </TableHead>
                 )}
                 {visibleColumns.position && (
-                  <TableHead className="font-bold text-gray-600">Position</TableHead>
+                  <TableHead className="font-bold text-gray-600">
+                    Position
+                  </TableHead>
                 )}
                 {visibleColumns.service && (
-                  <TableHead className="font-bold text-gray-600">Service</TableHead>
+                  <TableHead className="font-bold text-gray-600">
+                    Service
+                  </TableHead>
                 )}
                 {visibleColumns.roles && (
-                  <TableHead className="font-bold text-gray-600">Roles</TableHead>
+                  <TableHead className="font-bold text-gray-600">
+                    Roles
+                  </TableHead>
                 )}
-                <TableHead className="text-right font-bold text-gray-600">Actions</TableHead>
+                <TableHead className="text-right font-bold text-gray-600">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredUsers.map((user) => (
                 <TableRow key={user.id}>
-                  {visibleColumns.registration_number && <TableCell>{user.registration_number}</TableCell>}
-                  {visibleColumns.firstname && <TableCell>{user.firstname}</TableCell>}
-                  {visibleColumns.lastname && <TableCell>{user.lastname}</TableCell>}
+                  {visibleColumns.registration_number && (
+                    <TableCell>{user.registration_number}</TableCell>
+                  )}
+                  {visibleColumns.firstname && (
+                    <TableCell>{user.firstname}</TableCell>
+                  )}
+                  {visibleColumns.lastname && (
+                    <TableCell>{user.lastname}</TableCell>
+                  )}
                   {visibleColumns.email && <TableCell>{user.email}</TableCell>}
-                  {visibleColumns.position && <TableCell>{user.position}</TableCell>}
-                  {visibleColumns.service && <TableCell>{user.service?.name ?? "Unassigned"}</TableCell>}
+                  {visibleColumns.position && (
+                    <TableCell>{user.position}</TableCell>
+                  )}
+                  {visibleColumns.service && (
+                    <TableCell>{user.service?.name ?? "Unassigned"}</TableCell>
+                  )}
                   {visibleColumns.roles && (
-                    <TableCell>{user.roles.map((role) => role.name).join(", ")}</TableCell>
+                    <TableCell>
+                      {user.roles.map((role) => role.name).join(", ")}
+                    </TableCell>
                   )}
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost">
-                          <MoreVertical className="w-5 h-5" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateUser(user.id)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleDeleteUser(user.id)}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <HasPermission permission="edit-user">
+                      <HasPermission permission="delete-user">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost">
+                              <MoreVertical className="w-5 h-5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <HasPermission permission="edit-user">
+                              <DropdownMenuItem
+                                onClick={() => handleUpdateUser(user.id)}
+                                className="text-blue-500"
+                              >
+                                <Edit className="w-4 h-4 mr-2" />
+                                Update
+                              </DropdownMenuItem>
+                            </HasPermission>
+
+                            <HasPermission permission="delete-user">
+                              <DropdownMenuItem
+                                onClick={() => handleDeleteUser(user.id)}
+                                className="text-red-500"
+                              >
+                                <Trash className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </HasPermission>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </HasPermission>
+                    </HasPermission>
                   </TableCell>
                 </TableRow>
               ))}

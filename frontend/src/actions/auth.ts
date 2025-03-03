@@ -14,7 +14,7 @@ export async function loginAction(email: string, password: string) {
 
     const accessToken = response.data.data.token.access_token;
     const refreshToken = response.data.data.token.refresh_token;
-    //console.log("accessToken", accessToken);
+    console.log("accessToken", accessToken);
 
     if (accessToken && refreshToken) {
       const cookieStore = await cookies();
@@ -129,7 +129,7 @@ export async function checkSession() {
   const token = cookieStore.get("auth_token");
 
   if (!token) {
-    return await refreshToken();
+    return await refreshAndRetry();
   }
 
   try {
@@ -137,7 +137,7 @@ export async function checkSession() {
     return response.data;
   } catch (error) {
     if (error.response?.status === 401) {
-      return await refreshToken();
+      return await refreshAndRetry();
     }
     return null;
   }
@@ -180,6 +180,14 @@ export async function refreshToken() {
     logoutAction();
     return null;
   }
+}
+
+async function refreshAndRetry() {
+  const newToken = await refreshToken();
+  if (newToken) {
+    return await checkSession(); // On relance checkSession après refresh réussi
+  }
+  return null; // Refresh a échoué, donc session invalide
 }
 
 export async function logoutAction() {

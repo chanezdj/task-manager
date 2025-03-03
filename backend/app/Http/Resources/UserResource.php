@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'position' => $this->position,
             'service_id' => $this->service_id,
             'email' => $this->email,
+            'permissions'=>$this->roles->flatMap->permissions->pluck('name')->unique(),
 
             'roles' => $this->roles->map(fn($role) => [
                 'id' => $role->id,

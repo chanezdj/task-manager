@@ -1,25 +1,39 @@
-
-import {  NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { checkSession } from "@/actions/auth";
 
-export async function middleware(request: NextRequest)  {
-  
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const sessionData = await checkSession(); // Vérifie si l'utilisateur est connecté
 
-  const isAuthenticated = await checkSession();
-  
-
-  if (isAuthenticated) {
-    if (pathname === "/login" || pathname==="/register") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
-    return NextResponse.next();
-  } else {
-    if (pathname === "/login"|| pathname==="/register") {
+  if (!sessionData) {
+    // Rediriger vers /login si non authentifié
+    if (pathname === "/login" || pathname === "/register") {
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL("/login", request.url));
   }
+
+  const userPermissions = sessionData.permissions || [];
+
+  // Vérifier l'accès à certaines pages
+  if (pathname.startsWith("/users/update/")) {
+    if (!userPermissions.includes("edit-user")) {
+      return NextResponse.redirect(new URL("/users", request.url));
+    }
+  }
+
+  if (pathname.startsWith("/roles/update/")) {
+    if (!userPermissions.includes("edit-role")) {
+      return NextResponse.redirect(new URL("/roles", request.url));
+    }
+  }
+
+  // Bloquer /login et /register pour les utilisateurs connectés
+  if (pathname === "/login" || pathname === "/register") {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {

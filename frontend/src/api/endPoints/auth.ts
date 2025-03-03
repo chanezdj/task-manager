@@ -2,7 +2,7 @@ import axiosClient from "@/api/axiosClient";
 
 export const END_POINTS = {
   login: "/login",
-  check: "/user",
+  check: "/me",
   refresh: "/refresh",
   register: "/register",
   logout: "/logout",

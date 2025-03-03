@@ -81,29 +81,24 @@ export async function updateUserAction(id: number | string, userData: object) {
 
     return { success: true, data: response.data };
   } catch (error) {
-    console.error(
-      `❌ Erreur lors de la mise à jour de l'utilisateur ${id} :`,
-      error
-    );
-
+    if (error.response?.status === 403) {
+      return {
+        success: false,
+        message: "Vous n'avez pas la permission de modifier cet utilisateur.",
+      };
+    }
     if (error.response) {
       console.error("Détails de la réponse d'erreur :", error.response.data);
     }
-
-    return {
-      success: false,
-      error:
-        error.response?.data?.message ||
-        "Erreur lors de la mise à jour de l'utilisateur.",
-    };
+    return { success: false, message: "Erreur inattendue." };
   }
 }
 
 export async function deleteUserAction(id: number | string) {
   try {
-    // console.log(`🗑️ Suppression de l'utilisateur ${id}...`);
+    console.log(`🗑️ Suppression de l'utilisateur ${id}...`);
     await UserApi.delete(id);
-    // console.log("✅ Utilisateur supprimé.");
+    console.log("✅ Utilisateur supprimé.");
     return { success: true };
   } catch (error) {
     console.error(

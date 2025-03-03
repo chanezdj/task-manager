@@ -144,7 +144,16 @@ class AuthController extends Controller
             ],
         ], 200);
     }
-
+    public function me() {
+        $user = Auth::guard('api')->user();
+    
+        if (!$user) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+    
+        return response()->json(new UserResource($user)); 
+    }
+    
     /**
      * Logout user (Revoke token)
      */

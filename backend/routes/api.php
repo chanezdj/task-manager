@@ -1,16 +1,19 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ServiceController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Route::middleware(['auth:api', 'role:developer'])->group(function () {
-//     Route::post('/roles', [RoleController::class, 'store']);
-//     Route::post('/roles/{role}/permissions', [RoleController::class, 'assignPermission']);
-//     Route::post('/users/{user}/roles', [RoleController::class, 'assignRole']);
-// });
+// Authentification
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/refresh', [AuthController::class, 'refreshToken']);
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:api');
+Route::get('/me', [AuthController::class, 'me'])->middleware('auth:api');
 
-require_once base_path('routes/auth_api.php');
+// Inclusion des fichiers de routes séparés
 require_once base_path('routes/users_api.php');
 require_once base_path('routes/services_api.php');
 require_once base_path('routes/roles_api.php');

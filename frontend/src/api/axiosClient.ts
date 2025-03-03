@@ -1,6 +1,6 @@
 import axios from "axios";
 // import { refreshToken } from "@/actions/auth";
-//import { cookies } from "next/headers";
+import { cookies } from "next/headers";
 
 const axiosClient = axios.create({
   baseURL: process.env.API_URL,
@@ -8,6 +8,7 @@ const axiosClient = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
+  withCredentials: true,
 });
 
 // Intercepteur pour rafraîchir le token en cas d'erreur 401
@@ -36,20 +37,20 @@ const axiosClient = axios.create({
 //   }
 // );
 
-// // Intercepteur pour rafraîchir le token en cas d'erreur 401
-// axiosClient.interceptors.request.use(
-//   async (config) => {
-//     const cookieStore = await cookies();
-//     const token = cookieStore.get("auth_token");
-//     if (token) {
-//       config.headers.Authorization = `Bearer ${token.value}`;
-//     }
-//     return config;
-//   }, // Si tout va bien, on retourne la réponse normalement
-//   async (error) => {
-//     return Promise.reject(error);
-//   }
-// );
+//Intercepteur pour rafraîchir le token en cas d'erreur 401
+axiosClient.interceptors.request.use(
+  async (config) => {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("auth_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token.value}`;
+    }
+    return config;
+  }, // Si tout va bien, on retourne la réponse normalement
+  async (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export function setAuthToken(token: string | null) {
   if (token) {

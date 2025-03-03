@@ -5,43 +5,104 @@ import { useRouter, useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { userSchema, Role, UserData } from "@/lib/definitions/ModelUser";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { User } from "@/app/users/model";
 import {
   listRolesAction,
   updateUserAction,
   getUserByIdAction,
   deleteUserAction,
+  listUsersAction,
 } from "@/actions/users";
 import { listServiceAction } from "@/actions/services";
 
-export function useUserActions() {
+export function useUserAction() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [visibleColumns, setVisibleColumns] = useState({
+    registration_number: true,
+    firstname: true,
+    lastname: true,
+    email: true,
+    position: true,
+    service: true,
+    roles: true,
+  });
+
   const router = useRouter();
 
-  const handleShowUser = (id: number) => {
-    router.push(`/users/show/${id}`);
-  };
+  useEffect(() => {
+    async function fetchUsers() {
+      setLoading(true);
+      const result = await listUsersAction();
 
-  const handleUpdateUser = (id: number) => {
-    router.push(`/users/update/${id}`);
-  };
-
-  const handleDeleteUser = async (id: number) => {
-    const isConfirmed = window.confirm(
-      "Are you sure you want to delete this user?"
-    );
-    if (isConfirmed) {
-      try {
-        await deleteUserAction(id);
-        alert("User successfully deleted!");
-        router.push("/users"); // Redirige vers la liste après suppression
-      } catch (err) {
-        //console.error("Error deleting user:", err);
-        alert("An error occurred while deleting the user.");
+      if (result.success && Array.isArray(result.data.data)) {
+        setUsers(result.data.data);
+        setFilteredUsers(result.data.data);
+      } else {
+        setError(result.error || "Invalid data received.");
       }
+
+      setLoading(false);
+    }
+
+    fetchUsers();
+  }, []);
+
+  useEffect(() => {
+    if (!search) {
+      setFilteredUsers(users);
+    } else {
+      const lowercasedSearch = search.toLowerCase();
+      setFilteredUsers(
+        users.filter(
+          (user) =>
+            user.firstname.toLowerCase().includes(lowercasedSearch) ||
+            user.lastname.toLowerCase().includes(lowercasedSearch) ||
+            user.email.toLowerCase().includes(lowercasedSearch) ||
+            user.registration_number.toLowerCase().includes(lowercasedSearch)
+        )
+      );
+    }
+  }, [search, users]);
+
+  const handleUpdateUser = (userId: string) => {
+    router.push(`/users/update/${userId}`);
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    if (window.confirm("Are you sure you want to delete this user?")) {
+      setLoading(true);
+      const result = await deleteUserAction(userId);
+
+      if (result.success) {
+        setUsers(users.filter((user) => user.id !== userId));
+        setFilteredUsers(filteredUsers.filter((user) => user.id !== userId));
+        alert("User deleted successfully.");
+      } else {
+        setError(result.error || "An error occurred while deleting the user.");
+      }
+
+      setLoading(false);
     }
   };
 
-  return { handleShowUser, handleUpdateUser, handleDeleteUser };
+  return {
+    users,
+    filteredUsers,
+    search,
+    setSearch,
+    loading,
+    error,
+    visibleColumns,
+    setVisibleColumns,
+    handleUpdateUser,
+    handleDeleteUser,
+  };
 }
+
 export function useUpdateUser() {
   const { id } = useParams();
   const router = useRouter();

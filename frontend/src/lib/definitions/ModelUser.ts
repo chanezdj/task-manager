@@ -15,7 +15,7 @@ export const userSchema = z.object({
   service_id: z.number(),
   email: z.string().email("Invalid email address"),
 
-  roles: z.array(z.number()).min(1, "Au moins un rôle est requis").optional(),
+  roles: z.array(z.number()).optional(),
 });
 
 export type UserData = z.infer<typeof userSchema>;
