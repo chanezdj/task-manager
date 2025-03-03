@@ -4,6 +4,7 @@ import { useUserAction } from "@/app/users/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
 import { MoreVertical, Search, ChevronDown, Edit, Trash } from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +20,14 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import HasPermission from "@/components/HasPermission";
 
 export default function UsersTable() {
@@ -32,6 +41,13 @@ export default function UsersTable() {
     setVisibleColumns,
     handleUpdateUser,
     handleDeleteUser,
+    userToDelete,
+    setUserToDelete,
+    setOpenSuccessDialog,
+    openSuccessDialog,
+    deletedUser,
+    openDeleteDialog,
+    setOpenDeleteDialog
   } = useUserAction();
 
   return (
@@ -169,7 +185,10 @@ export default function UsersTable() {
 
                             <HasPermission permission="delete-user">
                               <DropdownMenuItem
-                                onClick={() => handleDeleteUser(user.id)}
+                                onClick={() => {
+                                  setUserToDelete(user);
+                                  setOpenDeleteDialog(true);
+                                }}
                                 className="text-red-500"
                               >
                                 <Trash className="w-4 h-4 mr-2" />
@@ -189,6 +208,48 @@ export default function UsersTable() {
       ) : (
         !loading && !error && <p className="text-gray-500">No users found.</p>
       )}
+      {/* Boîte de dialogue de suppression */}
+      <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+        <DialogContent>
+          <DialogTitle>Confirm Deletion</DialogTitle>
+          {userToDelete && (
+            <p>
+              Are you sure you want to delete {userToDelete.firstname}{" "}
+              {userToDelete.lastname}?
+            </p>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setOpenDeleteDialog(false)}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (userToDelete) {
+                  handleDeleteUser(userToDelete.id);
+                  setOpenDeleteDialog(false); // Fermer la boîte de dialogue après suppression
+                  setUserToDelete(null); // Réinitialiser l'utilisateur à supprimer
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={openSuccessDialog} onOpenChange={setOpenSuccessDialog}>
+  <DialogContent>
+    <DialogTitle>Success</DialogTitle>
+    <DialogDescription>The user {deletedUser?.firstname} {deletedUser?.lastname} has been deleted successfully.</DialogDescription>
+    <DialogFooter>
+      <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
     </div>
   );
 }

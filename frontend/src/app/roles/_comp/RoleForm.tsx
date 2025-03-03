@@ -1,7 +1,9 @@
-"use client";
 
+"use client";
+import { useRouter } from "next/navigation";
 import { useRoleForm } from "@/app/roles/view-model";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/Button";
 
 export default function RoleFormPage() {
   const {
@@ -15,7 +17,7 @@ export default function RoleFormPage() {
     errors,
     isUpdate, // Determines if it's an update or a create
   } = useRoleForm();
-
+const router = useRouter(); // Utilisé pour le bouton Cancel
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
       <div className="w-full max-w-lg bg-white p-10 rounded-lg shadow-xl">
@@ -33,7 +35,7 @@ export default function RoleFormPage() {
             })}
             className="space-y-6"
           >
-            {/* Role name */}
+           
             <div className="flex flex-col">
               <label
                 htmlFor="role-name"
@@ -53,7 +55,7 @@ export default function RoleFormPage() {
               )}
             </div>
 
-            {/* Permissions list */}
+          
             <div>
               <p className="block font-medium mb-2">Permissions:</p>
               <ul className="space-y-3">
@@ -87,12 +89,24 @@ export default function RoleFormPage() {
               )}
             </div>
 
-            {/* Action button */}
-            <div className="flex justify-center">
-            <button type="submit" className="px-5 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800 transition-all">
-              {isUpdate ? "Update" : "Create"}
-            </button>
-            </div>
+            <div className="flex justify-end space-x-3 mt-6">
+  {/* Bouton Save/Create en noir avec texte blanc */}
+       <Button type="submit" className="bg-black text-white hover:bg-gray-800">
+             {isUpdate ? "Save" : "Create"}
+        </Button>
+
+  {/* Bouton Cancel en blanc avec contour noir et texte noir */}
+       <Button
+    type="button"
+    variant="outline"
+    className="border-black text-black hover:bg-gray-100"
+    onClick={() => router.back()}
+      >
+       Cancel
+     </Button>
+      </div>
+              
+            
           </form>
         )}
       </div>

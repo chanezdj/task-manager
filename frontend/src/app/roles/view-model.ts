@@ -29,24 +29,16 @@ export function useRoleActions() {
   const handleUpdateRole = (id: number) => {
     router.push(`/roles/update/${id}`);
   };
-
   const handleDeleteRole = async (id: number) => {
-    const isConfirmed = window.confirm(
-      "Are you sure you want to delete this Role?"
-    );
-    if (isConfirmed) {
-      try {
-        await deleteRoleAction(id);
-        alert("Role successfully deleted!");
-        router.refresh(); // Rafraîchir la page après suppression
-      } catch (err) {
-        console.error("Error deleting Role:", err);
-        alert("An error occurred while deleting the Role.");
-      }
+    try {
+      await deleteRoleAction(id);
+
+    } catch (err) {
+      console.error("Error deleting Role:", err);
     }
   };
 
-  return { handleCreateRole, handleUpdateRole, handleDeleteRole };
+  return { handleCreateRole, handleUpdateRole,handleDeleteRole};
 }
 
 export function useRoleList() {

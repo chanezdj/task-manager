@@ -1,9 +1,10 @@
 "use client";
-
+import { useRouter } from "next/navigation";
 import { useUpdateUser } from "@/app/users/view-model";
 import EmailInput from "@/components/ui/inputs/EmailInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/Button";
 import {
   Select,
   SelectContent,
@@ -26,6 +27,7 @@ export default function UpdateUserForm() {
     allServices,
   } = useUpdateUser();
 
+     const router = useRouter();
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50">
       <div className="w-full max-w-lg bg-white p-10 rounded-lg shadow-xl">
@@ -154,14 +156,23 @@ export default function UpdateUserForm() {
             </div>
 
             {/* Submit Button centré et plus petit */}
-            <div className="flex justify-center">
-              <button
-                type="submit"
-                className="px-5 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800 transition-all"
-              >
-                Update
-              </button>
-            </div>
+            <div className="flex justify-end space-x-3 mt-6">
+  {/* Bouton Save/Create en noir avec texte blanc */}
+       <Button type="submit" className="bg-black text-white hover:bg-gray-800">
+          Save
+        </Button>
+
+  {/* Bouton Cancel en blanc avec contour noir et texte noir */}
+       <Button
+    type="button"
+    variant="outline"
+    className="border-black text-black hover:bg-gray-100"
+    onClick={() => router.back()}
+  >
+       Cancel
+  </Button>
+      </div>
+              
           </form>
         )}
       </div>

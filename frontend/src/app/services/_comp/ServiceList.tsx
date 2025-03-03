@@ -1,17 +1,16 @@
-"use client"; // Assurez-vous que c'est bien exécuté côté client
+"use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation"; // Utilisez 'next/navigation' pour éviter l'erreur
-import { useServiceViewModel } from "@/app/services/view-model";
+import { useUserAction } from "@/app/users/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
-import { MoreVertical, Search, ChevronDown, Edit, Trash, Plus } from "lucide-react";
+import { MoreVertical, Search, ChevronDown, Edit, Trash } from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
   DropdownMenuItem,
-  DropdownMenuCheckboxItem
 } from "@/components/ui/dropdown-menu";
 import {
   Table,
@@ -21,66 +20,55 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import HasPermission from "@/components/HasPermission";
 
-export default function ServiceList() {
-  const { services, loading, error, handleUpdateService, handleDeleteService } = useServiceViewModel();
-  const [filteredServices, setFilteredServices] = useState(services);
-  const [search, setSearch] = useState("");
-
-  const [visibleColumns, setVisibleColumns] = useState({
-    ID: true,
-    Name: true,
-    Users: true,
-  });
-
-  const router = useRouter(); // Déclarez useRouter ici
-
-  useEffect(() => {
-    if (!search) {
-      setFilteredServices(services);
-    } else {
-      const lowercasedSearch = search.toLowerCase();
-      setFilteredServices(
-        services.filter((service) =>
-          service.name.toLowerCase().includes(lowercasedSearch)
-        )
-      );
-    }
-  }, [search, services]);
-
-  const handleAddNewService = () => {
-    // Rediriger vers la page de création de service
-    router.push("/services/create");
-  };
+export default function UsersTable() {
+  const {
+    filteredUsers,
+    search,
+    setSearch,
+    loading,
+    error,
+    visibleColumns,
+    setVisibleColumns,
+    handleUpdateUser,
+    handleDeleteUser,
+    userToDelete,
+    setUserToDelete,
+    setOpenSuccessDialog,
+    openSuccessDialog,
+    deletedUser,
+  } = useUserAction();
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Services</h1>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Users List</h1>
 
-      {/* Nouveau service */}
+      {/* Search bar + Column management */}
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2 w-full max-w-md">
+        <div className="flex items-center space-x-2">
           <Search className="w-5 h-5 text-gray-500" />
           <Input
             type="text"
-            placeholder="Search service..."
+            placeholder="Search user..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full"
+            className="w-full max-w-md"
           />
         </div>
 
-        {/* Bouton de création de service */}
-        <Button onClick={() => handleAddNewService()} variant="outline" 
-        className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300">
-          <Plus className="w-5 h-5 mr-2" />
-          New Service
-        </Button>
-
-        {/* Paramètres de colonnes */}
+        {/* Column settings button */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-4">
+            <Button variant="outline" className="ml-auto">
               Columns <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
@@ -103,52 +91,109 @@ export default function ServiceList() {
         </DropdownMenu>
       </div>
 
-      {loading && <p className="text-gray-500 text-center">Loading...</p>}
-      {error && <p className="text-red-500 text-center">Error: {error}</p>}
+      {loading && <p className="text-gray-500">Loading...</p>}
+      {error && <p className="text-red-500">Error: {error}</p>}
 
-      {!loading && !error && filteredServices.length > 0 ? (
-        <div className="overflow-x-auto max-w-6xl mx-auto rounded-md border">
-          <Table className="table-auto w-full">
+      {!loading && !error && filteredUsers.length > 0 ? (
+        <div className="rounded-md border">
+          <Table>
             <TableHeader className="bg-gray-100">
               <TableRow>
-                <TableHead className="min-w-[80px] text-left">ID</TableHead>
-                <TableHead className="min-w-[200px] text-left">Name</TableHead>
-                <TableHead className="min-w-[250px] text-left">Users</TableHead>
-                <TableHead className="min-w-[80px] text-right">Actions</TableHead>
+                {visibleColumns.registration_number && (
+                  <TableHead className="font-bold text-gray-600">ID</TableHead>
+                )}
+                {visibleColumns.firstname && (
+                  <TableHead className="font-bold text-gray-600">
+                    First Name
+                  </TableHead>
+                )}
+                {visibleColumns.lastname && (
+                  <TableHead className="font-bold text-gray-600">
+                    Last Name
+                  </TableHead>
+                )}
+                {visibleColumns.email && (
+                  <TableHead className="font-bold text-gray-600">
+                    Email
+                  </TableHead>
+                )}
+                {visibleColumns.position && (
+                  <TableHead className="font-bold text-gray-600">
+                    Position
+                  </TableHead>
+                )}
+                {visibleColumns.service && (
+                  <TableHead className="font-bold text-gray-600">
+                    Service
+                  </TableHead>
+                )}
+                {visibleColumns.roles && (
+                  <TableHead className="font-bold text-gray-600">
+                    Roles
+                  </TableHead>
+                )}
+                <TableHead className="text-right font-bold text-gray-600">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredServices.map((service) => (
-                <TableRow key={service.id}>
-                  <TableCell className="min-w-[80px]">{service.id}</TableCell>
-                  <TableCell className="min-w-[200px]">{service.name}</TableCell>
-                  <TableCell className="min-w-[250px] truncate">
-                    {service.users.map((user) => user.email).join(", ")}
-                  </TableCell>
-                  <TableCell className="min-w-[80px] text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-5 h-5 text-gray-600" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateService(service.id)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleDeleteService(service.id)}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+              {filteredUsers.map((user) => (
+                <TableRow key={user.id}>
+                  {visibleColumns.registration_number && (
+                    <TableCell>{user.registration_number}</TableCell>
+                  )}
+                  {visibleColumns.firstname && (
+                    <TableCell>{user.firstname}</TableCell>
+                  )}
+                  {visibleColumns.lastname && (
+                    <TableCell>{user.lastname}</TableCell>
+                  )}
+                  {visibleColumns.email && <TableCell>{user.email}</TableCell>}
+                  {visibleColumns.position && (
+                    <TableCell>{user.position}</TableCell>
+                  )}
+                  {visibleColumns.service && (
+                    <TableCell>{user.service?.name ?? "Unassigned"}</TableCell>
+                  )}
+                  {visibleColumns.roles && (
+                    <TableCell>
+                      {user.roles.map((role) => role.name).join(", ")}
+                    </TableCell>
+                  )}
+                  <TableCell className="text-right">
+                    <HasPermission permission="edit-user">
+                      <HasPermission permission="delete-user">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost">
+                              <MoreVertical className="w-5 h-5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <HasPermission permission="edit-user">
+                              <DropdownMenuItem
+                                onClick={() => handleUpdateUser(user.id)}
+                                className="text-blue-500"
+                              >
+                                <Edit className="w-4 h-4 mr-2" />
+                                Update
+                              </DropdownMenuItem>
+                            </HasPermission>
+
+                            <HasPermission permission="delete-user">
+                              <DropdownMenuItem
+                                onClick={() => setUserToDelete(user)}
+                                className="text-red-500"
+                              >
+                                <Trash className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </HasPermission>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </HasPermission>
+                    </HasPermission>
                   </TableCell>
                 </TableRow>
               ))}
@@ -156,8 +201,37 @@ export default function ServiceList() {
           </Table>
         </div>
       ) : (
-        !loading && !error && <p className="text-gray-500 text-center">No services found.</p>
+        !loading && !error && <p className="text-gray-500">No users found.</p>
       )}
+      {/* Boîte de dialogue de suppression */}
+      <Dialog open={!!userToDelete} onOpenChange={() => setUserToDelete(null)}>
+        <DialogContent>
+          <DialogTitle>Confirm Deletion</DialogTitle>
+          {userToDelete && (
+            <p>
+              Are you sure you want to delete {userToDelete.firstname}{" "}
+              {userToDelete.lastname}?
+            </p>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setUserToDelete(null)}>
+              Cancel
+            </Button>
+
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (userToDelete) {
+                  handleDeleteUser(userToDelete.id);
+                  setUserToDelete(null); // Fermer le modal après suppression
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

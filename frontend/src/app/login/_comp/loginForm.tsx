@@ -3,16 +3,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, SignInFormInputs } from "@/app/login/model";
 import { useLogin } from "@/app/login/view-model";
-import EmailInput from "@/components/ui/inputs/EmailInput";
-import PasswordInput from "@/components/ui/inputs/PasswordInput";
 import AuthImage from "@/components/ui/AuthImage";
 import DjezzyLogo from "@/components/ui/DjezzyLogo";
 import Link from "next/link";
-import Button from "@/components/ui/Buttonl";
-
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/input";
+import { Loader2, Mail, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
 export default function LoginForm() {
-    const { handleLogin, error, loading } = useLogin();
+  const { handleLogin, error, loading } = useLogin();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -22,7 +23,6 @@ export default function LoginForm() {
     resolver: zodResolver(signInSchema),
   });
 
-  // Fonction exécutée lors de la soumission du formulaire
   const onSubmit = (data: SignInFormInputs) => {
     handleLogin(data.email, data.password);
   };
@@ -47,13 +47,43 @@ export default function LoginForm() {
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Email Input */}
-            <EmailInput {...register("email")} error={errors.email?.message} />
-            
+            <div className="relative">
+  <Input
+    type="email"
+    placeholder="Email"
+    {...register("email")}
+    className="pr-12 border border-gray-300 rounded focus:border-black focus:outline-none"
+  />
+  <Mail className="absolute right-3 top-[45%] -translate-y-1/2 text-red-500 w-5 h-5" />
+  {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+</div>
+
             {/* Password Input */}
-            <PasswordInput {...register("password")} error={errors.password?.message} />
-           
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                {...register("password")}
+                className="pr-12 border border-gray-300 rounded focus:border-black focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500"
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+              {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
+            </div>
+
             {/* Bouton de soumission */}
-            <Button type="submit" label={"Sign In"} loading={loading} disabled={loading}  className="w-full"/>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-red-500 text-white hover:bg-red-600"
+            >
+              {loading ? <Loader2 className="animate-spin mx-auto" /> : "Sign In"}
+            </Button>
           </form>
 
           <div className="text-sm text-gray-600 mt-2">

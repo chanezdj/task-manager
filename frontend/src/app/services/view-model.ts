@@ -6,8 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { serviceSchema, ServiceData } from "@/app/services/model";
 import { listUsersAction } from "@/actions/users";
-// Actions API
-import {
+import { 
   getServiceByIdAction,
   updateServiceAction,
   createServiceAction,
@@ -44,7 +43,7 @@ export function useServiceForm() {
       try {
         const usersRes = await listUsersAction();
         setAllUsers(usersRes.data.data);
-        console.log("users servi", usersRes.data.data);
+        console.log("users servis", usersRes.data.data);
 
         if (isUpdate) {
           const serviceRes = await getServiceByIdAction(id);
@@ -94,6 +93,7 @@ export function useServiceViewModel() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [serviceToDelete, setServiceToDelete] = useState<number | null>(null); // ✅ Ajout de useState
 
   useEffect(() => {
     async function fetchServices() {
@@ -118,24 +118,19 @@ export function useServiceViewModel() {
   const handleUpdateService = (id: number) => {
     router.push(`/services/update/${id}`);
   };
+
   const handleCreateService = () => {
     router.push(`/services/create`);
   };
 
   const handleDeleteService = async (id: number) => {
-    const isConfirmed = window.confirm(
-      "Êtes-vous sûr de vouloir supprimer ce service ?"
-    );
-    if (isConfirmed) {
-      try {
-        await deleteServiceAction(id);
-        alert("Service supprimé avec succès !");
-        setServices((prev) => prev.filter((service) => service.id !== id));
-      } catch (err) {
-        console.error("Erreur lors de la suppression :", err);
-        alert("Une erreur s'est produite lors de la suppression.");
-      }
+    try {
+      await deleteServiceAction(id);
+      setServices((prev) => prev.filter((service) => service.id !== id));
+    } catch (err) {
+      console.error("Erreur lors de la suppression :", err);
     }
+    setServiceToDelete(null);
   };
 
   return {
@@ -143,7 +138,9 @@ export function useServiceViewModel() {
     loading,
     error,
     handleUpdateService,
-    handleDeleteService,
     handleCreateService,
+    handleDeleteService,
+    serviceToDelete,
+    setServiceToDelete, // ✅ Ajout pour gérer le popup
   };
 }

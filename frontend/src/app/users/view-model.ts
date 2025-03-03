@@ -20,7 +20,12 @@ export function useUserAction() {
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [deletedUser, setDeletedUser] = useState<User | null>(null);
+
   const [error, setError] = useState<string | null>(null);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [visibleColumns, setVisibleColumns] = useState({
     registration_number: true,
     firstname: true,
@@ -30,6 +35,9 @@ export function useUserAction() {
     service: true,
     roles: true,
   });
+  const handleUpdateUser = (userId: string) => {
+    router.push(`/users/update/${userId}`);
+  };
 
   const router = useRouter();
 
@@ -37,57 +45,52 @@ export function useUserAction() {
     async function fetchUsers() {
       setLoading(true);
       const result = await listUsersAction();
-
       if (result.success && Array.isArray(result.data.data)) {
         setUsers(result.data.data);
         setFilteredUsers(result.data.data);
       } else {
         setError(result.error || "Invalid data received.");
       }
-
       setLoading(false);
     }
-
     fetchUsers();
   }, []);
+  
 
-  useEffect(() => {
-    if (!search) {
-      setFilteredUsers(users);
-    } else {
-      const lowercasedSearch = search.toLowerCase();
-      setFilteredUsers(
-        users.filter(
-          (user) =>
-            user.firstname.toLowerCase().includes(lowercasedSearch) ||
-            user.lastname.toLowerCase().includes(lowercasedSearch) ||
-            user.email.toLowerCase().includes(lowercasedSearch) ||
-            user.registration_number.toLowerCase().includes(lowercasedSearch)
-        )
-      );
-    }
-  }, [search, users]);
+// Filter users based on search
+useEffect(() => {
+  if (!search) {
+    setFilteredUsers(users);
+  } else {
+    const lowercasedSearch = search.toLowerCase();
+    setFilteredUsers(
+      users.filter(
+        (user) =>
+          user.firstname.toLowerCase().includes(lowercasedSearch) ||
+          user.lastname.toLowerCase().includes(lowercasedSearch) ||
+          user.email.toLowerCase().includes(lowercasedSearch) ||
+          user.registration_number.toLowerCase().includes(lowercasedSearch)
+      )
+    );
+  }
+}, [search, users]);
+const handleDeleteUser = async (userId: string) => {
+  setLoading(true);
+  const result = await deleteUserAction(userId);
 
-  const handleUpdateUser = (userId: string) => {
-    router.push(`/users/update/${userId}`);
-  };
+  if (result.success) {
+    const updatedUsers = users.filter((user) => user.id !== userId);
+    setUsers(updatedUsers);
+    setFilteredUsers(updatedUsers); // Mise à jour correcte
 
-  const handleDeleteUser = async (userId: string) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
-      setLoading(true);
-      const result = await deleteUserAction(userId);
+    setUserToDelete(null); // Fermer le modal après suppression
+    setOpenSuccessDialog(true);
+  } else {
+    setError(result.error || "An error occurred.");
+  }
+  setLoading(false);
+};
 
-      if (result.success) {
-        setUsers(users.filter((user) => user.id !== userId));
-        setFilteredUsers(filteredUsers.filter((user) => user.id !== userId));
-        alert("User deleted successfully.");
-      } else {
-        setError(result.error || "An error occurred while deleting the user.");
-      }
-
-      setLoading(false);
-    }
-  };
 
   return {
     users,
@@ -100,6 +103,13 @@ export function useUserAction() {
     setVisibleColumns,
     handleUpdateUser,
     handleDeleteUser,
+    setUserToDelete,
+    setOpenDeleteDialog,
+    setOpenSuccessDialog,
+    userToDelete,
+    openDeleteDialog,
+    openSuccessDialog,
+    deletedUser
   };
 }
 

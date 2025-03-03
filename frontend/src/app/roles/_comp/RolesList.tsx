@@ -1,4 +1,4 @@
-"use client"; // Assurez-vous que c'est bien exécuté côté client
+"use client"; // Assurez-vous que c'est bien exécuté côté client 
 
 import { useEffect, useState } from "react";
 import { useRoleActions, useRoleList } from "@/app/roles/view-model";
@@ -21,37 +21,60 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from "@/components/ui/dialog";
 
 export default function RoleList() {
   const { Roles, loading, error } = useRoleList();
-  const { handleUpdateRole, handleDeleteRole } = useRoleActions();
+  const { handleUpdateRole,handleDeleteRole,handleCreateRole} = useRoleActions();
   const [filteredRoles, setFilteredRoles] = useState(Roles);
   const [search, setSearch] = useState("");
   const router = useRouter(); // Déclaration de useRouter pour la redirection
-
+  const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
     Name: true,
     Permissions: true,
   });
 
+  const [deleteRoleId, setDeleteRoleId] = useState(null);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+
   useEffect(() => {
     if (!search) {
-      setFilteredRoles(Roles);
+      setFilteredRoles(Roles ?? []);
     } else {
       const lowercasedSearch = search.toLowerCase();
       setFilteredRoles(
-        Roles.filter((role) =>
+        (Roles ?? []).filter((role) =>
           role.name.toLowerCase().includes(lowercasedSearch)
         )
       );
     }
-  }, [search, Roles]);
+  }, [search, Roles]); 
 
-  const handleAddNewRole = () => {
-    // Rediriger vers la page de création de rôle
-    router.push("/roles/create");
+  const confirmDeleteRole = (roleId) => {
+    setDeleteRoleId(roleId);
+    setOpenDeleteDialog(true);
   };
+  
+  const deleteRole = async () => {
+    if (deleteRoleId) {
+     handleDeleteRole(deleteRoleId); // 🔥 Supprime le rôle dans la BD
+      setFilteredRoles((prevRoles) => prevRoles.filter(role => role.id !== deleteRoleId));
+      setOpenSuccessDialog(true);
+      setOpenDeleteDialog(false);
+      setDeleteRoleId(null);
+    }
+  };
+  
+  
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -70,17 +93,11 @@ export default function RoleList() {
           />
         </div>
 
-        {/* Bouton de création de rôle */}
-        <Button
-          onClick={() => handleAddNewRole()} // Appel de la fonction pour ajouter un nouveau rôle
-          variant="outline"
-          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-        >
+        <Button onClick={handleCreateRole} variant="outline" className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300">
           <Plus className="w-5 h-5 mr-2" />
           New Role
         </Button>
 
-        {/* Paramètres de colonnes */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-4">
@@ -91,11 +108,11 @@ export default function RoleList() {
             {Object.keys(visibleColumns).map((key) => (
               <DropdownMenuCheckboxItem
                 key={key}
-                checked={visibleColumns[key as keyof typeof visibleColumns]}
+                checked={visibleColumns[key]}
                 onCheckedChange={() =>
                   setVisibleColumns((prev) => ({
                     ...prev,
-                    [key]: !prev[key as keyof typeof visibleColumns],
+                    [key]: !prev[key],
                   }))
                 }
               >
@@ -114,35 +131,19 @@ export default function RoleList() {
           <Table className="table-auto w-full">
             <TableHeader className="bg-gray-100">
               <TableRow>
-                {visibleColumns.ID && (
-                  <TableHead className="min-w-[80px] text-left">ID</TableHead>
-                )}
-                {visibleColumns.Name && (
-                  <TableHead className="min-w-[200px] text-left">Name</TableHead>
-                )}
-                {visibleColumns.Permissions && (
-                  <TableHead className="min-w-[250px] text-left">Permissions</TableHead>
-                )}
+                {visibleColumns.ID && <TableHead className="min-w-[80px] text-left">ID</TableHead>}
+                {visibleColumns.Name && <TableHead className="min-w-[200px] text-left">Name</TableHead>}
+                {visibleColumns.Permissions && <TableHead className="min-w-[250px] text-left">Permissions</TableHead>}
                 <TableHead className="min-w-[80px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredRoles.map((role) => (
                 <TableRow key={role.id}>
-                  {visibleColumns.ID && (
-                    <TableCell className="min-w-[80px]">{role.id}</TableCell>
-                  )}
-                  {visibleColumns.Name && (
-                    <TableCell className="min-w-[200px]">{role.name}</TableCell>
-                  )}
-                  {visibleColumns.Permissions && (
-                    <TableCell className="min-w-[250px]">
-                      {role.permissions
-                        .map((permission) => permission.name)
-                        .join(", ")}
-                    </TableCell>
-                  )}
-                  <TableCell className="min-w-[80px] text-right">
+                  {visibleColumns.ID && <TableCell>{role.id}</TableCell>}
+                  {visibleColumns.Name && <TableCell>{role.name}</TableCell>}
+                  {visibleColumns.Permissions && <TableCell>{role.permissions.map((p) => p.name).join(", ")}</TableCell>}
+                  <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon">
@@ -150,17 +151,11 @@ export default function RoleList() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateRole(role.id)}
-                          className="text-blue-500"
-                        >
+                        <DropdownMenuItem onClick={() => handleUpdateRole(role.id)} className="text-blue-500">
                           <Edit className="w-4 h-4 mr-2" />
                           Update
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleDeleteRole(role.id)}
-                          className="text-red-500"
-                        >
+                        <DropdownMenuItem onClick={() => confirmDeleteRole(role.id)} className="text-red-500">
                           <Trash className="w-4 h-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
@@ -173,10 +168,35 @@ export default function RoleList() {
           </Table>
         </div>
       ) : (
-        !loading && !error && (
-          <p className="text-gray-500 text-center">No roles found.</p>
-        )
+        !loading && !error && <p className="text-gray-500 text-center">No roles found.</p>
       )}
+
+      <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+        <DialogContent>
+          <DialogTitle>Confirm Deletion</DialogTitle>
+          <DialogDescription>Are you sure you want to delete this role?</DialogDescription>
+          <DialogFooter>
+            <Button onClick={() => setOpenDeleteDialog(false)} variant="outline">Cancel</Button>
+            <Button onClick={deleteRole} variant="destructive">Delete</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={openSuccessDialog} onOpenChange={setOpenSuccessDialog}>
+<DialogContent>
+  <DialogTitle>Success</DialogTitle>
+  <DialogDescription>The role has been deleted successfully.</DialogDescription>
+  <DialogFooter>
+    <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
+  </DialogFooter>
+</DialogContent>
+</Dialog>
+
     </div>
+
+   
+
+
+    
   );
 }
+
