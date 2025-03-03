@@ -3,29 +3,36 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import avatar from "@/assets/images/avatar.png";
 import { Button } from "@/components/ui/Button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { Bell, Search, LogOut, Settings } from "lucide-react";
-import { logoutAction } from "@/actions/auth"; 
+import { logoutAction } from "@/actions/auth";
 
 export function Navbar() {
   const router = useRouter();
 
   const handleLogout = async () => {
-    await logoutAction(); 
-    
+    await logoutAction();
+
     router.push("/login");
   };
-  
-  
 
   return (
     <header className="h-16 bg-white border-b flex items-center justify-between px-6 shadow-sm">
       {/* Barre de recherche */}
       <div className="relative flex items-center">
         <Search className="absolute left-3 w-5 h-5 text-red-500" />
-        <Input type="text" placeholder="Search..." className="w-[300px] md:w-[400px] pl-10 border-red-500" />
+        <Input
+          type="text"
+          placeholder="Search..."
+          className="w-[300px] md:w-[400px] pl-10 border-red-500"
+        />
       </div>
 
       {/* Icône notification + Profil */}
