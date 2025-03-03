@@ -12,6 +12,9 @@ export function ThemeToggle() {
   useEffect(() => {
     setMounted(true);
   }, []);
+  //   useEffect(() => {
+  //     console.log("Theme:", theme, "Resolved Theme:", resolvedTheme);
+  //   }, [theme, resolvedTheme]);
 
   if (!mounted) {
     return <Button variant="ghost" size="icon" disabled />;
