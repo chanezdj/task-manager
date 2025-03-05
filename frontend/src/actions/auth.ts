@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 import { setAuthToken } from "@/api/axiosClient";
 import { authApi } from "@/api/endPoints/auth";
-import { SignUpFormInputs } from "@/app/register/model";
+import { SignUpFormInputs } from "@/app/(unauthenticated)/register/model";
 
 export async function loginAction(email: string, password: string) {
   try {
@@ -177,7 +177,7 @@ export async function refreshToken() {
     }
   } catch (error) {
     console.error("Erreur de rafraîchissement du token", error);
-    logoutAction();
+
     return null;
   }
 }
@@ -187,6 +187,10 @@ async function refreshAndRetry() {
   if (newToken) {
     return await checkSession(); // On relance checkSession après refresh réussi
   }
+  const cookieStore = await cookies();
+  cookieStore.delete("auth_token");
+  cookieStore.delete("refresh_token");
+
   return null; // Refresh a échoué, donc session invalide
 }
 

@@ -18,11 +18,14 @@ export async function middleware(request: NextRequest) {
 
   // Vérifier l'accès à certaines pages
   if (pathname.startsWith("/users/update/")) {
-    if (!userPermissionsArray.includes("edit-user")) {
+    if (
+      !userPermissionsArray.includes("edit-user") &&
+      !userPermissionsArray.includes("edit-my-users")
+    ) {
       return NextResponse.redirect(new URL("/users", request.url));
     }
   }
-  
+
   if (pathname.startsWith("/roles/update/")) {
     if (!userPermissionsArray.includes("edit-role")) {
       return NextResponse.redirect(new URL("/roles", request.url));

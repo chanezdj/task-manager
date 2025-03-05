@@ -28,7 +28,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import HasPermission from "@/components/HasPermission";
 
 export default function UsersTable() {
   const {
@@ -48,6 +47,9 @@ export default function UsersTable() {
     deletedUser,
     openDeleteDialog,
     setOpenDeleteDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
   } = useUserAction();
 
   return (
@@ -134,9 +136,11 @@ export default function UsersTable() {
                     Roles
                   </TableHead>
                 )}
-                <TableHead className="text-right font-bold text-gray-600">
-                  Actions
-                </TableHead>
+                {showActionsColumn && (
+                  <TableHead className="text-right font-bold text-gray-600">
+                    Actions
+                  </TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -163,43 +167,40 @@ export default function UsersTable() {
                       {user.roles.map((role) => role.name).join(", ")}
                     </TableCell>
                   )}
-                  <TableCell className="text-right">
-                    <HasPermission permission="edit-user">
-                      <HasPermission permission="delete-user">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost">
-                              <MoreVertical className="w-5 h-5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <HasPermission permission="edit-user">
-                              <DropdownMenuItem
-                                onClick={() => handleUpdateUser(user.id)}
-                                className="text-blue-500"
-                              >
-                                <Edit className="w-4 h-4 mr-2" />
-                                Update
-                              </DropdownMenuItem>
-                            </HasPermission>
-
-                            <HasPermission permission="delete-user">
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setUserToDelete(user);
-                                  setOpenDeleteDialog(true);
-                                }}
-                                className="text-red-500"
-                              >
-                                <Trash className="w-4 h-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </HasPermission>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </HasPermission>
-                    </HasPermission>
-                  </TableCell>
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost">
+                            <MoreVertical className="w-5 h-5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => handleUpdateUser(user.id)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Update
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setUserToDelete(user);
+                                setOpenDeleteDialog(true);
+                              }}
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

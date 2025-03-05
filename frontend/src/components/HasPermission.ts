@@ -9,14 +9,14 @@ export default function HasPermission({
 }) {
   const { permissions } = useAuth();
 
-  console.log(
-    "Permissions in HasPermission:",
-    permissions,
-    Array.isArray(permissions)
-  );
-  const permissionsArray = Array.isArray(permissions)
-    ? permissions
-    : Object.values(permissions);
-  console.log("permissions", permissionsArray);
-  return permissionsArray.includes(permission) ? children : null;
+  // console.log(
+  //   "Permissions in HasPermission:",
+  //   permissions,
+  //   Array.isArray(permissions)
+  // );
+  // const permissionsArray = Array.isArray(permissions)
+  //   ? permissions
+  //   : Object.values(permissions);
+  // console.log("permissions", permissionsArray);
+  return permissions.includes(permission) ? children : null;
 }

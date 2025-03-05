@@ -25,6 +25,7 @@ export default function UpdateUserForm() {
     errors,
     selectedService,
     allServices,
+    isSubmitting,
   } = useUpdateUser();
 
   const router = useRouter();
@@ -161,8 +162,9 @@ export default function UpdateUserForm() {
               <Button
                 type="submit"
                 className="bg-black text-white hover:bg-gray-800"
+                disabled={isSubmitting}
               >
-                Save
+                {isSubmitting ? "Saving... " : "Save"}
               </Button>
 
               {/* Bouton Cancel en blanc avec contour noir et texte noir */}

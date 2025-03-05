@@ -9,59 +9,70 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
     /**
-     * Lister tous les utilisateurs avec leurs rôles.
+     * Lister les utilisateurs selon les permissions.
      */
     public function index()
     {
-        $users = User::with('service','roles')->paginate(20);
-    
+        $user = Auth::user();
+
+        if ($user->hasPermission('view-user')) {
+            // L'utilisateur peut voir tous les utilisateurs
+            $users = User::with('service', 'roles')->paginate(20);
+        } elseif ($user->hasPermission('view-my-users')) {
+            // L'utilisateur ne peut voir que les utilisateurs de son service
+            $users = User::where('service_id', $user->service_id)->with('service', 'roles')->paginate(20);
+        } else {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
         return UserResource::collection($users);
     }
-    /**
- * Afficher un utilisateur spécifique par ID.
- */
 
-public function show($id)
-{
-    try {
-        $user = User::with('roles', 'service')->findOrFail($id);
-        return new UserResource($user);
-    } catch (ModelNotFoundException $e) {
-        return response()->json(['error' => 'User not found'], 404);
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'An error occurred while retrieving the user'], 500);
+    /**
+     * Afficher un utilisateur spécifique.
+     */
+    public function show($id)
+    {
+        try {
+            $user = Auth::user();
+            $targetUser = User::with('roles', 'service')->findOrFail($id);
+
+            if ($user->hasPermission('view-user') || ($user->hasPermission('view-my-users') && $user->service_id === $targetUser->service_id)) {
+                return new UserResource($targetUser);
+            }
+
+            return response()->json(['error' => 'Unauthorized'], 403);
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['error' => 'User not found'], 404);
+        }
     }
-}
-
 
     /**
-     * Mettre à jour un utilisateur et ses rôles.
+     * Mettre à jour un utilisateur.
      */
     public function update(UserRequest $request, $id)
     {
         try {
-            $user = User::findOrFail($id);
-            Log::info('User Found:', [$user]);
+            $user = Auth::user();
+            $targetUser = User::findOrFail($id);
 
-            // Mise à jour des informations utilisateur
-            $user->update($request->only(['firstname', 'lastname', 'position', 'service_id', 'email']));
+            if ($user->hasPermission('edit-user') || ($user->hasPermission('edit-my-users') && $user->service_id === $targetUser->service_id)) {
+                $targetUser->update($request->only(['firstname', 'lastname', 'position', 'service_id', 'email']));
 
-            // Mise à jour des rôles
-            if ($request->has('roles')) {
-                $user->roles()->syncWithPivotValues($request->roles, ['user_type' => User::class]);
+                if ($request->has('roles')) {
+                    $targetUser->roles()->syncWithPivotValues($request->roles, ['user_type' => User::class]);
+                }
+
+                return response()->json(['message' => 'User updated successfully', 'user' => new UserResource($targetUser)]);
             }
 
-            return response()->json(['message' => 'User updated successfully', 'user' => $user]);
+            return response()->json(['error' => 'Unauthorized'], 403);
         } catch (ModelNotFoundException $e) {
             return response()->json(['error' => 'User not found'], 404);
-        } catch (\Exception $e) {
-         
-            return response()->json(['error' => 'An error occurred while updating the user'], 500);
         }
     }
 
@@ -71,16 +82,22 @@ public function show($id)
     public function destroy($id)
     {
         try {
-            $user = User::findOrFail($id);
-            $user->roles()->detach(); // Supprimer les rôles associés avant suppression
-            $user->delete();
+            $user = Auth::user();
+            $targetUser = User::findOrFail($id);
 
-            return response()->json(['message' => 'User deleted successfully']);
+            if ($user->hasPermission('delete-user') || ($user->hasPermission('delete-my-users') && $user->service_id === $targetUser->service_id)) {
+                $targetUser->roles()->detach();
+                $targetUser->delete();
+
+                return response()->json(['message' => 'User deleted successfully']);
+            }
+
+            return response()->json(['error' => 'Unauthorized'], 403);
         } catch (ModelNotFoundException $e) {
             return response()->json(['error' => 'User not found'], 404);
-        } catch (\Exception $e) {
-            return response()->json(['error' => 'An error occurred while deleting the user'], 500);
         }
+
     }
 }
+
 

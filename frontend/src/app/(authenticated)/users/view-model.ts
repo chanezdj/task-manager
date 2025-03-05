@@ -14,6 +14,7 @@ import {
   listUsersAction,
 } from "@/actions/users";
 import { listServiceAction } from "@/actions/services";
+import { useAuth } from "@/context/AuthContext";
 
 export function useUserAction() {
   const [users, setUsers] = useState<User[]>([]);
@@ -35,6 +36,17 @@ export function useUserAction() {
     service: true,
     roles: true,
   });
+  const { permissions, loadingp } = useAuth();
+  const canEdit =
+    !loadingp &&
+    (permissions.includes("edit-user") ||
+      permissions.includes("edit-my-users"));
+  const canDelete =
+    !loadingp &&
+    (permissions.includes("delete-user") ||
+      permissions.includes("delete-my-users"));
+  const showActionsColumn = canDelete || canEdit;
+
   const handleUpdateUser = (userId: string) => {
     router.push(`/users/update/${userId}`);
   };
@@ -108,6 +120,9 @@ export function useUserAction() {
     openDeleteDialog,
     openSuccessDialog,
     deletedUser,
+    canEdit,
+    canDelete,
+    showActionsColumn,
   };
 }
 

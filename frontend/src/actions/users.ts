@@ -1,6 +1,7 @@
 "use server";
 
 import { UserApi } from "@/api/endPoints/users";
+import { redirect } from "next/navigation";
 
 export async function listUsersAction() {
   try {
@@ -8,6 +9,9 @@ export async function listUsersAction() {
 
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       "❌ Erreur lors de la récupération des utilisateurs :",
       error
@@ -20,6 +24,7 @@ export async function listUsersAction() {
     };
   }
 }
+
 // Récupérer un utilisateur par ID
 export async function getUserByIdAction(id: number | string) {
   try {
@@ -27,6 +32,9 @@ export async function getUserByIdAction(id: number | string) {
 
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la récupération de l'utilisateur ${id} :`,
       error
@@ -46,6 +54,9 @@ export async function listRolesAction() {
 
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       "❌ Erreur lors de la récupération des utilisateurs :",
       error
@@ -82,6 +93,9 @@ export async function updateUserAction(id: number | string, userData: object) {
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
+    if (error.response?.status === 403) {
       return {
         success: false,
         message: "Vous n'avez pas la permission de modifier cet utilisateur.",
@@ -101,6 +115,9 @@ export async function deleteUserAction(id: number | string) {
     console.log("✅ Utilisateur supprimé.");
     return { success: true };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la suppression de l'utilisateur ${id} :`,
       error
