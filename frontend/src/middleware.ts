@@ -13,10 +13,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  const userPermissions = sessionData.permissions || [];
   const userPermissionsArray = Object.values(sessionData.permissions);
 
-  // Vérifier l'accès à certaines pages
+  //Vérifier l'accès à certaines pages
   if (pathname.startsWith("/users/update/")) {
     if (
       !userPermissionsArray.includes("edit-user") &&
@@ -25,6 +24,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/users", request.url));
     }
   }
+  // 3lsh dert hna malgre kayn 403 page ? cuz 403 hetta tl79 la fonction t3 backend bch tredergi + mdlwr verfier les permission edit et edit my et permmet qui a edit -my sans la verficiation de service id
 
   if (pathname.startsWith("/roles/update/")) {
     if (!userPermissionsArray.includes("edit-role")) {
@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Bloquer /login et /register pour les utilisateurs connectés
+  //Bloquer /login et /register pour les utilisateurs connectés
   if (pathname === "/login" || pathname === "/register") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
