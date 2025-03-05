@@ -63,7 +63,7 @@ export default function ServiceList() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="p-6 w-full">
       <h1 className="text-2xl font-bold mb-4">Services</h1>
 
       <div className="flex items-center justify-between mb-4">
@@ -116,7 +116,7 @@ export default function ServiceList() {
       {error && <p className="text-red-500 text-center">Error: {error}</p>}
 
       {!loading && !error && filteredServices.length > 0 ? (
-        <div className="overflow-x-auto max-w-6xl mx-auto rounded-md border">
+            <div className="overflow-x-auto rounded-md border  w-full">
           <Table className="table-auto w-full">
             <TableHeader className="bg-gray-100">
               <TableRow>

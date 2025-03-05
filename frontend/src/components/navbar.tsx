@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import avatar from "@/assets/images/avatar.png";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Bell, LogOut, Settings, ChevronRight, Sun, Moon, Menu, PanelLeft } from "lucide-react";
+import { Bell, LogOut, Settings, ChevronRight, Sun, Moon, PanelLeft } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -37,6 +38,9 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
   const breadcrumbs = getBreadcrumbs(pathname);
   const { theme, setTheme } = useTheme();
 
+  // État pour stocker l'utilisateur
+  
+
   const handleLogout = async () => {
     await logoutAction();
     router.push("/login");
@@ -46,25 +50,29 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
     <header className="w-full flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-900">
       {/* Bouton Menu pour le Sidebar + Breadcrumb */}
       <div className="flex items-center gap-4">
-      <button
-  onClick={() => setSidebarOpen(!isSidebarOpen)}
-  className="p-2 rounded-md transition-all 
-    active:bg-gray-200 dark:active:bg-gray-200 
-    hover:bg-gray-100 dark:hover:bg-gray-200"
->
-  <PanelLeft className="w-6 h-6 text-gray-600 dark:text-gray-200" />
-</button>
-
-
+        <button
+          onClick={() => setSidebarOpen(!isSidebarOpen)}
+          className="p-2 rounded-md transition-all active:bg-gray-200 dark:active:bg-gray-200 hover:bg-gray-100 dark:hover:bg-gray-200"
+        >
+          <PanelLeft className="w-6 h-6 text-gray-600 dark:text-gray-200" />
+        </button>
 
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white">
-          <Link href="/dashboard" className="text-red-500 hover:underline">Home</Link>
-          {breadcrumbs.length > 0 && <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />}
+          <Link href="/dashboard" className="text-red-500 hover:underline">
+            Home
+          </Link>
+          {breadcrumbs.length > 0 && (
+            <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+          )}
           {breadcrumbs.map((item, index) => (
             <div key={index} className="flex items-center gap-2">
-              <Link href={item.href} className="hover:underline">{item.name}</Link>
-              {index < breadcrumbs.length - 1 && <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />}
+              <Link href={item.href} className="hover:underline">
+                {item.name}
+              </Link>
+              {index < breadcrumbs.length - 1 && (
+                <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+              )}
             </div>
           ))}
         </nav>
@@ -78,13 +86,18 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           className="p-3 min-w-[50px] min-h-[50px]"
         >
-          {theme === "light" ? <Sun className="w-6 h-6 text-gray-600 dark:text-gray-200" /> : <Moon className="w-6 h-6 text-gray-600 dark:text-gray-200" />}
+          {theme === "light" ? (
+            <Sun className="w-6 h-6 text-gray-600 dark:text-gray-200" />
+          ) : (
+            <Moon className="w-6 h-6 text-gray-600 dark:text-gray-200" />
+          )}
         </Button>
 
         <Button variant="ghost" className="p-3 min-w-[50px] min-h-[50px]">
           <Bell className="!w-6 !h-6 text-gray-600 dark:text-gray-200 hover:text-gray-800 dark:hover:text-white" />
         </Button>
 
+        {/* Affichage du nom et prénom */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="cursor-pointer">
@@ -92,9 +105,16 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
-            <DropdownMenuItem><Settings className="w-5 h-5 mr-2" /> Settings</DropdownMenuItem>
-            <DropdownMenuItem onClick={handleLogout}><LogOut className="w-5 h-5 mr-2" /> Logout</DropdownMenuItem>
+          <DropdownMenuContent
+            align="end"
+            className="w-48 bg-white dark:bg-gray-800 text-gray-800 dark:text-white"
+          >
+            <DropdownMenuItem>
+              <Settings className="w-5 h-5 mr-2" /> Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>
+              <LogOut className="w-5 h-5 mr-2" /> Logout
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

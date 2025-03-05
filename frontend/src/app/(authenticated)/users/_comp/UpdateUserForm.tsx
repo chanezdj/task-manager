@@ -1,19 +1,13 @@
-"use client";
+// src/components/UpdateUserForm.tsx
 import { useRouter } from "next/navigation";
 import { useUpdateUser } from "@/app/(authenticated)/users/view-model";
-import EmailInput from "@/components/ui/inputs/EmailInput";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import ServiceSelector from "./ServiceSelector";
+import  RoleSelector from "./RoleSelector";
+import { useEffect } from "react";
 
-export default function UpdateUserForm() {
+const UpdateUserForm = () => {
   const {
     register,
     handleSubmit,
@@ -29,9 +23,14 @@ export default function UpdateUserForm() {
   } = useUpdateUser();
 
   const router = useRouter();
+
+  const handleServiceChange = (value: number | null) => {
+    setValue("service_id", value);
+  };
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <div className="w-full max-w-lg bg-white p-10 rounded-lg shadow-xl">
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-[30px]">
+      <div className="w-full h-[calc(100vh-30px)] bg-white p-10 rounded-xl shadow-xl flex flex-col">
         <h1 className="text-4xl font-semibold text-gray-800 mb-8 text-center">
           Update User
         </h1>
@@ -40,34 +39,39 @@ export default function UpdateUserForm() {
           <div className="text-center text-gray-500">Loading...</div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-            {/* Firstname */}
-            <div>
-              <label htmlFor="firstname" className="block font-medium">
-                Firstname
-              </label>
-              <Input
-                id="firstname"
-                {...register("firstname")}
-                className="w-full h-12 text-base px-3 border rounded-md"
-              />
-              {errors.firstname && (
-                <p className="text-red-600">{errors.firstname.message}</p>
-              )}
-            </div>
+            {/* Firstname and Lastname on the same line */}
+            <div className="flex space-x-4">
+              <div className="flex-1">
+                <label htmlFor="firstname" className="block font-medium">
+                  Firstname
+                </label>
+                <Input
+                  id="firstname"
+                  {...register("firstname")}
+                  className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
+                    ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                    focus:border-gray-500`}
+                />
+                {errors.firstname && (
+                  <p className="text-red-600">{errors.firstname.message}</p>
+                )}
+              </div>
 
-            {/* Lastname */}
-            <div>
-              <label htmlFor="lastname" className="block font-medium">
-                Lastname
-              </label>
-              <Input
-                id="lastname"
-                {...register("lastname")}
-                className="w-full h-12 text-base px-3 border rounded-md"
-              />
-              {errors.lastname && (
-                <p className="text-red-600">{errors.lastname.message}</p>
-              )}
+              <div className="flex-1">
+                <label htmlFor="lastname" className="block font-medium">
+                  Lastname
+                </label>
+                <Input
+                  id="lastname"
+                  {...register("lastname")}
+                  className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
+                    ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                    focus:border-gray-500`}
+                />
+                {errors.lastname && (
+                  <p className="text-red-600">{errors.lastname.message}</p>
+                )}
+              </div>
             </div>
 
             {/* Position */}
@@ -78,7 +82,9 @@ export default function UpdateUserForm() {
               <Input
                 id="position"
                 {...register("position")}
-                className="w-full h-12 text-base px-3 border rounded-md"
+                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
+                  ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                  focus:border-gray-500`}
               />
               {errors.position && (
                 <p className="text-red-600">{errors.position.message}</p>
@@ -90,10 +96,12 @@ export default function UpdateUserForm() {
               <label htmlFor="email" className="block font-medium">
                 Email
               </label>
-              <EmailInput
+              <Input
                 id="email"
                 {...register("email")}
-                className="w-full h-12 text-base px-3 border rounded-md"
+                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
+                  ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                  focus:border-gray-500`}
               />
               {errors.email && (
                 <p className="text-red-600">{errors.email.message}</p>
@@ -101,73 +109,36 @@ export default function UpdateUserForm() {
             </div>
 
             {/* Service */}
-            <div>
-              <label htmlFor="service_id" className="block font-medium">
-                Service
-              </label>
-              <Select
-                onValueChange={(value) => setValue("service_id", Number(value))}
-                value={selectedService ? String(selectedService) : ""}
-              >
-                <SelectTrigger className="w-full h-12 text-base px-3 border rounded-md">
-                  <SelectValue placeholder="Select a service" />
-                </SelectTrigger>
-                <SelectContent>
-                  {allServices.map((service) => (
-                    <SelectItem key={service.id} value={String(service.id)}>
-                      {service.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.service_id && (
-                <p className="text-red-600">{errors.service_id.message}</p>
-              )}
-            </div>
+            <ServiceSelector
+              allServices={allServices}
+              selectedService={selectedService}
+              onServiceChange={handleServiceChange}
+              error={errors.service_id?.message}
+            />
 
             {/* Roles */}
-            <div className="!mb-10">
-              <label className="block font-medium">Roles</label>
-              <div className="border rounded-md p-3">
-                <ul className="space-y-2">
-                  {allRoles.map((role) => (
-                    <li key={role.id} className="flex items-center gap-3">
-                      <Checkbox
-                        checked={selectedRoles.includes(role.id)}
-                        onCheckedChange={(checked) =>
-                          setValue(
-                            "roles",
-                            checked
-                              ? [...selectedRoles, role.id]
-                              : selectedRoles.filter((r) => r !== role.id)
-                          )
-                        }
-                        id={`role-${role.id}`}
-                      />
-                      <label htmlFor={`role-${role.id}`} className="text-base">
-                        {role.name}
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div>
+              <RoleSelector
+                allRoles={allRoles}
+                selectedRoles={selectedRoles}
+                setValue={setValue}
+                errors={errors}
+              />
               {errors.roles && (
                 <p className="text-red-600">{errors.roles.message}</p>
               )}
             </div>
 
-            {/* Submit Button centré et plus petit */}
-            <div className="flex justify-end space-x-3 mt-6">
-              {/* Bouton Save/Create en noir avec texte blanc */}
+            {/* Submit Button */}
+            <div className="flex justify-end space-x-3 !mt-12">
               <Button
                 type="submit"
                 className="bg-black text-white hover:bg-gray-800"
-                disabled={isSubmitting}
+            
               >
-                {isSubmitting ? "Saving... " : "Save"}
+                Save
               </Button>
 
-              {/* Bouton Cancel en blanc avec contour noir et texte noir */}
               <Button
                 type="button"
                 variant="outline"
@@ -182,4 +153,6 @@ export default function UpdateUserForm() {
       </div>
     </div>
   );
-}
+};
+
+export default UpdateUserForm;

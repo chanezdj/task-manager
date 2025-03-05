@@ -10,16 +10,22 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
       isOpen ? "w-52" : "w-16"
     )}>
       {/* Logo + Task App sur une seule ligne */}
-      <div className="h-16 flex items-center px-4 space-x-14   ">
-        <DjezzyLogo className="w-8 h-8   " />
-        <span className={cn("text-lg font-bold transition-opacity duration-300", !isOpen && "opacity-0 hidden")}>
-          Task App
-        </span>
-      </div>
+      <div className="h-16 flex items-center px-4 space-x-14">
+  <DjezzyLogo className="w-8 h-8" />
+  <span
+    className={cn(
+      "text-lg font-bold transition-opacity duration-300 whitespace-nowrap overflow-hidden",
+      !isOpen && "opacity-0 hidden"
+    )}
+  >
+    Task App
+  </span>
+</div>
+
 
       <nav className="flex flex-col gap-2 p-3 mt-4">
-        <SidebarItem href="/dashboard" icon={<Home />} label="Home" isOpen={isOpen} />
-        <SidebarItem href="/dashboard" icon={<Grid />} label="Dashboard" isOpen={isOpen} />
+       
+        <SidebarItem href="/dashboard" icon={<Home />} label="Dashboard" isOpen={isOpen} />
         <SidebarItem href="/users" icon={<Users />} label="Users" isOpen={isOpen} />
         <SidebarItem href="/services" icon={<Layers />} label="Services" isOpen={isOpen} />
         <SidebarItem href="/roles" icon={<ShieldCheck />} label="Roles" isOpen={isOpen} />

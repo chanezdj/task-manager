@@ -67,7 +67,7 @@ export default function RoleList() {
   });
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="p-6  w-full">
       <h1 className="text-2xl font-bold mb-4">Roles</h1>
 
       {/* Recherche & Ajout */}
@@ -86,7 +86,7 @@ export default function RoleList() {
         <Button
           onClick={handleCreateRole}
           variant="outline"
-          className="ml-auto"
+           className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
         >
           <Plus className="w-5 h-5 mr-2" />
           New Role
@@ -122,7 +122,7 @@ export default function RoleList() {
       {error && <p className="text-red-500 text-center">Error: {error}</p>}
 
       {!loading && !error && filteredRoles.length > 0 ? (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border  w-full">
           <Table className="table-auto w-full">
             <TableHeader className="bg-gray-100">
               <TableRow>
@@ -154,12 +154,14 @@ export default function RoleList() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
                           onClick={() => handleUpdateRole(role.id)}
+                          className="text-blue-500"
                         >
                           <Edit className="w-4 h-4 mr-2" />
                           Update
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => confirmDeleteRole(role.id)}
+                           className="text-red-500"
                         >
                           <Trash className="w-4 h-4 mr-2" />
                           Delete
@@ -185,7 +187,9 @@ export default function RoleList() {
             Are you sure you want to delete this role?
           </DialogDescription>
           <DialogFooter>
-            <Button onClick={() => setOpenDeleteDialog(false)}>Cancel</Button>
+            <Button
+             variant="outline"
+              onClick={() => setOpenDeleteDialog(false)}>Cancel</Button>
             <Button onClick={deleteRole} variant="destructive">
               Delete
             </Button>
