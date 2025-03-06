@@ -22,10 +22,11 @@ class RegisterRequest extends FormRequest
    
     public function rules(): array
     {
+        
         return [
-            'email' => ['required', 'email', 'unique:users'],
-            'password' => ['required', 'min:8'],
-            'registration_number' => ['required', 'string', 'unique:users'],
+            'email' => ['required', 'email', 'unique:users,email,'],
+            'password' => ['required', 'min:8', 'confirmed'], // 'confirmed' nécessite un password_confirmation
+            'registration_number' => ['required', 'string', 'unique:users,registration_number,'],
             'firstname' => ['required', 'string', 'max:255'],
             'lastname' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'max:255'],

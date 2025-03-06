@@ -9,6 +9,7 @@ import { z } from "zod";
 // Définition du modèle User avec un tableau de rôles (tableau d'IDs uniquement)
 
 export const userSchema = z.object({
+  registration_number: z.string().optional(),
   firstname: z.string().min(1, "First name is required"),
   lastname: z.string().min(1, "Last name is required"),
   position: z.string().min(1, "Position is required"),

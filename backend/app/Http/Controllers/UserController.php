@@ -61,7 +61,7 @@ class UserController extends Controller
             $targetUser = User::findOrFail($id);
 
             if ($user->hasPermission('edit-user') || ($user->hasPermission('edit-my-users') && $user->service_id === $targetUser->service_id)) {
-                $targetUser->update($request->only(['firstname', 'lastname', 'position', 'service_id', 'email']));
+                $targetUser->update($request->only(['firstname', 'lastname', 'position', 'service_id', 'email','registration_number']));
 
                 if ($request->has('roles')) {
                     $targetUser->roles()->syncWithPivotValues($request->roles, ['user_type' => User::class]);
@@ -98,6 +98,7 @@ class UserController extends Controller
         }
 
     }
+    
 }
 
 

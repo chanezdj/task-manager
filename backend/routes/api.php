@@ -10,12 +10,13 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/refresh', [AuthController::class, 'refreshToken']);
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:api');
-Route::get('/me', [AuthController::class, 'me'])->middleware('auth:api');
 
-// Inclusion des fichiers de routes séparés
-require_once base_path('routes/users_api.php');
+Route::middleware('auth:api')->group(function () {
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+});
+
 require_once base_path('routes/services_api.php');
 require_once base_path('routes/roles_api.php');
-
-
+require_once base_path('routes/users_api.php');

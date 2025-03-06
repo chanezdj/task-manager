@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
 
 class UserRequest extends FormRequest
 {
@@ -21,12 +22,13 @@ class UserRequest extends FormRequest
      */
     public function rules(): array
     {
+        $userId = $this->route('user') ? $this->route('user')->id : Auth::id();
         return [
-            'email' => 'sometimes|email|unique:users,email,' . ($this->route('id') ?? 'NULL'),
+            'email' => 'sometimes|email|unique:users,email,' . $userId,
             'password' => 'sometimes|string|min:8',
             'roles' => 'nullable|array',
             'roles.*' => 'exists:roles,id',
-            'registration_number' => 'sometimes|string|unique:users,registration_number,' . ($this->route('id') ?? 'NULL'),
+            'registration_number' => 'sometimes|string|unique:users,registration_number,' . $userId,
             'firstname' => 'sometimes|string|max:255',
             'lastname' => 'sometimes|string|max:255',
             'position' => 'sometimes|string|max:255',

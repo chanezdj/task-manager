@@ -181,6 +181,19 @@ export async function refreshToken() {
     return null;
   }
 }
+export async function UpdateProfileAction(userData: object) {
+  try {
+    console.log("Type de service_id :", typeof userData.service_id);
+    console.log("donner envoye : ", userData);
+    const response = await authApi.profile(userData);
+
+    return { success: true, data: response.data };
+  } catch (error) {
+    if (error.response) {
+      console.error("Détails de la réponse d'erreur :", error.response.data);
+    }
+  }
+}
 
 async function refreshAndRetry() {
   const newToken = await refreshToken();

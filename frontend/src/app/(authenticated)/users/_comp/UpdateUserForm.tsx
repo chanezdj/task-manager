@@ -4,8 +4,7 @@ import { useUpdateUser } from "@/app/(authenticated)/users/view-model";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
 import ServiceSelector from "./ServiceSelector";
-import  RoleSelector from "./RoleSelector";
-import { useEffect } from "react";
+import RoleSelector from "./RoleSelector";
 
 const UpdateUserForm = () => {
   const {
@@ -39,6 +38,31 @@ const UpdateUserForm = () => {
           <div className="text-center text-gray-500">Loading...</div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+            {/* registration_number */}
+            <div>
+              <label
+                htmlFor="registration_number"
+                className="block font-medium"
+              >
+                registration_number
+              </label>
+              <Input
+                id="registration_number"
+                {...register("registration_number")}
+                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
+                  ${
+                    errors.registration_number
+                      ? "border-red-500 focus:ring-red-500"
+                      : "border-gray-300 focus:ring-gray-300"
+                  } 
+                  focus:border-gray-500`}
+              />
+              {errors.registration_number && (
+                <p className="text-red-600">
+                  {errors.registration_number.message}
+                </p>
+              )}
+            </div>
             {/* Firstname and Lastname on the same line */}
             <div className="flex space-x-4">
               <div className="flex-1">
@@ -49,7 +73,11 @@ const UpdateUserForm = () => {
                   id="firstname"
                   {...register("firstname")}
                   className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                    ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                    ${
+                      errors.name
+                        ? "border-red-500 focus:ring-red-500"
+                        : "border-gray-300 focus:ring-gray-300"
+                    } 
                     focus:border-gray-500`}
                 />
                 {errors.firstname && (
@@ -65,7 +93,11 @@ const UpdateUserForm = () => {
                   id="lastname"
                   {...register("lastname")}
                   className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                    ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                    ${
+                      errors.name
+                        ? "border-red-500 focus:ring-red-500"
+                        : "border-gray-300 focus:ring-gray-300"
+                    } 
                     focus:border-gray-500`}
                 />
                 {errors.lastname && (
@@ -83,7 +115,11 @@ const UpdateUserForm = () => {
                 id="position"
                 {...register("position")}
                 className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                  ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                  ${
+                    errors.name
+                      ? "border-red-500 focus:ring-red-500"
+                      : "border-gray-300 focus:ring-gray-300"
+                  } 
                   focus:border-gray-500`}
               />
               {errors.position && (
@@ -100,7 +136,11 @@ const UpdateUserForm = () => {
                 id="email"
                 {...register("email")}
                 className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                  ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
+                  ${
+                    errors.email
+                      ? "border-red-500 focus:ring-red-500"
+                      : "border-gray-300 focus:ring-gray-300"
+                  } 
                   focus:border-gray-500`}
               />
               {errors.email && (
@@ -134,18 +174,17 @@ const UpdateUserForm = () => {
               <Button
                 type="submit"
                 className="bg-black text-white hover:bg-gray-800"
-            
+                disabled={isSubmitting}
               >
-                Save
+                {isSubmitting ? "Saving..." : "save"}
               </Button>
 
               <Button
-                type="button"
-                variant="outline"
-                className="border-black text-black hover:bg-gray-100"
-                onClick={() => router.back()}
+                type="submit"
+                className="bg-black text-white hover:bg-gray-800"
+                disabled={isSubmitting}
               >
-                Cancel
+                {isSubmitting ? "Saving..." : "save"}
               </Button>
             </div>
           </form>

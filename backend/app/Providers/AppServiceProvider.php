@@ -22,8 +22,8 @@ class AppServiceProvider extends ServiceProvider
     {
       
         Passport::enablePasswordGrant();
-        Passport::tokensExpireIn(now()->addMinutes(10));
-        Passport::refreshTokensExpireIn(now()->addDays(30));
+        Passport::tokensExpireIn(now()->addMinutes(90));
+        Passport::refreshTokensExpireIn(now()->addDays(1));
         Passport::personalAccessTokensExpireIn(now()->addMonths(6));
 
     }

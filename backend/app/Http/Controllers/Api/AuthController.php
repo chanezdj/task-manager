@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RefreshTokenRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -96,6 +97,9 @@ class AuthController extends Controller
         ], 200);
     }
 
+
+
+
     /**
      * Get authenticated user
      */
@@ -144,14 +148,34 @@ class AuthController extends Controller
             ],
         ], 200);
     }
+
     public function me() {
+        
         $user = Auth::guard('api')->user();
     
         if (!$user) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
+        $user = User::with('service')->find($user->id);
     
         return response()->json(new UserResource($user)); 
+    }
+
+    
+    public function updateProfile(UserRequest $request)
+    {
+    $user = Auth::user();
+    $data = $request->validated();
+
+  
+
+    $user->update($data);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Profile updated successfully.',
+        'data' => new UserResource($user),
+    ]);
     }
     
     /**

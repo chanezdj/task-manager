@@ -15,6 +15,7 @@ import {
 } from "@/actions/users";
 import { listServiceAction } from "@/actions/services";
 import { useAuth } from "@/context/AuthContext";
+import { checkSession, UpdateProfileAction } from "@/actions/auth";
 
 export function useUserAction() {
   const [users, setUsers] = useState<User[]>([]);
@@ -143,6 +144,7 @@ export function useUpdateUser() {
   } = useForm<UserData>({
     resolver: zodResolver(userSchema),
     defaultValues: {
+      registration_number: "",
       firstname: "",
       lastname: "",
       position: "",
@@ -171,6 +173,7 @@ export function useUpdateUser() {
 
         // Récupérer les anciennes valeurs
         setValue("firstname", userData.firstname);
+        setValue("firstname", userData.registration_number);
         setValue("lastname", userData.lastname);
         setValue("position", userData.position);
         setValue("service_id", userData.service_id);
@@ -220,6 +223,95 @@ export function useUpdateUser() {
     isLoading,
     allServices,
     selectedService,
+
+    errors,
+  };
+}
+export function useUpdateProfile() {
+  const router = useRouter();
+  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // React Hook Form avec validation Zod
+  const {
+    setValue, // Ajout de setValue pour modifier la valeur sélectionnée
+    watch, // Permet de suivre la valeur du service sélectionné
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<UserData>({
+    resolver: zodResolver(userSchema),
+    defaultValues: {
+      registration_number: "",
+      firstname: "",
+      lastname: "",
+      position: "",
+      service_id: undefined,
+      email: "",
+    },
+  });
+
+  const selectedService = watch("service_id");
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [profileRes, servicesRes] = await Promise.all([
+          checkSession(),
+          listServiceAction(),
+        ]);
+        const serviceData = servicesRes.data.data;
+        const profileData = profileRes;
+        console.log("Profile data reçu :", profileData);
+        console.log("service_id récupéré :", profileData.service_id);
+
+        // Récupérer les anciennes valeurs
+        setValue("registration_number", profileData.registration_number);
+        setValue("firstname", profileData.firstname);
+        setValue("lastname", profileData.lastname);
+        setValue("position", profileData.position);
+        setValue("service_id", profileData.service_id);
+        //console.log("User service_id récupéré :", userData.service_id);
+
+        setValue("email", profileData.email);
+
+        setAllServices(serviceData);
+      } catch (err) {
+        //console.error("Erreur lors du chargement des données :", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [setValue]);
+
+  async function onSubmit(data: UserData) {
+    try {
+      console.log("call Update", data);
+
+      const response = await UpdateProfileAction(data);
+
+      if (response.success) {
+        //console.log("✅ Mise à jour réussie :", response.data);
+        router.push("/MyProfile");
+      } else {
+        //console.error("❌ Erreur lors de la mise à jour :", response.error);
+      }
+    } catch (err) {
+      //console.error("❌ Erreur dans onSubmit :", err);
+    }
+  }
+
+  return {
+    register,
+    handleSubmit,
+    onSubmit,
+    setValue,
+    isLoading,
+    allServices,
+    selectedService,
+    isSubmitting,
 
     errors,
   };
