@@ -5,6 +5,7 @@ import { useServiceForm } from "@/app/(authenticated)/services/view-model";
 import UserSelect from "./UserList";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/card";
 export default function ServiceFormPage() {
   const {
     register,
@@ -21,9 +22,10 @@ export default function ServiceFormPage() {
   const router = useRouter(); // Utilisé pour le bouton Cancel
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-[30px]">
-    <div className="w-full h-[calc(100vh-30px)] bg-white p-10 rounded-xl shadow-xl flex flex-col">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
+      <Card className="w-full h-[calc(100vh-30px)]  p-10 rounded-xl shadow-xl flex flex-col">
+        <CardContent className="p-10 h-full flex flex-col">
+        <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
           {isUpdate ? "Update Service" : "Create a New Service"}
         </h1>
 
@@ -73,28 +75,24 @@ export default function ServiceFormPage() {
             </div>
 
             {/* Boutons alignés à droite */}
-            <div className="flex justify-end space-x-3 !mt-12">
-              {/* Bouton Save/Create en noir avec texte blanc */}
-              <Button
-                type="submit"
-                className="bg-black text-white hover:bg-gray-800"
-              >
-                {isUpdate ? "Save" : "Create"}
-              </Button>
+            <div className="flex justify-end space-x-3 !mt-10">
+                <Button type="submit" className="bg-black text-white hover:bg-gray-800">
+                  Save
+                </Button>
 
-              {/* Bouton Cancel en blanc avec contour noir et texte noir */}
-              <Button
-                type="button"
-                variant="outline"
-                className="border-black text-black hover:bg-gray-100"
-                onClick={() => router.back()}
-              >
-                Cancel
-              </Button>
-            </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-black text-black dark:border-gray-300 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => router.back()}
+                >
+                  Cancel
+                </Button>
+              </div>
           </form>
         )}
-      </div>
+      </CardContent>
+      </Card>
     </div>
   );
 }

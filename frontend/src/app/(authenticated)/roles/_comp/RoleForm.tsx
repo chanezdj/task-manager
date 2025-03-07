@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import PermissionSelector from "./PermissionsSelector";
 
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function RoleFormPage() {
   const {
@@ -25,11 +26,10 @@ export default function RoleFormPage() {
   
   
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-[30px]">
-    <div className="w-full h-[calc(100vh-30px)] bg-white p-10 rounded-xl shadow-xl flex flex-col">
-  
-  
-        <h1 className="text-3xl font-semibold text-gray-800 mb-6 text-center">
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
+    <Card className="w-full h-[calc(100vh-30px)]  p-10 rounded-xl shadow-xl flex flex-col">
+      <CardContent className="p-10 h-full flex flex-col">
+      <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
           {isUpdate ? "Update Role" : "Create a New Role"}
         </h1>
 
@@ -63,19 +63,24 @@ export default function RoleFormPage() {
             />
 
             {/* Boutons d'action */}
-            <div className="flex justify-end space-x-3 !mt-12">
-              <Button type="submit" className="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800">
-                {isUpdate ? "Save" : "Create"}
-              </Button>
+            <div className="flex justify-end space-x-3 !mt-10">
+                <Button type="submit" className="bg-black text-white hover:bg-gray-800">
+                  Save
+                </Button>
 
-              <Button type="button" className="border bg-white border-black text-black px-4 py-2 rounded-lg hover:bg-gray-100"
-                onClick={() => router.back()}>
-                Cancel
-              </Button>
-            </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-black text-black dark:border-gray-300 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => router.back()}
+                >
+                  Cancel
+                </Button>
+              </div>
           </form>
         )}
-      </div>
+       </CardContent>
+       </Card>
     </div>
   );
 }

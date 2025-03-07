@@ -1,5 +1,6 @@
-import { Home, Users, Layers, ShieldCheck, Grid, Menu } from "lucide-react";
+import { Home, Users, Layers, ShieldCheck, Grid, Menu ,ClipboardList} from "lucide-react";
 import { cn } from "@/lib/utils";
+
 import Link from "next/link";
 import DjezzyLogo from "./ui/DjezzyLogo";
 
@@ -39,7 +40,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
         />
         <SidebarItem
           href="/typeActivities"
-          icon={<Layers />}
+          icon={<ClipboardList />}
           label="Activity Types"
           isOpen={isOpen}
         />

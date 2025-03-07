@@ -1,6 +1,6 @@
-// src/components/ServiceSelector.tsx
 import React from "react";
 import Select from "react-select";
+import { useTheme } from "next-themes"; // Gestion du mode sombre
 
 type ServiceSelectorProps = {
   allServices: { id: number; name: string }[];
@@ -15,20 +15,25 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
   onServiceChange,
   error,
 }) => {
-  // Transformer les services en format { value, label } pour react-select
+  const { theme } = useTheme(); // Détecte le mode sombre
+
+  const isDarkMode = theme === "dark";
+
   const serviceOptions = allServices.map((service) => ({
     value: service.id,
     label: service.name,
   }));
 
-  // Si aucun service n'est sélectionné, afficher un placeholder
   const selectedOption = serviceOptions.find(
     (option) => option.value === selectedService
   );
 
   return (
     <div>
-      <label htmlFor="service_id" className="block font-medium">
+      <label
+        htmlFor="service_id"
+        className="block font-medium text-gray-800 dark:text-gray-200"
+      >
         Service
       </label>
       <Select
@@ -37,19 +42,43 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
         onChange={(selectedOption: any) =>
           onServiceChange(selectedOption ? selectedOption.value : null)
         }
-        value={selectedOption || null} // Rendre le `value` dynamique
-        placeholder="Select a service..." // Placeholder spécifique aux services
+        value={selectedOption || null}
+        placeholder="Select a service..."
         className="w-full"
         styles={{
           control: (provided, state) => ({
             ...provided,
-            borderColor: "#d1d5db", // gray-300
-            boxShadow: state.isFocused ? "0 0 0 2px #d1d5db" : "none", // focus:ring-2 gray-300
-            "&:hover": { borderColor: "#6b7280" }, // Bordure gray-300 au survol
+            backgroundColor: isDarkMode ? "#000000" : "#ffffff", // 🔥 FULL NOIR en mode sombre
+            borderColor: isDarkMode ? "#4B5563" : "#d1d5db", // Gris foncé en sombre
+            color: isDarkMode ? "#E5E7EB" : "#111827",
+            boxShadow: state.isFocused ? "0 0 0 2px #6B7280" : "none",
+            "&:hover": {
+              borderColor: isDarkMode ? "#9CA3AF" : "#6b7280",
+            },
+          }),
+          menu: (provided) => ({
+            ...provided,
+            backgroundColor: isDarkMode ? "#000000" : "#ffffff", // 🔥 FULL NOIR en mode sombre
+          }),
+          singleValue: (provided) => ({
+            ...provided,
+            color: isDarkMode ? "#E5E7EB" : "#111827",
+          }),
+          option: (provided, state) => ({
+            ...provided,
+            backgroundColor: state.isSelected
+              ? isDarkMode
+                ? "#1F2937"
+                : "#E5E7EB"
+              : "transparent",
+            color: isDarkMode ? "#E5E7EB" : "#111827",
+            "&:hover": {
+              backgroundColor: isDarkMode ? "#374151" : "#F3F4F6",
+            },
           }),
         }}
       />
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 };
