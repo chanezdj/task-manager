@@ -20,3 +20,4 @@ Route::middleware('auth:api')->group(function () {
 require_once base_path('routes/services_api.php');
 require_once base_path('routes/roles_api.php');
 require_once base_path('routes/users_api.php');
+require_once base_path('routes/typeActivities_api.php');
