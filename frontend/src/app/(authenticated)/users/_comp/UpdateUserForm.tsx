@@ -1,10 +1,10 @@
-// src/components/UpdateUserForm.tsx
-import { useRouter } from "next/navigation";
+"use client";
+
 import { useUpdateUser } from "@/app/(authenticated)/users/view-model";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
-import ServiceSelector from "./ServiceSelector";
+import UserFormFields from "./UserFormFields";
 import RoleSelector from "./RoleSelector";
+import { useRouter } from "next/navigation";
 
 const UpdateUserForm = () => {
   const {
@@ -12,13 +12,12 @@ const UpdateUserForm = () => {
     handleSubmit,
     onSubmit,
     setValue,
-    selectedRoles,
-    allRoles,
     isLoading,
     errors,
     selectedService,
     allServices,
-    isSubmitting,
+    selectedRoles,
+    allRoles,
   } = useUpdateUser();
 
   const router = useRouter();
@@ -38,153 +37,41 @@ const UpdateUserForm = () => {
           <div className="text-center text-gray-500">Loading...</div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-            {/* registration_number */}
-            <div>
-              <label
-                htmlFor="registration_number"
-                className="block font-medium"
-              >
-                registration_number
-              </label>
-              <Input
-                id="registration_number"
-                {...register("registration_number")}
-                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                  ${
-                    errors.registration_number
-                      ? "border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-gray-300"
-                  } 
-                  focus:border-gray-500`}
-              />
-              {errors.registration_number && (
-                <p className="text-red-600">
-                  {errors.registration_number.message}
-                </p>
-              )}
-            </div>
-            {/* Firstname and Lastname on the same line */}
-            <div className="flex space-x-4">
-              <div className="flex-1">
-                <label htmlFor="firstname" className="block font-medium">
-                  Firstname
-                </label>
-                <Input
-                  id="firstname"
-                  {...register("firstname")}
-                  className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                    ${
-                      errors.name
-                        ? "border-red-500 focus:ring-red-500"
-                        : "border-gray-300 focus:ring-gray-300"
-                    } 
-                    focus:border-gray-500`}
-                />
-                {errors.firstname && (
-                  <p className="text-red-600">{errors.firstname.message}</p>
-                )}
-              </div>
-
-              <div className="flex-1">
-                <label htmlFor="lastname" className="block font-medium">
-                  Lastname
-                </label>
-                <Input
-                  id="lastname"
-                  {...register("lastname")}
-                  className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                    ${
-                      errors.name
-                        ? "border-red-500 focus:ring-red-500"
-                        : "border-gray-300 focus:ring-gray-300"
-                    } 
-                    focus:border-gray-500`}
-                />
-                {errors.lastname && (
-                  <p className="text-red-600">{errors.lastname.message}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Position */}
-            <div>
-              <label htmlFor="position" className="block font-medium">
-                Position
-              </label>
-              <Input
-                id="position"
-                {...register("position")}
-                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                  ${
-                    errors.name
-                      ? "border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-gray-300"
-                  } 
-                  focus:border-gray-500`}
-              />
-              {errors.position && (
-                <p className="text-red-600">{errors.position.message}</p>
-              )}
-            </div>
-
-            {/* Email */}
-            <div>
-              <label htmlFor="email" className="block font-medium">
-                Email
-              </label>
-              <Input
-                id="email"
-                {...register("email")}
-                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-                  ${
-                    errors.email
-                      ? "border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-gray-300"
-                  } 
-                  focus:border-gray-500`}
-              />
-              {errors.email && (
-                <p className="text-red-600">{errors.email.message}</p>
-              )}
-            </div>
-
-            {/* Service */}
-            <ServiceSelector
-              allServices={allServices}
+            {/* Champs communs */}
+            <UserFormFields
+              register={register}
+              errors={errors}
+              setValue={setValue}
               selectedService={selectedService}
-              onServiceChange={handleServiceChange}
-              error={errors.service_id?.message}
+              allServices={allServices}
+              handleServiceChange={handleServiceChange}
             />
 
-            {/* Roles */}
-            <div>
-              <RoleSelector
-                allRoles={allRoles}
-                selectedRoles={selectedRoles}
-                setValue={setValue}
-                errors={errors}
-              />
-              {errors.roles && (
-                <p className="text-red-600">{errors.roles.message}</p>
-              )}
-            </div>
+            {/* Sélecteur de rôles */}
+            <RoleSelector
+              allRoles={allRoles}
+              selectedRoles={selectedRoles}
+              setValue={setValue}
+              error={errors.role_id?.message}
+            />
 
-            {/* Submit Button */}
+            {/* Boutons */}
             <div className="flex justify-end space-x-3 !mt-12">
               <Button
                 type="submit"
                 className="bg-black text-white hover:bg-gray-800"
-                disabled={isSubmitting}
+               
               >
-                {isSubmitting ? "Saving..." : "save"}
+                Save
               </Button>
 
               <Button
-                type="submit"
-                className="bg-black text-white hover:bg-gray-800"
-                disabled={isSubmitting}
+                type="button"
+                variant="outline"
+                className="border-black text-black hover:bg-gray-100"
+                onClick={() => router.back()}
               >
-                {isSubmitting ? "Saving..." : "save"}
+                Cancel
               </Button>
             </div>
           </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRegister } from "@/app/(unauthenticated)/register/view-model";
+import AuthForm from "../../_comp/authform"; 
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -9,9 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import AuthImage from "@/components/ui/AuthImage";
-import DjezzyLogo from "@/components/ui/DjezzyLogo";
-import Link from "next/link";
+
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,21 +52,11 @@ export default function RegisterForm() {
     handleRegister(data);
   };
 
-  return (
-    <main className="h-screen flex items-center justify-center">
-      <div className="flex w-[900px] border border-gray-300 shadow-lg rounded-lg overflow-hidden bg-white">
-        <div className="w-1/2 flex items-center justify-center">
-          <AuthImage />
-        </div>
-        <div className="w-1/2 p-8 relative flex flex-col justify-center">
-          <DjezzyLogo />
-          <h2 className="text-2xl font-bold mb-4 mt-10">SIGN UP</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Create an account to access the platform
-          </p>
-          {error && <p className="text-red-500 text-sm">{error}</p>}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+  return (
+    <AuthForm formType="register">
+    
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <Input
                 {...register("firstname")}
@@ -145,15 +134,15 @@ export default function RegisterForm() {
                   {...register("confirmPassword")}
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm Password"
-                  error={errors.confirm_password?.message}
+                  error={errors.confirmPassword?.message}
                 />
                 {showConfirmPassword ? (
-                  <EyeOff
+                  <Eye
                     onClick={() => setShowConfirmPassword(false)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
                   />
                 ) : (
-                  <Eye
+                  <EyeOff
                     onClick={() => setShowConfirmPassword(true)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
                   />
@@ -170,17 +159,10 @@ export default function RegisterForm() {
               {loading && <Loader2 className="w-5 h-5 animate-spin" />}
               Sign Up
             </Button>
-          </form>
-
-          <div className="text-sm text-gray-600 mt-2">
-            Already have an account?
-            <Link href="/login" className="text-red-500 hover:underline">
-              {" "}
-              Sign In
-            </Link>
-          </div>
-        </div>
-      </div>
-    </main>
+            </form>
+            
+      
+      
+    </AuthForm>
   );
 }

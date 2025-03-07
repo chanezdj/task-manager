@@ -10,8 +10,11 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu";
-import { Bell, LogOut, Settings, ChevronRight, Sun, Moon, PanelLeft } from "lucide-react";
+import { Bell, LogOut, Settings, ChevronRight, Sun, Moon, PanelLeft ,User,Pencil} from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -105,18 +108,42 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-48 bg-white dark:bg-gray-800 text-gray-800 dark:text-white"
-          >
-            <DropdownMenuItem>
-              <Settings className="w-5 h-5 mr-2" /> Settings
-            </DropdownMenuItem>
+
+          {/* Menu principal */}
+          <DropdownMenuContent align="end" side="bottom" className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
+            
+            {/* Sous-menu Settings */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Settings className="w-5 h-5 mr-2" />
+                Settings
+              </DropdownMenuSubTrigger>
+              
+              {/* Ouverture VERS LE BAS */}
+              <DropdownMenuSubContent className="w-48" side="bottom" align="start">
+                <DropdownMenuItem asChild>
+                  <Link href="/users/MyProfile">
+                    <User className="w-5 h-5 mr-2" />
+                    My Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/users/MyProfile/update">
+                    <Pencil className="w-5 h-5 mr-2" />
+                    Edit My Profile
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            {/* Logout */}
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="w-5 h-5 mr-2" /> Logout
             </DropdownMenuItem>
+
           </DropdownMenuContent>
         </DropdownMenu>
+       
       </div>
     </header>
   );

@@ -54,7 +54,8 @@ export default function RoleSelector({
       />
 
       {/* Affichage des erreurs */}
-      {errors.roles && <p className="text-red-600">{errors.roles.message}</p>}
+      {errors?.roles && <p className="text-red-600">{errors.roles.message}</p>}
+
     </div>
   );
 }
