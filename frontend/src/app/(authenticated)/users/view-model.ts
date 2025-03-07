@@ -51,6 +51,9 @@ export function useUserAction() {
   const handleUpdateUser = (userId: string) => {
     router.push(`/users/update/${userId}`);
   };
+  const handleViewUser = (userId: string) => {
+    router.push(`/users/show/${userId}`);
+  };
 
   const router = useRouter();
 
@@ -124,6 +127,7 @@ export function useUserAction() {
     canEdit,
     canDelete,
     showActionsColumn,
+    handleViewUser,
   };
 }
 

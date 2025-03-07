@@ -3,7 +3,14 @@
 import { useUserAction } from "@/app/(authenticated)/users/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
-import { MoreVertical, Search, ChevronDown, Edit, Trash } from "lucide-react";
+import {
+  MoreVertical,
+  Search,
+  ChevronDown,
+  Edit,
+  Trash,
+  Eye,
+} from "lucide-react";
 
 import {
   DropdownMenu,
@@ -50,6 +57,7 @@ export default function UsersTable() {
     canDelete,
     canEdit,
     showActionsColumn,
+    handleViewUser,
   } = useUserAction();
 
   return (
@@ -176,6 +184,13 @@ export default function UsersTable() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => handleViewUser(user.id)}
+                            className="text-gris-500"
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            details
+                          </DropdownMenuItem>
                           {canEdit && (
                             <DropdownMenuItem
                               onClick={() => handleUpdateUser(user.id)}

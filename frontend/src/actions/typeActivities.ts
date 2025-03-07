@@ -6,7 +6,6 @@ export async function listTypeActivities() {
   try {
     const response = await typeActivityApi.list();
 
-
     return { success: true, data: response.data.data };
   } catch (error) {
     if (error.response) {
