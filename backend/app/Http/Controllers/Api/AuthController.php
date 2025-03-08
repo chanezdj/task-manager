@@ -13,6 +13,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 
+use Illuminate\Support\Facades\Log;
+
 class AuthController extends Controller
 {
     /**
@@ -20,7 +22,9 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
+        Log::info("data",$request->all());
         $userData = $request->validated();
+        
         $user = User::create($userData);
 
         $response = Http::asForm()->post(env('APP_URL') . '/oauth/token', [

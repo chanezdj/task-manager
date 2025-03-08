@@ -59,6 +59,7 @@ export async function loginAction(email: string, password: string) {
 
 export async function registerAction(data: SignUpFormInputs) {
   try {
+    console.log(" data register action: ", data);
     const response = await authApi.register({
       registration_number: data.registration_number,
       firstname: data.firstname,
@@ -68,6 +69,7 @@ export async function registerAction(data: SignUpFormInputs) {
       email: data.email,
       password: data.password,
     });
+    console.log("response: ", response);
 
     const accessToken = response.data.data.token.access_token;
     const refreshToken = response.data.data.token.refresh_token;

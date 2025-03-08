@@ -1,7 +1,7 @@
 "use client";
 
 import { useRegister } from "@/app/(unauthenticated)/register/view-model";
-import AuthForm from "../../_comp/authform"; 
+import AuthForm from "../../_comp/authform";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,123 +45,162 @@ export default function RegisterForm() {
     formState: { errors },
   } = useForm<SignUpFormInputs>({
     resolver: zodResolver(signUpSchema),
+    mode: "onBlur",
   });
 
   const onSubmit = (data: SignUpFormInputs) => {
+    console.log("Form Data:", data);
     handleRegister(data);
   };
 
-
   return (
     <AuthForm formType="register">
-    
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                {...register("firstname")}
-                placeholder="First Name"
-                error={errors.firstname?.message}
-              />
-              <Input
-                {...register("lastname")}
-                placeholder="Last Name"
-                error={errors.lastname?.message}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                {...register("registration_number")}
-                placeholder="Registration Number"
-                error={errors.registration_number?.message}
-              />
-              <Input
-                {...register("position")}
-                placeholder="Position"
-                error={errors.position?.message}
-              />
-            </div>
+      {error && <p className="text-red-500 text-sm  p-2 rounded"> ⚠️{error}</p>}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 flex-col">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Input
+              {...register("firstname")}
+              placeholder="First Name"
+              className={errors.firstname ? "border-red-500" : ""}
+            />
+            {errors.firstname && (
+              <p className="text-red-500 text-sm">{errors.firstname.message}</p>
+            )}
+          </div>
 
-            <Select onValueChange={(value) => setValue("service_id", value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a Service" />
-              </SelectTrigger>
-              <SelectContent>
-                {services.map((service) => (
-                  <SelectItem key={service.id} value={service.id.toString()}>
-                    {service.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.service_id && (
+          <div>
+            <Input
+              {...register("lastname")}
+              placeholder="Last Name"
+              className={errors.lastname ? "border-red-500" : ""}
+            />
+            {errors.lastname && (
+              <p className="text-red-500 text-sm">{errors.lastname.message}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Input
+              {...register("registration_number")}
+              placeholder="Registration Number"
+              className={errors.registration_number ? "border-red-500" : ""}
+            />
+            {errors.registration_number && (
               <p className="text-red-500 text-sm">
-                {errors.service_id.message}
+                {errors.registration_number.message}
               </p>
             )}
+          </div>
 
-            <div className="relative">
-              <Input
-                {...register("email")}
-                placeholder="Email"
-                error={errors.email?.message}
-              />
-              <Mail className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500" />
-            </div>
+          <div>
+            <Input
+              {...register("position")}
+              placeholder="Position"
+              className={errors.position ? "border-red-500" : ""}
+            />
+            {errors.position && (
+              <p className="text-red-500 text-sm">{errors.position.message}</p>
+            )}
+          </div>
+        </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="relative">
-                <Input
-                  {...register("password")}
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Password"
-                  error={errors.password?.message}
-                />
-                {showPassword ? (
-                  <EyeOff
-                    onClick={() => setShowPassword(false)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
-                  />
-                ) : (
-                  <Eye
-                    onClick={() => setShowPassword(true)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
-                  />
-                )}
-              </div>
-              <div className="relative">
-                <Input
-                  {...register("confirmPassword")}
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Confirm Password"
-                  error={errors.confirmPassword?.message}
-                />
-                {showConfirmPassword ? (
-                  <Eye
-                    onClick={() => setShowConfirmPassword(false)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
-                  />
-                ) : (
-                  <EyeOff
-                    onClick={() => setShowConfirmPassword(true)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Bouton rouge avec animation de chargement */}
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-md text-white bg-red-500 hover:bg-red-600 transition disabled:opacity-50"
+        <div>
+          <Select
+            onValueChange={(value) => setValue("service_id", value)}
+            defaultValue={watch("service_id")}
+          >
+            <SelectTrigger
+              className={errors.service_id ? "border-red-500" : ""}
             >
-              {loading && <Loader2 className="w-5 h-5 animate-spin" />}
-              Sign Up
-            </Button>
-            </form>
-            
-      
-      
+              <SelectValue placeholder="Select a Service" />
+            </SelectTrigger>
+            <SelectContent>
+              {services.map((service) => (
+                <SelectItem key={service.id} value={service.id.toString()}>
+                  {service.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.service_id && (
+            <p className="text-red-500 text-sm">{errors.service_id.message}</p>
+          )}
+        </div>
+
+        <div className="relative ">
+          <Input
+            {...register("email")}
+            placeholder="Email"
+            className={errors.email ? "border-red-500" : ""}
+          />
+          <Mail className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500" />
+          {errors.email && (
+            <p className="text-red-500 text-sm">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="relative">
+            <Input
+              {...register("password")}
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              className={errors.password ? " h-10 border-red-500" : ""}
+            />
+            {showPassword ? (
+              <EyeOff
+                onClick={() => setShowPassword(false)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+              />
+            ) : (
+              <Eye
+                onClick={() => setShowPassword(true)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+              />
+            )}
+            {errors.password && (
+              <p className="text-red-500 text-sm">{errors.password.message}</p>
+            )}
+          </div>
+
+          <div className="relative">
+            <Input
+              {...register("confirmPassword")}
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Confirm Password"
+              className={errors.confirmPassword ? " h-10  border-red-500" : ""}
+            />
+            {showConfirmPassword ? (
+              <EyeOff
+                onClick={() => setShowConfirmPassword(false)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+              />
+            ) : (
+              <Eye
+                onClick={() => setShowConfirmPassword(true)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+              />
+            )}
+            {errors.confirmPassword && (
+              <p className="text-red-500 text-sm">
+                {errors.confirmPassword.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <Button
+          type="submit"
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-md text-white bg-red-500 hover:bg-red-600 transition disabled:opacity-50"
+        >
+          {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+          Sign Up
+        </Button>
+      </form>
     </AuthForm>
   );
 }

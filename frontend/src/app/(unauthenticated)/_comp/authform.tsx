@@ -19,14 +19,16 @@ export default function AuthForm({ children, formType }: AuthFormProps) {
         {/* Section Formulaire */}
         <div className="w-1/2 p-8 flex flex-col h-[550px] relative">
           {/* ✅ Test de visibilité du logo */}
-          
+
           <DjezzyLogo />
 
-          <div className="mt-20">
+          <div className="mt-8">
             {formType === "login" ? (
               <>
                 <h2 className="text-2xl font-bold mb-2">Sign In</h2>
-                <p className="text-gray-500 text-sm mb-6">Access your account</p>
+                <p className="text-gray-500 text-sm mb-6">
+                  Access your account
+                </p>
               </>
             ) : (
               <>
