@@ -177,7 +177,7 @@ export function useUpdateUser() {
 
         // Récupérer les anciennes valeurs
         setValue("firstname", userData.firstname);
-        setValue("firstname", userData.registration_number);
+        setValue("registration_number", userData.registration_number);
         setValue("lastname", userData.lastname);
         setValue("position", userData.position);
         setValue("service_id", userData.service_id);
@@ -298,7 +298,7 @@ export function useUpdateProfile() {
 
       if (response.success) {
         //console.log("✅ Mise à jour réussie :", response.data);
-        router.push("/MyProfile");
+        router.push("/users/MyProfile");
       } else {
         //console.error("❌ Erreur lors de la mise à jour :", response.error);
       }
