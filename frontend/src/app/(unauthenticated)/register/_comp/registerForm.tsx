@@ -55,29 +55,26 @@ export default function RegisterForm() {
 
   return (
     <AuthForm formType="register">
-      {error && <p className="text-red-500 text-sm  p-2 rounded"> ⚠️{error}</p>}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 flex-col">
+      {error && <p className="text-red-500 text-sm p-2 rounded"> ⚠️ {error}</p>}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 flex flex-col mt-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Input
               {...register("firstname")}
               placeholder="First Name"
-              className={errors.firstname ? "border-red-500" : ""}
+              className={`border border-gray-200 ${errors.firstname ? "border-red-500" : ""}`}
             />
-            {errors.firstname && (
-              <p className="text-red-500 text-sm">{errors.firstname.message}</p>
-            )}
+            <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.firstname?.message}</p>
           </div>
 
           <div>
             <Input
               {...register("lastname")}
               placeholder="Last Name"
-              className={errors.lastname ? "border-red-500" : ""}
+              className={`border border-gray-200 ${errors.lastname ? "border-red-500" : ""}`}
             />
-            {errors.lastname && (
-              <p className="text-red-500 text-sm">{errors.lastname.message}</p>
-            )}
+            <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.lastname?.message}</p>
           </div>
         </div>
 
@@ -86,35 +83,24 @@ export default function RegisterForm() {
             <Input
               {...register("registration_number")}
               placeholder="Registration Number"
-              className={errors.registration_number ? "border-red-500" : ""}
+              className={`border border-gray-200 ${errors.registration_number ? "border-red-500" : ""}`}
             />
-            {errors.registration_number && (
-              <p className="text-red-500 text-sm">
-                {errors.registration_number.message}
-              </p>
-            )}
+            <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.registration_number?.message}</p>
           </div>
 
           <div>
             <Input
               {...register("position")}
               placeholder="Position"
-              className={errors.position ? "border-red-500" : ""}
+              className={`border border-gray-200 ${errors.position ? "border-red-500" : ""}`}
             />
-            {errors.position && (
-              <p className="text-red-500 text-sm">{errors.position.message}</p>
-            )}
+            <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.position?.message}</p>
           </div>
         </div>
 
         <div>
-          <Select
-            onValueChange={(value) => setValue("service_id", value)}
-            defaultValue={watch("service_id")}
-          >
-            <SelectTrigger
-              className={errors.service_id ? "border-red-500" : ""}
-            >
+          <Select onValueChange={(value) => setValue("service_id", value)} defaultValue={watch("service_id")}>
+            <SelectTrigger className={`border border-gray-200 ${errors.service_id ? "border-red-500" : ""}`}>
               <SelectValue placeholder="Select a Service" />
             </SelectTrigger>
             <SelectContent>
@@ -125,21 +111,17 @@ export default function RegisterForm() {
               ))}
             </SelectContent>
           </Select>
-          {errors.service_id && (
-            <p className="text-red-500 text-sm">{errors.service_id.message}</p>
-          )}
+          <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.service_id?.message}</p>
         </div>
 
-        <div className="relative ">
+        <div className="relative">
           <Input
             {...register("email")}
             placeholder="Email"
-            className={errors.email ? "border-red-500" : ""}
+            className={`border border-gray-200 pr-12 ${errors.email ? "border-red-500" : ""}`}
           />
-          <Mail className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500" />
-          {errors.email && (
-            <p className="text-red-500 text-sm">{errors.email.message}</p>
-          )}
+          <Mail className="absolute right-4 top-1/2 transform -translate-y-[90%] text-red-500 w-6 h-6" />
+          <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.email?.message}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -148,22 +130,20 @@ export default function RegisterForm() {
               {...register("password")}
               type={showPassword ? "text" : "password"}
               placeholder="Password"
-              className={errors.password ? " h-10 border-red-500" : ""}
+              className={`border border-gray-200 h-10 pr-12 ${errors.password ? "border-red-500" : ""}`}
             />
             {showPassword ? (
               <EyeOff
                 onClick={() => setShowPassword(false)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+                className="absolute right-4 top-[32%] transform -translate-y-1/2 text-red-500 w-6 h-6 cursor-pointer"
               />
             ) : (
               <Eye
                 onClick={() => setShowPassword(true)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+                className="absolute right-4 top-[32%] transform -translate-y-1/2 text-red-500 w-6 h-6 cursor-pointer"
               />
             )}
-            {errors.password && (
-              <p className="text-red-500 text-sm">{errors.password.message}</p>
-            )}
+            <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.password?.message}</p>
           </div>
 
           <div className="relative">
@@ -171,24 +151,20 @@ export default function RegisterForm() {
               {...register("confirmPassword")}
               type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm Password"
-              className={errors.confirmPassword ? " h-10  border-red-500" : ""}
+              className={`border border-gray-200 h-10 pr-12 ${errors.confirmPassword ? "border-red-500" : ""}`}
             />
             {showConfirmPassword ? (
               <EyeOff
                 onClick={() => setShowConfirmPassword(false)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+                className="absolute right-4 top-[32%] transform -translate-y-1/2 text-red-500 w-6 h-6 cursor-pointer"
               />
             ) : (
               <Eye
                 onClick={() => setShowConfirmPassword(true)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500 cursor-pointer"
+                className="absolute right-4 top-[32%] transform -translate-y-1/2 text-red-500 w-6 h-6 cursor-pointer"
               />
             )}
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-sm">
-                {errors.confirmPassword.message}
-              </p>
-            )}
+            <p className="text-red-500 text-sm mt-1 min-h-[20px]">{errors.confirmPassword?.message}</p>
           </div>
         </div>
 

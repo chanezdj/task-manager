@@ -32,30 +32,35 @@ export default function LoginForm() {
 
   return (
     <AuthForm formType="login">
-      {error && <p className="text-red-500 text-sm  p-2 rounded"> ⚠️{error}</p>}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-32">
+        {error && (
+          <p className="text-red-500 text-sm  mb-4">
+             {error}
+          </p>
+        )}
+
         <div className="relative">
+          {errors.email && (
+            <p className="text-red-500 text-sm mb-1">{errors.email.message}</p>
+          )}
           <Input
             {...register("email")}
             placeholder="Email"
-            error={errors.email?.message}
+            className="border border-gray-200 w-full px-3 py-2 rounded-md"
           />
           <Mail className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500" />
-          {errors.email && (
-            <p className="text-red-500 text-sm absolute bottom-[-20px] left-0">
-              {errors.email.message}
-            </p>
-          )}
         </div>
 
         <div className="relative">
+          {errors.password && (
+            <p className="text-red-500 text-sm mb-1">{errors.password.message}</p>
+          )}
           <Input
             {...register("password")}
-            type={showPassword ? "text" : "password"} // Alterne entre 'text' et 'password'
+            type={showPassword ? "text" : "password"}
             placeholder="Password"
-            error={errors.password?.message}
+            className="border border-gray-200 w-full px-3 py-2 rounded-md"
           />
-          {/* Icône pour basculer la visibilité du mot de passe */}
           <div
             className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer"
             onClick={() => setShowPassword((prev) => !prev)}

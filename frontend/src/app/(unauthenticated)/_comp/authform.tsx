@@ -10,37 +10,39 @@ type AuthFormProps = {
 export default function AuthForm({ children, formType }: AuthFormProps) {
   return (
     <main className="h-screen flex items-center justify-center bg-gray-100">
-      <div className="flex w-[850px] max-w-full border border-gray-300 shadow-lg rounded-lg overflow-hidden bg-white">
+      <div className="flex w-[850px] max-w-full border border-gray-300 shadow-lg rounded-lg overflow-hidden bg-white min-h-[650px]">
+        
         {/* Section Image */}
-        <div className="w-1/2 flex items-center justify-center bg-gray-200">
+        <div className="w-1/2 flex items-center justify-center bg-gray-50">
           <AuthImage />
         </div>
 
         {/* Section Formulaire */}
-        <div className="w-1/2 p-8 flex flex-col h-[550px] relative">
-          {/* ✅ Test de visibilité du logo */}
-
+        <div className="w-1/2 p-8 flex flex-col h-[650px] relative">
+          
+          {/* ✅ Logo aligné à gauche */}
           <DjezzyLogo />
 
+          {/* ✅ Titre et sous-titre alignés à gauche */}
           <div className="mt-8">
             {formType === "login" ? (
               <>
                 <h2 className="text-2xl font-bold mb-2">Sign In</h2>
-                <p className="text-gray-500 text-sm mb-6">
-                  Access your account
-                </p>
+                <p className="text-gray-500 text-sm">Access your account</p>
               </>
             ) : (
               <>
                 <h2 className="text-2xl font-bold mb-2">Sign Up</h2>
-                <p className="text-gray-500 text-sm mb-6">Create an account</p>
+                <p className="text-gray-500 text-sm">Create an account</p>
               </>
             )}
           </div>
 
+          {/* ✅ Contenu du formulaire bien aligné */}
           <div className="flex-grow">{children}</div>
 
-          <div className="text-sm text-gray-600 mt-6">
+          {/* ✅ Lien vers l'autre page aligné à gauche */}
+          <div className="text-sm text-gray-600 text-left mt-auto">
             {formType === "login" ? (
               <>
                 Don&apos;t have an account?{" "}

@@ -81,6 +81,11 @@ input:-webkit-autofill {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
+/* Désactive le mode sombre pour les pages dans /unauthenticated */
+.unauthenticated * {
+  background-color: white !important;
+  color: black !important;
+}
 
 
 
