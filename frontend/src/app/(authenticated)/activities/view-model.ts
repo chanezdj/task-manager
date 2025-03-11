@@ -75,10 +75,13 @@ export function useActivityList() {
   const handleDeleteActivity = async () => {
     if (!activityToDelete) return;
     try {
-      await deleteActivityAction(activityToDelete);
+      console.log("delete called,", activityToDelete);
+      const response = await deleteActivityAction(activityToDelete.id);
       setActivities((prev) =>
         prev.filter((activity) => activity.id !== activityToDelete)
       );
+      if (response.success) {
+      }
       setOpenDeleteDialog(false);
       setOpenSuccessDialog(true);
       window.location.reload();

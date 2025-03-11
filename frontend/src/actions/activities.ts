@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 export async function listActivitiesAction() {
   try {
     const response = await ActivityApi.list();
-    console.log("Réponse API :", response.data.data);
+
     return { success: true, data: response.data.data };
   } catch (error) {
     if (error.response?.status === 403) {
