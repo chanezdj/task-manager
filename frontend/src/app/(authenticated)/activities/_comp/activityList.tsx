@@ -12,6 +12,7 @@ import {
   Edit,
   Trash,
   Plus,
+  Eye,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -50,17 +51,13 @@ export default function ActivityList() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    handleViewActivity,
+    activityToDelete,
+    setActivityToDelete,
     visibleColumns,
     search,
     setSearch,
   } = useActivityList(); // Correction de la faute de frappe
-
-  const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
-
-  const confirmDeleteActivity = (id: number) => {
-    setActivityToDelete(id);
-    setOpenDeleteDialog(true);
-  };
 
   return (
     <div className="p-6 w-full">
@@ -188,6 +185,13 @@ export default function ActivityList() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
+                          onClick={() => handleViewActivity(activity.id)}
+                          className="text-gray-500"
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
                           onClick={() => handleUpdateActivity(activity.id)}
                           className="text-blue-500"
                         >
@@ -195,7 +199,10 @@ export default function ActivityList() {
                           Update
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => confirmDeleteActivity(activity.id)}
+                          onClick={() => {
+                            setActivityToDelete(activity);
+                            setOpenDeleteDialog(true);
+                          }}
                           className="text-red-500"
                         >
                           <Trash className="w-4 h-4 mr-2" />
@@ -237,10 +244,24 @@ export default function ActivityList() {
                   handleDeleteActivity(activityToDelete);
                 }
                 setOpenDeleteDialog(false);
+                setOpenSuccessDialog(true);
+                setActivityToDelete(null);
               }}
             >
               Delete
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={openSuccessDialog} onOpenChange={setOpenSuccessDialog}>
+        <DialogContent>
+          <DialogTitle>Success</DialogTitle>
+          <DialogDescription>
+            The Activity was deleted successfully.
+          </DialogDescription>
+          <DialogFooter>
+            <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

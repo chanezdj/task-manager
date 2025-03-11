@@ -22,6 +22,8 @@ export function useActivityList() {
   const [search, setSearch] = useState("");
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
+
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
     Title: true,
@@ -33,8 +35,6 @@ export function useActivityList() {
     ServiceId: true,
     TypeActivityId: true,
   });
-
-  const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
 
   useEffect(() => {
     async function fetchActivities() {
@@ -68,16 +68,26 @@ export function useActivityList() {
     router.push(`/activities/create`);
   };
 
-  const handleDeleteActivity = async (id: number) => {
+  const handleViewActivity = (id: number) => {
+    router.push(`/activities/show/${id}`);
+  };
+
+  const handleDeleteActivity = async () => {
+    if (!activityToDelete) return;
     try {
-      await deleteActivityAction(id);
-      setActivities((prev) => prev.filter((activity) => activity.id !== id));
+      await deleteActivityAction(activityToDelete);
+      setActivities((prev) =>
+        prev.filter((activity) => activity.id !== activityToDelete)
+      );
+      setOpenDeleteDialog(false);
       setOpenSuccessDialog(true);
+      window.location.reload();
     } catch (err) {
       setError("Erreur lors de la suppression de l'activité.");
       console.error("Erreur lors de la suppression :", err);
+    } finally {
+      setActivityToDelete(null);
     }
-    setActivityToDelete(null);
   };
 
   return {
@@ -87,6 +97,7 @@ export function useActivityList() {
     handleUpdateActivity,
     handleCreateActivity,
     handleDeleteActivity,
+    handleViewActivity,
     activityToDelete,
     setActivityToDelete,
     filteredActivities,
@@ -148,7 +159,7 @@ export function useActivityForm() {
         if (isUpdate) {
           const activityRes = await getActivityByIdAction(id);
           const activityData = activityRes.data.data;
-          console.log("activity", activityRes);
+
           setValue("title", activityData.title);
           setValue("description", activityData.description);
           setValue("start_date", activityData.start_date);
