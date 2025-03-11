@@ -6,6 +6,8 @@ import {
   Grid,
   Menu,
   ClipboardList,
+  CalendarCheck,
+  NotebookPen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,18 +48,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           label="Services"
           isOpen={isOpen}
         />
-        <SidebarItem
-          href="/activities"
-          icon={<ClipboardList />}
-          label="Activities"
-          isOpen={isOpen}
-        />
-        <SidebarItem
-          href="/typeActivities"
-          icon={<ClipboardList />}
-          label="Activity Types"
-          isOpen={isOpen}
-        />
+       
         <SidebarItem
           href="/users"
           icon={<Users />}
@@ -70,6 +61,19 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           label="Roles"
           isOpen={isOpen}
         />
+        <SidebarItem
+          href="/typeActivities"
+          icon={<ClipboardList />}
+          label="Activity Types"
+          isOpen={isOpen}
+        />
+         <SidebarItem
+          href="/activities"
+          icon={<NotebookPen />}
+          label="Activities"
+          isOpen={isOpen}
+        />
+       
       </nav>
     </aside>
   );

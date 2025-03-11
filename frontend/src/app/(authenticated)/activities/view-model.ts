@@ -71,7 +71,7 @@ export function useActivityList() {
   const handleViewActivity = (id: number) => {
     router.push(`/activities/show/${id}`);
   };
-
+ 
   const handleDeleteActivity = async () => {
     if (!activityToDelete) return;
     try {
@@ -218,8 +218,6 @@ export function useActivityForm() {
     selectedActivityType,
     allActivitiesTypes,
     allServices,
-
-    isLoading,
     errors,
     isUpdate,
   };
