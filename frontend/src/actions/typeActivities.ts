@@ -23,7 +23,7 @@ export async function listTypeActivities() {
 export async function getTypeActivityByIdAction(id: number | string) {
   try {
     const response = await typeActivityApi.show(id);
-
+    console.log("activity id :", id, "response", response.data.data);
     return { success: true, data: response.data };
   } catch (error) {
     console.error(

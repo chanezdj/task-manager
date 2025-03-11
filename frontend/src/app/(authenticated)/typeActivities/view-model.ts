@@ -60,6 +60,17 @@ export function useTypeActivityList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [visibleColumns, setVisibleColumns] = useState({
+    ID: true,
+    Title: true,
+    Description: true,
+    StartDate: true,
+    DueDate: true,
+    EndDate: true,
+    Status: true,
+    ServiceID: true,
+    TypeActivityID: true,
+  });
 
   useEffect(() => {
     async function fetchTypeActivities() {
@@ -68,7 +79,6 @@ export function useTypeActivityList() {
 
       if (result.success && Array.isArray(result.data)) {
         setTypeActivities(result.data);
-        console.log(result.data);
 
         setFilteredTypeActivities(result.data);
       } else {
@@ -101,6 +111,8 @@ export function useTypeActivityList() {
     search,
     setSearch,
     setTypeActivities,
+    visibleColumns,
+    setVisibleColumns,
   };
 }
 export function useTypeActivityDialog(

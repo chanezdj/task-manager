@@ -21,3 +21,4 @@ require_once base_path('routes/services_api.php');
 require_once base_path('routes/roles_api.php');
 require_once base_path('routes/users_api.php');
 require_once base_path('routes/typeActivities_api.php');
+require_once base_path('routes/activities_api.php');

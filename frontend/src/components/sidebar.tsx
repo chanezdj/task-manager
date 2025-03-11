@@ -1,4 +1,12 @@
-import { Home, Users, Layers, ShieldCheck, Grid, Menu ,ClipboardList} from "lucide-react";
+import {
+  Home,
+  Users,
+  Layers,
+  ShieldCheck,
+  Grid,
+  Menu,
+  ClipboardList,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import Link from "next/link";
@@ -36,6 +44,12 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           href="/services"
           icon={<Layers />}
           label="Services"
+          isOpen={isOpen}
+        />
+        <SidebarItem
+          href="/activities"
+          icon={<ClipboardList />}
+          label="Activities"
           isOpen={isOpen}
         />
         <SidebarItem

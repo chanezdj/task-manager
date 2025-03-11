@@ -1,0 +1,212 @@
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  listActivitiesAction,
+  deleteActivityAction,
+  getActivityByIdAction,
+  updateActivityAction,
+  createActivityAction,
+} from "@/actions/activities";
+import { useParams } from "next/navigation";
+import { ActivityData, ActivitySchema } from "./model";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { listServiceAction } from "@/actions/services";
+import { listTypeActivities } from "@/actions/typeActivities";
+
+export function useActivityList() {
+  const router = useRouter();
+  const [activities, setActivities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [visibleColumns, setVisibleColumns] = useState({
+    ID: true,
+    Title: true,
+    Description: true,
+    StartDate: true,
+    DueDate: true,
+    EndDate: true,
+    Status: true,
+    ServiceId: true,
+    TypeActivityId: true,
+  });
+
+  const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
+
+  useEffect(() => {
+    async function fetchActivities() {
+      setLoading(true);
+      try {
+        const result = await listActivitiesAction();
+
+        if (result.success && Array.isArray(result.data)) {
+          setActivities(result.data);
+        } else {
+          setError(result.error || "Données invalides reçues.");
+        }
+      } catch (err) {
+        setError("Une erreur s'est produite lors du chargement des activités.");
+        console.error("Erreur de chargement :", err);
+      }
+      setLoading(false);
+    }
+    fetchActivities();
+  }, []);
+
+  const filteredActivities = activities.filter((activity) =>
+    activity.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleUpdateActivity = (id: number) => {
+    router.push(`/activities/update/${id}`);
+  };
+
+  const handleCreateActivity = () => {
+    router.push(`/activities/create`);
+  };
+
+  const handleDeleteActivity = async (id: number) => {
+    try {
+      await deleteActivityAction(id);
+      setActivities((prev) => prev.filter((activity) => activity.id !== id));
+      setOpenSuccessDialog(true);
+    } catch (err) {
+      setError("Erreur lors de la suppression de l'activité.");
+      console.error("Erreur lors de la suppression :", err);
+    }
+    setActivityToDelete(null);
+  };
+
+  return {
+    activities,
+    loading,
+    error,
+    handleUpdateActivity,
+    handleCreateActivity,
+    handleDeleteActivity,
+    activityToDelete,
+    setActivityToDelete,
+    filteredActivities,
+    search,
+    setSearch,
+    openSuccessDialog,
+    setOpenSuccessDialog,
+    openDeleteDialog,
+    setOpenDeleteDialog,
+    visibleColumns,
+    setVisibleColumns,
+  };
+}
+
+export function useActivityForm() {
+  const { id } = useParams();
+  const router = useRouter();
+  const isUpdate = !!id;
+  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<ActivityData>({
+    resolver: zodResolver(ActivitySchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      start_date: "",
+      due_date: "",
+      end_date: "",
+      status: "",
+      service_id: undefined,
+      type_activity_id: undefined,
+    },
+  });
+  const selectedService = watch("service_id");
+  const selectedActivityType = watch("type_activity_id");
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [servicesRes, activityTypeRes] = await Promise.all([
+          listServiceAction(),
+          listTypeActivities(),
+        ]);
+
+        const servicesData = servicesRes.data.data;
+        const activityTypeData = activityTypeRes.data;
+        setAllServices(servicesData);
+
+        setAllActivitiesTypes(activityTypeData);
+
+        if (isUpdate) {
+          const activityRes = await getActivityByIdAction(id);
+          const activityData = activityRes.data.data;
+          console.log("activity", activityRes);
+          setValue("title", activityData.title);
+          setValue("description", activityData.description);
+          setValue("start_date", activityData.start_date);
+          setValue("due_date", activityData.due_date);
+          setValue("end_date", activityData.end_date);
+          setValue("status", activityData.status);
+          setValue("service_id", activityData.service.id);
+
+          setValue("type_activity_id", activityData.type_activity.id);
+        }
+      } catch (err) {
+        console.error("Erreur lors du chargement des données :", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [id, isUpdate, setValue]);
+
+  async function onSubmit(data: ActivityData) {
+    try {
+      let res; // Déclare `res` avant le bloc conditionnel
+
+      if (isUpdate) {
+        console.log("is called update");
+        res = await updateActivityAction(id, data);
+      } else {
+        res = await createActivityAction(data);
+      }
+
+      // Vérifie si `res` est défini avant de l'utiliser
+      if (res && res.success) {
+        console.log("✅ Mise à jour réussie :", res.data);
+        router.push("/activities");
+      } else {
+        console.error(
+          "❌ Erreur lors de la mise à jour :",
+          res?.error || "Réponse invalide"
+        );
+      }
+    } catch (err) {
+      console.error("❌ Erreur dans onSubmit :", err);
+    }
+  }
+
+  return {
+    register,
+    handleSubmit,
+    onSubmit,
+    setValue,
+    selectedService,
+    selectedActivityType,
+    allActivitiesTypes,
+    allServices,
+
+    isLoading,
+    errors,
+    isUpdate,
+  };
+}

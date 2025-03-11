@@ -41,8 +41,15 @@ import {
 import TypeActivityDialog from "./TypeActivityDialog";
 
 export default function TypeActivityList() {
-  const { filteredTypeActivities, loading, error, search, setSearch } =
-    useTypeActivityList();
+  const {
+    filteredTypeActivities,
+    loading,
+    error,
+    search,
+    setSearch,
+    setVisibleColumns,
+    visibleColumns,
+  } = useTypeActivityList();
   const {
     openSuccessDialog,
     setOpenSuccessDialog,
@@ -51,27 +58,6 @@ export default function TypeActivityList() {
     openDeleteDialog,
     setOpenDeleteDialog,
   } = useTypeActivityActions();
-
-  const [visibleColumns, setVisibleColumns] = useState({
-    Name: true,
-    CreatedAt: true,
-    UpdatedAt: true,
-  });
-  const [openDialog, setOpenDialog] = useState(false);
-  const [selectedTypeActivity, setSelectedTypeActivity] = useState<{
-    id: number;
-    name: string;
-  } | null>(null);
-
-  const openCreateDialog = () => {
-    setSelectedTypeActivity(null);
-    setOpenDialog(true);
-  };
-
-  const openEditDialog = (activity) => {
-    setSelectedTypeActivity(activity);
-    setOpenDialog(true);
-  };
 
   return (
     <div className="p-6 w-full">
