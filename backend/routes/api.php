@@ -1,9 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\ServiceController;
-use App\Http\Controllers\UserController;
+
 use Illuminate\Support\Facades\Route;
 
 // Authentification
@@ -22,3 +20,4 @@ require_once base_path('routes/roles_api.php');
 require_once base_path('routes/users_api.php');
 require_once base_path('routes/typeActivities_api.php');
 require_once base_path('routes/activities_api.php');
+require_once base_path('routes/comments_api.php');

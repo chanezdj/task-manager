@@ -1,10 +1,10 @@
 "use server";
 
-import { UserApi } from "@/api/endPoints/service";
+import { ServiceApi } from "@/api/endPoints/service";
 
 export async function listServiceAction() {
   try {
-    const response = await UserApi.list();
+    const response = await ServiceApi.list();
 
     return { success: true, data: response.data };
   } catch (error) {
@@ -20,7 +20,7 @@ export async function listServiceAction() {
 // Récupérer un utilisateur par ID
 export async function getServiceByIdAction(id: number | string) {
   try {
-    const response = await UserApi.show(id);
+    const response = await ServiceApi.show(id);
 
     return { success: true, data: response.data };
   } catch (error) {
@@ -39,11 +39,11 @@ export async function getServiceByIdAction(id: number | string) {
 
 export async function updateServiceAction(
   id: number | string,
-  userData: object
+  ServiceData: object
 ) {
   try {
     console.log(`✏️ Mise à jour de l'service ${id}...`);
-    const response = await UserApi.update(id, userData);
+    const response = await ServiceApi.update(id, ServiceData);
     console.log("✅ service mis à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
@@ -65,7 +65,7 @@ export async function createServiceAction(serviceData: {
 }) {
   try {
     console.log("🆕 Création d'un service...");
-    const response = await UserApi.create(serviceData);
+    const response = await ServiceApi.create(serviceData);
     console.log("✅ Service créé :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
@@ -82,7 +82,7 @@ export async function createServiceAction(serviceData: {
 export async function deleteServiceAction(id: number | string) {
   try {
     console.log(`🗑️ Suppression de l'service ${id}...`);
-    await UserApi.delete(id);
+    await ServiceApi.delete(id);
     console.log("✅ service supprimé.");
     return { success: true };
   } catch (error) {

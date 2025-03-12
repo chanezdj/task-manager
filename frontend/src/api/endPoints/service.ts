@@ -8,7 +8,7 @@ export const END_POINTS = {
   show: (id: number | string) => `/services/${id}`,
 };
 
-export const UserApi = {
+export const ServiceApi = {
   list: () => axiosClient.get(END_POINTS.list),
   update: (id: number | string, data: object) =>
     axiosClient.put(END_POINTS.update(id), data),
