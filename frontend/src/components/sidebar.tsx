@@ -73,6 +73,31 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           label="Activities"
           isOpen={isOpen}
         />
+        <SidebarItem
+          href="/myactivities"
+          icon={< CalendarCheck/>}
+          label="My Activities"
+          isOpen={isOpen}
+        />
+        <SidebarItem
+          href="/status"
+          icon={< CalendarCheck/>}
+          label="Status"
+          isOpen={isOpen}
+        />
+  
+        <SidebarItem
+          href="/priority"
+          icon={< CalendarCheck/>}
+          label="Priority"
+          isOpen={isOpen}
+        />
+       <SidebarItem
+          href="/channel"
+          icon={< CalendarCheck/>}
+          label="Channel"
+          isOpen={isOpen}
+        />
        
       </nav>
     </aside>

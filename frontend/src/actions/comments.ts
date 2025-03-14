@@ -33,9 +33,10 @@ export async function createCommentAction(commentData: {
     formData.append("user_id", commentData.user_id.toString());
 
     if (commentData.files && commentData.files.length > 0) {
-      commentData.files.forEach((file) => {
+     /* commentData.files.forEach((file) => {
         formData.append("files[]", file);
-      });
+      });*/
+      formData.append("file", commentData.files[0]);
     }
 
     const response = await CommentApi.create(formData);

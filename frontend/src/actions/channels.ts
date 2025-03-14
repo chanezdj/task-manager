@@ -1,6 +1,6 @@
 "use server";
 
-import { ChannelApi } from "@/api/endPoints/channel";
+import { ChannelApi } from "@/api/endPoints/channels";
 
 export async function listChannelAction() {
   try {

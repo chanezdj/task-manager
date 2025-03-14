@@ -1,6 +1,6 @@
 "use server";
 
-import { StatusApi } from "@/api/endPoints/status";
+import { StatusApi } from "@/api/endPoints/statuses";
 
 export async function listStatusAction() {
   try {

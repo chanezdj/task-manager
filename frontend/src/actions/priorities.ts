@@ -1,6 +1,6 @@
 "use server";
 
-import { PriorityApi } from "@/api/endPoints/priority";
+import { PriorityApi } from "@/api/endPoints/priorities";
 
 export async function listPriorityAction() {
   try {
