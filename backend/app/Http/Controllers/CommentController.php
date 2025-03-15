@@ -6,6 +6,7 @@ use App\Http\Requests\CommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\File;
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Storage;
 
@@ -22,26 +23,38 @@ class CommentController extends Controller
     /**
      * Ajouter un commentaire avec des fichiers joints.
      */
+   
+
     public function store(CommentRequest $request)
     {
-        // Création du commentaire
-        $comment = Comment::create($request->only(['content', 'user_id', 'activity_id']));
-
-        // Gérer les fichiers joints (s'ils existent)
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $path = $file->store('files', 'public'); // Stocker dans `storage/app/public/files`
-                File::create([
-                    'comment_id' => $comment->id,
-                    'file_name' => $file->getClientOriginalName(),
-                    'file_type' => $file->getClientMimeType(),
-                    'file_path' => $path,
-                ]);
+        DB::beginTransaction();
+    
+        try {
+            // Création du commentaire
+            $comment = Comment::create($request->only(['content', 'user_id', 'activity_id']));
+    
+            // Gérer les fichiers joints
+            if ($request->hasFile('files')) {
+                foreach ($request->file('files') as $file) {
+                    $path = $file->store('files', 'public');
+    
+                    File::create([
+                        'comment_id' => $comment->id,
+                        'file_name' => $file->getClientOriginalName(),
+                        'file_type' => $file->getClientMimeType(),
+                        'file_path' => $path,
+                    ]);
+                }
             }
+    
+            DB::commit();
+            return new CommentResource($comment);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['error' => 'Une erreur s\'est produite lors de l\'enregistrement.'], 500);
         }
-
-        return new CommentResource($comment);
     }
+    
 
     /**
      * Mettre à jour un commentaire.
@@ -63,7 +76,8 @@ class CommentController extends Controller
 
         // Supprimer les fichiers associés
         foreach ($comment->files as $file) {
-            Storage::delete('public/' . $file->file_path);
+            Storage::disk('public')->delete($file->file_path);
+
             $file->delete();
         }
 

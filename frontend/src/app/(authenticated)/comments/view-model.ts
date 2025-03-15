@@ -1,27 +1,33 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { listCommentAction, createCommentAction, deleteCommentAction } from "@/actions/comments";
+import {
+  listCommentAction,
+  createCommentAction,
+  deleteCommentAction,
+} from "@/actions/comments";
 import { useAuth } from "@/context/AuthContext";
 
 export const useComments = (activityId: string) => {
   const { user } = useAuth();
   const [comments, setComments] = useState<
-    { 
-      id: number; 
-      content: string; 
-      user: { id: number; first_name: string; last_name: string }; 
-      created_at: string; 
-      files?: string[]; 
+    {
+      id: number;
+      content: string;
+      user: { id: number; first_name: string; last_name: string };
+      created_at: string;
+      files?: string[];
     }[]
   >([]);
-  
+
   const [newComment, setNewComment] = useState<string>("");
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [deletingCommentId, setDeletingCommentId] = useState<number | null>(null);
+  const [deletingCommentId, setDeletingCommentId] = useState<number | null>(
+    null
+  );
   const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
   const [commentToDelete, setCommentToDelete] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
@@ -38,10 +44,10 @@ export const useComments = (activityId: string) => {
       console.log("✅ Réponse complète de l'API :", response);
 
       if (response.success) {
-        console.log("✅ Commentaires reçus :", response.data.data);
+        console.log("✅ Commentaires reçus :", response.data);
 
         // Vérification et normalisation des fichiers reçus
-        const normalizedComments = response.data.data.map((comment: any) => ({
+        const normalizedComments = response.data.map((comment: any) => ({
           ...comment,
           files: Array.isArray(comment.files) ? comment.files : [],
         }));
@@ -72,25 +78,22 @@ export const useComments = (activityId: string) => {
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append("content", newComment);
-      formData.append("activity_id", activityId);
-      formData.append("user_id", user.id.toString());
-
-      // Ajouter les fichiers s'ils existent
-      newFiles.forEach((file) => {
-        formData.append("files[]", file);
-      });
-
       const response = await createCommentAction({
         content: newComment,
         activity_id: activityId,
         user_id: user.id,
         files: newFiles,
       });
+      console.log(
+        "content ,activityId, user.id,files: ",
+        newComment,
+        activityId,
+        user.id,
+        newFiles
+      );
 
       if (response.success && response.data) {
-        setComments((prev) => [...prev, response.data]);
+        setComments((prev) => [...prev, response.data.data]);
         setNewComment("");
         setNewFiles([]);
       } else {
@@ -106,7 +109,9 @@ export const useComments = (activityId: string) => {
   // Gestion des fichiers joints
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setNewFiles(Array.from(e.target.files));
+      const filesArray = Array.from(e.target.files);
+      console.log("📂 Fichiers sélectionnés :", filesArray);
+      setNewFiles(filesArray);
     }
   };
 
@@ -120,13 +125,19 @@ export const useComments = (activityId: string) => {
     try {
       const response = await deleteCommentAction(commentId);
       if (response.success) {
-        setComments((prev) => prev.filter((comment) => comment.id !== commentId));
-        setDeleteSuccess("Votre commentaire et ses fichiers ont été supprimés.");
+        setComments((prev) =>
+          prev.filter((comment) => comment.id !== commentId)
+        );
+        setDeleteSuccess(
+          "Votre commentaire et ses fichiers ont été supprimés."
+        );
       } else {
         setError(response.error || "Erreur lors de la suppression.");
       }
     } catch (err) {
-      setError("Une erreur est survenue lors de la suppression du commentaire.");
+      setError(
+        "Une erreur est survenue lors de la suppression du commentaire."
+      );
     } finally {
       setDeletingCommentId(null);
       setTimeout(() => setDeleteSuccess(null), 3000);

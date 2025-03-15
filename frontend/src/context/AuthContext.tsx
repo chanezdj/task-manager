@@ -1,53 +1,70 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
 import { checkSession } from "@/actions/auth";
+import { usePathname } from "next/navigation";
 
 const AuthContext = createContext<{
   user: any;
   permissions: string[];
   hasPermission: (permission: string) => boolean;
   loadingp: boolean;
+  refreshUser: () => Promise<void>;
 } | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [loadingp, setLoadingp] = useState(true);
+  const pathname = usePathname();
 
-  useEffect(() => {
-    async function fetchUser() {
-      try {
-        const data = await checkSession();
-        if (data) {
-          setUser(data);
-          const userPermissions = Array.isArray(data.permissions)
+  // Fonction pour récupérer l'utilisateur et ses permissions
+  const fetchUser = useCallback(async () => {
+    try {
+      setLoadingp(true);
+      const data = await checkSession();
+      if (data) {
+        setUser(data);
+        setPermissions(
+          Array.isArray(data.permissions)
             ? data.permissions
-            : Object.values(data.permissions);
-
-          setPermissions(userPermissions || []);
-          console.log("Permissions de l'utilisateur :", userPermissions);
-        } else {
-          console.log("Aucune donnée utilisateur.");
-        }
-      } catch (error) {
-        console.error(
-          "Erreur lors de la récupération de l'utilisateur :",
-          error
+            : Object.values(data.permissions)
         );
-      } finally {
-        setLoadingp(false);
+      } else {
+        setUser(null);
+        setPermissions([]);
       }
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'utilisateur :", error);
+    } finally {
+      setLoadingp(false);
     }
-    fetchUser();
   }, []);
 
-  const hasPermission = (permission: string) =>
-    permissions.includes(permission);
+  // Fonction pour rafraîchir l'utilisateur après une action
+  const refreshUser = useCallback(async () => {
+    await fetchUser();
+  }, [fetchUser]);
+
+  // Charger la session au montage et après un changement de page
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser, pathname]);
+
+  const hasPermission = useCallback(
+    (permission: string) => permissions.includes(permission),
+    [permissions]
+  );
 
   return (
     <AuthContext.Provider
-      value={{ user, permissions, hasPermission, loadingp }}
+      value={{ user, permissions, hasPermission, loadingp, refreshUser }}
     >
       {children}
     </AuthContext.Provider>

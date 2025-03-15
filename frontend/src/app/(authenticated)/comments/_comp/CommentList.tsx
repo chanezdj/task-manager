@@ -1,16 +1,22 @@
 import { useAuth } from "@/context/AuthContext";
-import { formatDistanceToNow, parseISO } from "date-fns";
-import { enUS } from "date-fns/locale";
 import { useComments } from "../view-model";
+import { useEffect, useRef } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Card } from "@/components/ui/card";
 import { FileText, Trash2, Paperclip, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import Spinner from "@/components/ui/Spinner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 export default function CommentList({ activityId }) {
-  const { user } = useAuth();
+  const { user, loadingp } = useAuth();
   const {
     comments,
     newComment,
@@ -29,167 +35,173 @@ export default function CommentList({ activityId }) {
     setOpenSuccessDialog,
   } = useComments(activityId);
 
-  /*const [commentToDelete, setCommentToDelete] = useState(null);
-  const [showDialog, setShowDialog] = useState(false);
-  const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+  const commentsEndRef = useRef(null);
 
-  // Fonction de confirmation de suppression
- /* const confirmDelete = async () => {
-    if (commentToDelete !== null) {
-      await handleDeleteComment(commentToDelete);
-      setShowDialog(false);
-      setOpenSuccessDialog(true);
+  // 🟢 Scroll automatique vers le dernier commentaire après ajout
+  useEffect(() => {
+    if (commentsEndRef.current) {
+      commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  };*/
-
-  // Fonction pour formater le temps
-  const formatCommentTime = (createdAt) => {
-    let timeAgo = "Invalid date";
-    if (createdAt) {
-      try {
-        // Remplacez " Time " par "T" pour respecter le format ISO 8601
-        const formattedDate = createdAt.replace(" Time ", "T");
-        const date = parseISO(formattedDate);
-        if (!isNaN(date.getTime())) {
-          // Utilise formatDistanceToNow pour afficher l'intervalle, en incluant les secondes et les minutes
-          const options = {
-            addSuffix: true,
-            locale: enUS,
-            includeSeconds: true, // Ajouter les secondes
-          };
-          timeAgo = formatDistanceToNow(date, options);
-        }
-      } catch (error) {
-        console.error("Date formatting error:", error);
-      }
-    }
-    return timeAgo;
-  };
+  }, [comments]);
 
   return (
-    <div className="mt-4 p-4 border bg-gray-100 rounded shadow">
-      <h2 className="text-xl font-semibold">Comments</h2>
-
-      {/* Formulaire de création de commentaire */}
-      {user && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleCreateComment();
-          }}
-          className="mt-2 flex flex-col gap-2"
-        >
-          {error && <p className="text-red-500 font-semibold">{error}</p>}
-
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Write a comment..."
-              className="border p-2 flex-grow rounded"
-              disabled={isSubmitting}
-            />
-
-            <label className="cursor-pointer">
-              <Paperclip className="w-5 h-5 text-gray-600 hover:text-gray-800" />
-              <input type="file" onChange={handleFileChange} className="hidden" />
-            </label>
-
-            <Button type="submit" className="bg-black text-white px-2 py-1 rounded text-sm" disabled={isSubmitting}>
-              <Send className="w-4 h-4" />
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {/* Affichage des commentaires */}
-      {loading && <p className="text-gray-500">Loading comments...</p>}
-      {error && !user && <p className="text-red-500 font-semibold">{error}</p>}
-
-      {!loading && !error && comments.length > 0 ? (
-        [...comments].reverse().map((comment) => {
-          const timeAgo = formatCommentTime(comment.created_at);
-
-          return (
-            <Card key={`comment-${comment.id}`} className="p-4 mt-2">
-              <p className="font-bold text-gray-900">{comment.content}</p>
-              <div className="flex items-center gap-3 mt-2">
-                <Avatar className="bg-pink-200 text-pink-700">
-                  <AvatarFallback>{user?.firstname?.[0]}{user?.lastname?.[0]}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="text-sm font-medium text-gray-800">
-                    {user ? `${user.firstname} ${user.lastname}` : "Unknown user"}
-                  </p>
-                  <span className="text-xs text-gray-600">{timeAgo}</span>
-                </div>
-                {user && comment.user && user.id === comment.user.id && (
-                  <Button
-                    variant="ghost"
-                    className="text-red-500 hover:text-red-700 p-1 ml-auto"
-                    onClick={() => {
-                      setCommentToDelete(comment.id);
-                      setShowDialog(true);
-                    }}
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </Button>
-                )}
-              </div>
-
-              {/* Affichage des fichiers joints */}
-              {comment.files && comment.files.length > 0 && (
-                <div className="mt-2">
-                  <h3 className="text-sm font-semibold">Attached files:</h3>
-                  <ul className="list-disc pl-5">
-                    {comment.files.map((file) => (
-                      <li key={file.id} className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-gray-600" />
-                        <a href={file.url} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
-                          {file.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </Card>
-          );
-        })
+    <div className="mt-0 ml-0 mr-0 p-6 bg-white shadow-md rounded-xl border border-gray-200 flex flex-col h-[600px]">
+      <h2 className="text-2xl font-bold text-gray-900 mb-4 text-center uppercase tracking-wide">
+        {comments.length > 0 ? comments[0].activity.title : "Activity"}{" "}
+        Repository
+      </h2>
+      {loadingp ? (
+        <Spinner />
       ) : (
-        !loading && !error && <p className="text-gray-500">No comments for this activity.</p>
+        <>
+          {/* Liste des commentaires avec scroll */}
+          <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+            {loading && <p className="text-gray-500">Loading comments...</p>}
+            {!loading && !error && comments.length === 0 && (
+              <p className="text-gray-500">No comments for this activity.</p>
+            )}
+
+            {!loading &&
+              !error &&
+              comments.map((comment) => (
+                <div
+                  key={comment.id}
+                  className="flex items-start gap-4 border-b pb-4"
+                >
+                  <Avatar className="bg-blue-200 text-black-500 w-10 h-10">
+                    <AvatarFallback>
+                      {comment.user?.firstname?.[0]}
+                      {comment.user?.lastname?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <p className="text-xs text-gray-400 mb-1">
+                      {comment.user?.firstname} {comment.user?.lastname}
+                    </p>
+                    <p className="text-sm md:text-base bg-gray-100 p-2 rounded-lg inline-block max-w-[80%] text-gray-900">
+                      {comment.content}
+                    </p>
+
+                    {/* Affichage des fichiers joints */}
+                    {comment.files?.length > 0 && (
+                      <div className="mt-2">
+                        <ul className="mt-1 space-y-1 ">
+                          {comment.files.map((file) => (
+                            <li
+                              key={file.id}
+                              className="flex items-center gap-2"
+                            >
+                              <FileText className="w-5 h-5 text-red-500  " />
+                              <a
+                                href={file.file_path}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-gray-700 hover:underline bg-gray-100 p-2 rounded-md"
+                              >
+                                {file.file_name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col items-end">
+                    {user && comment.user?.id === user.id && (
+                      <Button
+                        variant="ghost"
+                        className="text-red-500 hover:text-red-700 p-1"
+                        onClick={() => {
+                          setCommentToDelete(comment.id);
+                          setShowDialog(true);
+                        }}
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </Button>
+                    )}
+                    <p className="text-xs text-gray-500 mt-1">
+                      {comment.created_at}
+                    </p>
+                  </div>
+                </div>
+              ))}
+
+            {/* 🔽 Référence pour le scroll automatique */}
+            <div ref={commentsEndRef} />
+          </div>
+
+          {/* Formulaire de création de commentaire en bas */}
+          {user && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleCreateComment();
+              }}
+              className="mt-2 border-t pt-2 flex items-center gap-3"
+            >
+              {error && <p className="text-red-500 font-semibold">{error}</p>}
+
+              <label className="cursor-pointer">
+                <Paperclip className="w-6 h-6 text-gray-600 hover:text-gray-800 transition-colors" />
+                <input
+                  type="file"
+                  onChange={handleFileChange}
+                  className="hidden"
+                  multiple
+                />
+              </label>
+
+              <Input
+                type="text"
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="Write a comment..."
+                className="flex-grow"
+                disabled={isSubmitting}
+              />
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-gray-500 hover:bg-red-500 text-white"
+              >
+                <Send className="w-5 h-5" />
+              </Button>
+            </form>
+          )}
+
+          {/* Dialogues de confirmation */}
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Are you sure you want to delete?</DialogTitle>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setShowDialog(false)}>
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={confirmDelete}>
+                  Delete
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Dialogue de succès après suppression */}
+          <Dialog open={openSuccessDialog} onOpenChange={setOpenSuccessDialog}>
+            <DialogContent>
+              <DialogTitle>Success</DialogTitle>
+              <DialogDescription>
+                Your comment and its files have been successfully deleted.
+              </DialogDescription>
+              <DialogFooter>
+                <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
       )}
-
-      {/* Dialogues de confirmation */}
-      <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Are you sure you want to delete?</DialogTitle>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDialog(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDelete}>
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Dialogue de succès après suppression */}
-      <Dialog open={openSuccessDialog} onOpenChange={setOpenSuccessDialog}>
-        <DialogContent>
-          <DialogTitle>Success</DialogTitle>
-          <DialogDescription>
-            Your comment and its files have been successfully deleted.
-          </DialogDescription>
-          <DialogFooter>
-            <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

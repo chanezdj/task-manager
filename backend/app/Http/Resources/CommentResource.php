@@ -20,8 +20,8 @@ class CommentResource extends JsonResource
             'content' => $this->content,
             'user' => [
                 'id' => $this->user->id,
-                'name' => $this->user->name,
-                'email' => $this->user->email,
+                'firstname' => $this->user->firstname,
+                'lastname' => $this->user->lastname,
             ],
             'activity' => [
                 'id' => $this->activity->id,
@@ -32,7 +32,7 @@ class CommentResource extends JsonResource
                     'id' => $file->id,
                     'file_name' => $file->file_name,
                     'file_type' => $file->file_type,
-                    'file_url' => asset('storage/' . $file->file_path),
+                    'file_path' => asset('storage/' . $file->file_path),
                 ];
             }),
             'created_at' => Carbon::parse($this->created_at)->format('Y-m-d \T\i\m\e H:i:s'),

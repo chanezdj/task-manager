@@ -6,12 +6,9 @@ import { CommentApi } from "@/api/endPoints/comments";
 export async function listCommentAction(activityId: number | string) {
   try {
     const response = await CommentApi.list(activityId);
-    return { success: true, data: response.data };
+    console.log("respone", response.data.data);
+    return { success: true, data: response.data.data };
   } catch (error) {
-    console.error(
-      "❌ Erreur lors de la récupération des commentaires :",
-      error
-    );
     return {
       success: false,
       error:
@@ -20,6 +17,8 @@ export async function listCommentAction(activityId: number | string) {
     };
   }
 }
+
+// 📌 Ajouter un commentaire avec fichiers
 export async function createCommentAction(commentData: {
   content: string;
   activity_id: number | string;
@@ -32,14 +31,16 @@ export async function createCommentAction(commentData: {
     formData.append("activity_id", commentData.activity_id.toString());
     formData.append("user_id", commentData.user_id.toString());
 
+    // ✅ Correction : Ajouter chaque fichier avec "files[]" pour que Laravel les reconnaisse
     if (commentData.files && commentData.files.length > 0) {
-     /* commentData.files.forEach((file) => {
-        formData.append("files[]", file);
-      });*/
-      formData.append("file", commentData.files[0]);
+      commentData.files.forEach((file) => {
+        formData.append("files[]", file); // ✅ Ajout correct des fichiers
+      });
     }
+    console.log("form data ", formData);
 
-    const response = await CommentApi.create(formData);
+    const response = await CommentApi.create(formData); // ✅ Pas besoin de headers ici, ils sont déjà gérés dans l'API
+
     return { success: true, data: response.data };
   } catch (error) {
     return {
@@ -50,18 +51,13 @@ export async function createCommentAction(commentData: {
     };
   }
 }
-// 📌 Supprimer un commentaire (et ses fichiers associés)
+
+// 📌 Supprimer un commentaire
 export async function deleteCommentAction(id: number | string) {
   try {
-    console.log(`🗑️ Suppression du commentaire ${id}...`);
     await CommentApi.delete(id);
-    console.log("✅ Commentaire supprimé.");
     return { success: true };
   } catch (error) {
-    console.error(
-      `❌ Erreur lors de la suppression du commentaire ${id} :`,
-      error
-    );
     return {
       success: false,
       error:

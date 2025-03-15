@@ -25,7 +25,8 @@ class CommentRequest extends FormRequest
             'content' => 'required|string|max:1000',
             'user_id' => 'required|exists:users,id',
             'activity_id' => 'required|exists:activities,id',
-            'files.*' => 'file|max:2048', // Fichiers max 2MB chacun
+            'files' => 'nullable|array|max:5', // Max 5 fichiers (optionnel)
+            'files.*' => 'file|max:20480',
         ];
     }
 

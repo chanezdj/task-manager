@@ -235,6 +235,7 @@ export function useUpdateProfile() {
   const router = useRouter();
   const [allServices, setAllServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { refreshUser } = useAuth();
 
   // React Hook Form avec validation Zod
   const {
@@ -295,6 +296,7 @@ export function useUpdateProfile() {
       console.log("call Update", data);
 
       const response = await UpdateProfileAction(data);
+      refreshUser();
 
       if (response.success) {
         //console.log("✅ Mise à jour réussie :", response.data);
