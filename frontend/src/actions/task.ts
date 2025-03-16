@@ -5,7 +5,7 @@ import { TaskApi } from "@/api/endPoints/tasks";
 export async function listTaskAction() {
   try {
     const response = await TaskApi.list();
-    return { success: true, data: response.data };
+    return { success: true, data: response.data.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des tâches :", error);
     return {
@@ -20,7 +20,7 @@ export async function listTaskAction() {
 export async function getTaskByIdAction(id: number | string) {
   try {
     const response = await TaskApi.show(id);
-    return { success: true, data: response.data };
+    return { success: true, data: response.data.data };
   } catch (error) {
     console.error(
       `❌ Erreur lors de la récupération de la tâche ${id} :`,

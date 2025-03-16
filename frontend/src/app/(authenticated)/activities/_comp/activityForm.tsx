@@ -6,9 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import ServiceSelector from "../../users/_comp/ServiceSelector";
 import ActivityTypeSelector from "./ActivityTypeSelector";
 
-
 export default function ActivityFormPage() {
-  
   const {
     register,
     handleSubmit,
@@ -17,7 +15,7 @@ export default function ActivityFormPage() {
     errors,
     isUpdate,
     allServices,
-    selectedService,  
+    selectedService,
     setValue,
     allActivitiesTypes,
     selectedActivityType,
@@ -25,8 +23,6 @@ export default function ActivityFormPage() {
   const handleServiceChange = (value: number | null) => {
     setValue("service_id", value);
   };
- 
-
 
   const router = useRouter();
 
@@ -41,74 +37,136 @@ export default function ActivityFormPage() {
           {isLoading ? (
             <p className="text-center text-gray-500">Loading...</p>
           ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 flex flex-col flex-grow">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="space-y-6 flex flex-col flex-grow"
+            >
               {/* Type Activity Selector */}
               <ActivityTypeSelector
-  selectedActivityType={selectedActivityType}
-  setValue={setValue}
-  allActivitiesTypes={allActivitiesTypes}
-  error={errors.type_activity_id?.message}
-/>
+                selectedActivityType={selectedActivityType}
+                setValue={setValue}
+                allActivitiesTypes={allActivitiesTypes}
+                error={errors.type_activity_id?.message}
+              />
 
-
-               
-            
               {/* Service Selector */}
               <ServiceSelector
-        allServices={allServices}
-        selectedService={selectedService}
-        onServiceChange={handleServiceChange} // 🔥 Vérifier s'il est bien passé ici
-        error={errors.service_id?.message}
-      />
+                allServices={allServices}
+                selectedService={selectedService}
+                onServiceChange={handleServiceChange} // 🔥 Vérifier s'il est bien passé ici
+                error={errors.service_id?.message}
+              />
 
               {/* Title */}
               <div className="flex flex-col">
-                <label htmlFor="title" className="text-sm font-medium">Title</label>
-                <Input {...register("title")} id="title" type="text" placeholder="Enter activity title" />
-                {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>}
+                <label htmlFor="title" className="text-sm font-medium">
+                  Title
+                </label>
+                <Input
+                  {...register("title")}
+                  id="title"
+                  type="text"
+                  placeholder="Enter activity title"
+                />
+                {errors.title && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.title.message}
+                  </p>
+                )}
               </div>
 
               {/* Description */}
               <div className="flex flex-col">
-                <label htmlFor="description" className="text-sm font-medium">Description</label>
-                <Input {...register("description")} id="description" placeholder="Enter activity description" />
-                {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description.message}</p>}
+                <label htmlFor="description" className="text-sm font-medium">
+                  Description
+                </label>
+                <Input
+                  {...register("description")}
+                  id="description"
+                  placeholder="Enter activity description"
+                />
+                {errors.description && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.description.message}
+                  </p>
+                )}
               </div>
 
               {/* Dates */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col">
-                  <label htmlFor="startDate" className="text-sm font-medium">Start Date</label>
-                  <Input {...register("start_date")} id="startDate" type="date" />
-                  {errors.start_date && <p className="text-red-500 text-sm mt-1">{errors.start_date.message}</p>}
+                  <label htmlFor="startDate" className="text-sm font-medium">
+                    Start Date
+                  </label>
+                  <Input
+                    {...register("start_date")}
+                    id="startDate"
+                    type="date"
+                  />
+                  {errors.start_date && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.start_date.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-col">
-                  <label htmlFor="due_date" className="text-sm font-medium">Due Date</label>
+                  <label htmlFor="due_date" className="text-sm font-medium">
+                    Due Date
+                  </label>
                   <Input {...register("due_date")} id="due_date" type="date" />
-                  {errors.due_date && <p className="text-red-500 text-sm mt-1">{errors.due_date.message}</p>}
+                  {errors.due_date && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.due_date.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-col">
-                  <label htmlFor="end_date" className="text-sm font-medium">End Date</label>
+                  <label htmlFor="end_date" className="text-sm font-medium">
+                    End Date
+                  </label>
                   <Input {...register("end_date")} id="end_date" type="date" />
-                  {errors.end_date && <p className="text-red-500 text-sm mt-1">{errors.end_date.message}</p>}
+                  {errors.end_date && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.end_date.message}
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Status */}
               <div className="flex flex-col">
-                <label htmlFor="status" className="text-sm font-medium">Status</label>
-                <Input {...register("status")} id="status" type="text" placeholder="Enter activity status" />
-                {errors.status && <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>}
+                <label htmlFor="status" className="text-sm font-medium">
+                  Status
+                </label>
+                <Input
+                  {...register("status")}
+                  id="status"
+                  type="text"
+                  placeholder="Enter activity status"
+                />
+                {errors.status && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.status.message}
+                  </p>
+                )}
               </div>
 
               {/* Buttons */}
               <div className="flex justify-end space-x-3 mt-10">
-                <Button type="submit" className="bg-black text-white hover:bg-gray-800">
-                {isUpdate ? "Save" : "Create"}
+                <Button
+                  type="submit"
+                  className="bg-black text-white hover:bg-gray-800"
+                >
+                  {isUpdate ? "Save" : "Create"}
                 </Button>
-                <Button type="button" variant="outline" className="border-black text-black" onClick={() => router.back()}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-black text-black"
+                  onClick={() => router.back()}
+                >
                   Cancel
                 </Button>
               </div>
@@ -117,5 +175,5 @@ export default function ActivityFormPage() {
         </CardContent>
       </Card>
     </div>
-  );  
-}  
+  );
+}

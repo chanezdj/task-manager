@@ -4,9 +4,9 @@ import { UserApi } from "@/api/endPoints/users";
 
 export async function listRolesAction() {
   try {
-    console.log("📋 Récupération de la liste des roles...");
+    //console.log("📋 Récupération de la liste des roles...");
     const response = await UserApi.listroles();
-    console.log("✅ Liste des utilisateurs récupérée :", response.data);
+    // console.log("✅ Liste des utilisateurs récupérée :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
     console.error(

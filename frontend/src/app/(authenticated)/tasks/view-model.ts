@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { listChannelAction } from "@/actions/channels";
+import { listUsersAction } from "@/actions/users";
+import { listStatusAction } from "@/actions/statuses";
+import { listPriorityAction } from "@/actions/priorities";
+import {
+  createTaskAction,
+  updateTaskAction,
+  getTaskByIdAction,
+  deleteTaskAction,
+  listTaskAction,
+} from "@/actions/task";
+import { listActivitiesAction } from "@/actions/activities";
+
+import { TaskData, taskSchema } from "./model";
+
+export function useTaskAction() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [deletedTask, setDeletedTask] = useState<Task | null>(null);
+
+  const [error, setError] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [visibleColumns, setVisibleColumns] = useState({
+    title: true,
+    description: true,
+    start_date: true,
+    due_date: true,
+    end_date: true,
+    deadline: true,
+    status: true,
+    priority: true,
+    user: true,
+    activity: true,
+    channels: true,
+    type_activity: true,
+  });
+  // const { permissions, loadingp } = useAuth();
+  //   const canEdit =
+  //     !loadingp &&
+  //     (permissions.includes("edit-user") ||
+  //       permissions.includes("edit-my-users"));
+  //   const canDelete =
+  //     !loadingp &&
+  //     (permissions.includes("delete-user") ||
+  //       permissions.includes("delete-my-users"));
+  //   const showActionsColumn = canDelete || canEdit;
+
+  const handleUpdateTask = (taskId: string) => {
+    router.push(`/tasks/update/${taskId}`);
+  };
+  const handleViewTask = (taskId: string) => {
+    router.push(`/tasks/show/${taskId}`);
+  };
+  const handleCreateTask = () => {
+    router.push(`/tasks/create`);
+  };
+
+  const router = useRouter();
+
+  useEffect(() => {
+    async function fetchTasks() {
+      setLoading(true);
+      const result = await listTaskAction();
+      console.log("result ", result.data);
+
+      if (result.success && Array.isArray(result.data)) {
+        setTasks(result.data);
+        setFilteredTasks(result.data);
+      } else {
+        setError(result.error || "Invalid data received.");
+      }
+      setLoading(false);
+    }
+    fetchTasks();
+  }, []);
+
+  // Filter users based on search
+  useEffect(() => {
+    if (!search) {
+      setFilteredTasks(tasks);
+    } else {
+      const lowercasedSearch = search.toLowerCase();
+      setFilteredTasks(
+        tasks.filter(
+          (task) =>
+            task.activity.title.toLowerCase().includes(lowercasedSearch) ||
+            task.user.lastname.toLowerCase().includes(lowercasedSearch) ||
+            task.user.firstname.toLowerCase().includes(lowercasedSearch) ||
+            task.title.toLowerCase().includes(lowercasedSearch) ||
+            task.status.name.toLowerCase().includes(lowercasedSearch) ||
+            task.activity.type_activity.name
+              .toLowerCase()
+              .includes(lowercasedSearch)
+        )
+      );
+    }
+  }, [search, tasks]);
+  const handleDeleteTask = async (taskId: string) => {
+    setLoading(true);
+    const result = await deleteTaskAction(taskId);
+
+    if (result.success) {
+      const updatedtasks = tasks.filter((task) => task.id !== taskId);
+      setTasks(updatedtasks);
+      setFilteredTasks(updatedtasks); // Mise à jour correcte
+
+      setTaskToDelete(null); // Fermer le modal après suppression
+      setOpenSuccessDialog(true);
+    } else {
+      setError(result.error || "An error occurred.");
+    }
+    setLoading(false);
+  };
+
+  return {
+    tasks,
+    filteredTasks,
+    search,
+    setSearch,
+    loading,
+    error,
+    visibleColumns,
+    setVisibleColumns,
+    handleUpdateTask,
+    handleDeleteTask,
+    setTaskToDelete,
+    setOpenDeleteDialog,
+    setOpenSuccessDialog,
+    taskToDelete,
+    openDeleteDialog,
+    openSuccessDialog,
+    deletedTask,
+    // canEdit,
+    // canDelete,
+    // showActionsColumn,
+    handleViewTask,
+    handleCreateTask,
+  };
+}
+
+export function useUpdateTask() {
+  const { id } = useParams();
+  const isUpdate = !!id;
+
+  const router = useRouter();
+  const [allActivities, setAllActvities] = useState<Activity[]>([]);
+  const [allUsers, setAllUsers] = useState<Activity[]>([]);
+  const [allStatus, setAllStatus] = useState<Activity[]>([]);
+  const [allPriorities, setAllPriorities] = useState<Activity[]>([]);
+  const [allChannels, setAllChannels] = useState<Role[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // React Hook Form avec validation Zod
+  const {
+    setValue,
+    watch,
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<TaskData>({
+    resolver: zodResolver(taskSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      start_date: "",
+      due_date: "",
+      end_date: "",
+      deadline: "",
+      status_id: undefined,
+      priority_id: undefined,
+      user_id: undefined,
+      activity_id: undefined,
+      channels: [],
+    },
+  });
+
+  const selectedChannels = watch("channels");
+  const selectedStatus = watch("status_id");
+  const selectedPriority = watch("priority_id");
+  const selectedUser = watch("user_id");
+  const selectedActivity = watch("activity_id");
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [channelsRes, actvityRes, statusRes, priorityRes, usersRes] =
+          await Promise.all([
+            listChannelAction(),
+            listActivitiesAction(),
+            listStatusAction(),
+            listPriorityAction(),
+            listUsersAction(),
+          ]);
+
+        const channelData = channelsRes.data;
+        const activitiesData = actvityRes.data;
+        const statusData = statusRes.data;
+        const prioritiesData = priorityRes.data;
+        const userData = usersRes.data.data;
+        setAllChannels(channelData);
+        setAllActvities(activitiesData);
+        setAllStatus(statusData);
+        setAllPriorities(prioritiesData);
+        setAllUsers(userData);
+
+        if (isUpdate) {
+          console.log("is update yes ", isUpdate);
+          const taskRes = await getTaskByIdAction(id);
+          const taskData = taskRes.data;
+          console.log("data update", taskData);
+          // Récupérer les anciennes valeurs
+          setValue("activity_id", taskData.activity.id);
+          setValue("user_id", taskData.user.id);
+          setValue("title", taskData.title);
+          setValue("description", taskData.description);
+          setValue("start_date", taskData.start_date);
+          setValue("due_date", taskData.due_date);
+          setValue("end_date", taskData.end_date);
+          setValue("status_id", taskData.status.id);
+          setValue("priority_id", taskData.priority.id);
+          console.log("priority :", taskData.priority.id);
+          setValue("deadline", taskData.deadline);
+          //console.log("task service_id récupéré :", taskData.service_id);
+          setValue(
+            "channels",
+            taskData.channels.map((channel) => channel.id)
+          );
+        }
+      } catch (err) {
+        //console.error("Erreur lors du chargement des données :", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [id, setValue]);
+
+  async function onSubmit(data: TaskData) {
+    console.log("Submitting data:", data);
+    try {
+      if (isUpdate) {
+        await updateTaskAction(id, data);
+      } else {
+        await createTaskAction(data);
+      }
+      router.push("/tasks");
+    } catch (err) {
+      console.error("Erreur lors de l'enregistrement :", err);
+    }
+  }
+  //   console.log("📌 handleSubmit from useForm:", handleSubmit);
+  //   console.log("📌 onSubmit function:", onSubmit);
+
+  return {
+    register,
+    handleSubmit,
+    onSubmit,
+    setValue,
+    selectedChannels,
+    selectedActivity,
+    selectedPriority,
+    selectedStatus,
+    selectedUser,
+    allActivities,
+    allChannels,
+    allPriorities,
+    allStatus,
+    allUsers,
+    isLoading,
+    isUpdate,
+
+    errors,
+  };
+}

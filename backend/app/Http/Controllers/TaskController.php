@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ class TaskController extends Controller
     public function index()
     {
         $tasks = Task::with(['user', 'status', 'priority', 'activity', 'channels'])->get();
-        return response()->json($tasks);
+        return TaskResource::collection($tasks);;
     }
 
     /**
@@ -68,7 +69,8 @@ class TaskController extends Controller
     public function show(Task $task)
     {
         $task->load(['user', 'status', 'priority', 'activity', 'channels']);
-        return response()->json($task);
+
+      return new TaskResource($task);
     }
 
     /**

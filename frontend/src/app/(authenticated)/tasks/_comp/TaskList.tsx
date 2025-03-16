@@ -1,0 +1,339 @@
+"use client";
+
+import { useTaskAction } from "@/app/(authenticated)/tasks/view-model";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/input";
+import {
+  MoreVertical,
+  Search,
+  ChevronDown,
+  Edit,
+  Trash,
+  Eye,
+  Plus,
+} from "lucide-react";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuTrigger,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+
+export default function TasksTable() {
+  const {
+    filteredTasks,
+    search,
+    setSearch,
+    loading,
+    error,
+    visibleColumns,
+    setVisibleColumns,
+    handleUpdateTask,
+    handleDeleteTask,
+    taskToDelete,
+    setTaskToDelete,
+    setOpenSuccessDialog,
+    openSuccessDialog,
+    deletedTask,
+    openDeleteDialog,
+    setOpenDeleteDialog,
+    handleCreateTask,
+    // canDelete,
+    // canEdit,
+    // showActionsColumn,
+    handleViewTask,
+  } = useTaskAction();
+
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Tasks List</h1>
+
+      {/* Search bar + Column management */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center space-x-2">
+          <Search className="w-5 h-5 text-gray-500" />
+          <Input
+            type="text"
+            placeholder="Search user..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full max-w-md"
+          />
+        </div>
+        <Button
+          onClick={handleCreateTask}
+          variant="outline"
+          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          New Task
+        </Button>
+
+        {/* Column settings button */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="ml-auto">
+              Columns <ChevronDown />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {Object.keys(visibleColumns).map((key) => (
+              <DropdownMenuCheckboxItem
+                key={key}
+                checked={visibleColumns[key as keyof typeof visibleColumns]}
+                onCheckedChange={() =>
+                  setVisibleColumns((prev) => ({
+                    ...prev,
+                    [key]: !prev[key as keyof typeof visibleColumns],
+                  }))
+                }
+              >
+                {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      {loading && <p className="text-gray-500">Loading...</p>}
+      {error && <p className="text-red-500">Error: {error}</p>}
+
+      {!loading && !error && filteredTasks.length > 0 ? (
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader className="bg-gray-100">
+              <TableRow>
+                {visibleColumns.type_activity && (
+                  <TableHead className="font-bold text-gray-600">
+                    Type Activity
+                  </TableHead>
+                )}
+                {visibleColumns.activity && (
+                  <TableHead className="font-bold text-gray-600">
+                    Activity
+                  </TableHead>
+                )}
+                {visibleColumns.user && (
+                  <TableHead className="font-bold text-gray-600">
+                    user
+                  </TableHead>
+                )}
+                {visibleColumns.title && (
+                  <TableHead className="font-bold text-gray-600">
+                    title
+                  </TableHead>
+                )}
+                {visibleColumns.description && (
+                  <TableHead className="font-bold text-gray-600">
+                    description
+                  </TableHead>
+                )}
+                {visibleColumns.start_date && (
+                  <TableHead className="font-bold text-gray-600">
+                    start_date
+                  </TableHead>
+                )}
+                {visibleColumns.due_date && (
+                  <TableHead className="font-bold text-gray-600">
+                    due_date
+                  </TableHead>
+                )}
+                {visibleColumns.end_date && (
+                  <TableHead className="font-bold text-gray-600">
+                    end_date
+                  </TableHead>
+                )}
+                {visibleColumns.deadline && (
+                  <TableHead className="font-bold text-gray-600">
+                    deadline
+                  </TableHead>
+                )}
+                {visibleColumns.status && (
+                  <TableHead className="font-bold text-gray-600">
+                    status
+                  </TableHead>
+                )}
+                {visibleColumns.priority && (
+                  <TableHead className="font-bold text-gray-600">
+                    priority
+                  </TableHead>
+                )}
+                {visibleColumns.channels && (
+                  <TableHead className="font-bold text-gray-600">
+                    channels
+                  </TableHead>
+                )}
+                {/* {showActionsColumn && ( */}
+                <TableHead className="text-right font-bold text-gray-600">
+                  Actions
+                </TableHead>
+                {/* )} */}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredTasks.map((task) => (
+                <TableRow key={task.id}>
+                  {visibleColumns.type_activity && (
+                    <TableCell>
+                      {task.activity?.type_activity.name ?? "Unassigned"}
+                    </TableCell>
+                  )}
+                  {visibleColumns.activity && (
+                    <TableCell>
+                      {task.activity?.title ?? "Unassigned"}
+                    </TableCell>
+                  )}
+                  {visibleColumns.user && (
+                    <TableCell>
+                      {task.user
+                        ? `${task.user.firstname} ${task.user.lastname}`
+                        : "Unassigned"}
+                    </TableCell>
+                  )}
+                  {visibleColumns.title && <TableCell>{task.title}</TableCell>}
+                  {visibleColumns.description && (
+                    <TableCell>{task.description}</TableCell>
+                  )}
+                  {visibleColumns.start_date && (
+                    <TableCell>{task.start_date}</TableCell>
+                  )}
+                  {visibleColumns.due_date && (
+                    <TableCell>{task.due_date}</TableCell>
+                  )}
+                  {visibleColumns.end_date && (
+                    <TableCell>
+                      {task.end_date ? task.end_date : "Not finished"}
+                    </TableCell>
+                  )}
+                  {visibleColumns.deadline && (
+                    <TableCell>
+                      {task.deadline ? task.deadline : "Not limited"}
+                    </TableCell>
+                  )}
+
+                  {visibleColumns.status && (
+                    <TableCell>{task.status.name}</TableCell>
+                  )}
+                  {visibleColumns.priority && (
+                    <TableCell>{task.priority.name}</TableCell>
+                  )}
+                  {visibleColumns.channels && (
+                    <TableCell>
+                      {task.channels.map((channel) => channel.name).join(", ")}
+                    </TableCell>
+                  )}
+                  {/* {showActionsColumn && ( */}
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost">
+                          <MoreVertical className="w-5 h-5" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => handleViewTask(task.id)}
+                          className="text-gris-500"
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          details
+                        </DropdownMenuItem>
+                        {/* {canEdit && ( */}
+                        <DropdownMenuItem
+                          onClick={() => handleUpdateTask(task.id)}
+                          className="text-blue-500"
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          Update
+                        </DropdownMenuItem>
+                        {/* )}
+                          {canDelete && ( */}
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setTaskToDelete(task);
+                            setOpenDeleteDialog(true);
+                          }}
+                          className="text-red-500"
+                        >
+                          <Trash className="w-4 h-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                        {/* )} */}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                  {/* )} */}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        !loading && !error && <p className="text-gray-500">No tasks found.</p>
+      )}
+      {/* Boîte de dialogue de suppression */}
+      <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+        <DialogContent>
+          <DialogTitle>Confirm Deletion</DialogTitle>
+          {taskToDelete && (
+            <p>
+              Are you sure you want to delete {taskToDelete.firstname}{" "}
+              {taskToDelete.lastname}?
+            </p>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setOpenDeleteDialog(false)}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (taskToDelete) {
+                  handleDeleteTask(taskToDelete.id);
+                  setOpenDeleteDialog(false); // Fermer la boîte de dialogue après suppression
+                  setTaskToDelete(null); // Réinitialiser l'utilisateur à supprimer
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={openSuccessDialog} onOpenChange={setOpenSuccessDialog}>
+        <DialogContent>
+          <DialogTitle>Success</DialogTitle>
+          <DialogDescription>
+            The task {deletedTask?.title} of activity{" "}
+            {deletedTask?.activity.title} has been deleted successfully.
+          </DialogDescription>
+          <DialogFooter>
+            <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
