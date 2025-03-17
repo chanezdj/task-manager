@@ -5,12 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Http\Requests\ActivityRequest;
 use App\Http\Resources\ActivityResource;
+use Illuminate\Http\Request;
 
 class ActivityController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return ActivityResource::collection(Activity::with(['service', 'typeActivity'])->get());
+        $query = Activity::with(['service', 'typeActivity']);
+
+         // Vérifier si un serviceId est passé en paramètre
+         if ($request->has('serviceId')) {
+        $query->where('service_id', $request->serviceId);
+        }
+
+        return ActivityResource::collection($query->get());
     }
 
     public function store(ActivityRequest $request)

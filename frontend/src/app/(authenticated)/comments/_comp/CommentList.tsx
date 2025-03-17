@@ -46,16 +46,23 @@ export default function CommentList({ activityId }) {
   return (
     <div className="mt-0 ml-0 mr-0 p-6 bg-white dark:bg-gray-900 shadow-md rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col h-[600px]">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 text-center uppercase tracking-wide">
-        {comments.length > 0 ? comments[0].activity.title : "Activity"} Repository
+        {comments.length > 0 ? comments[0].activity.title : "Activity"}{" "}
+        Repository
       </h2>
       {loadingp ? (
         <Spinner />
       ) : (
         <>
           <div className="flex-1 overflow-y-auto space-y-4 pr-2">
-            {loading && <p className="text-gray-500 dark:text-gray-400">Loading comments...</p>}
+            {loading && (
+              <p className="text-gray-500 dark:text-gray-400">
+                Loading comments...
+              </p>
+            )}
             {!loading && !error && comments.length === 0 && (
-              <p className="text-gray-500 dark:text-gray-400">No comments for this activity.</p>
+              <p className="text-gray-500 dark:text-gray-400">
+                No comments for this activity.
+              </p>
             )}
 
             {!loading &&
@@ -83,7 +90,10 @@ export default function CommentList({ activityId }) {
                       <div className="mt-2">
                         <ul className="mt-1 space-y-1">
                           {comment.files.map((file) => (
-                            <li key={file.id} className="flex items-center gap-2">
+                            <li
+                              key={file.id}
+                              className="flex items-center gap-2"
+                            >
                               <FileText className="w-5 h-5 text-red-500" />
                               <a
                                 href={file.file_path}
@@ -131,14 +141,14 @@ export default function CommentList({ activityId }) {
               }}
               className="mt-2 border-t border-gray-200 dark:border-gray-700 pt-2 flex items-center gap-3"
             >
-              {error && <p className="text-red-500 dark:text-red-400 font-semibold">{error}</p>}
+              {error && (
+                <p className="text-red-500 dark:text-red-400 font-semibold">
+                  {error}
+                </p>
+              )}
 
               <label className="cursor-pointer">
-<<<<<<< HEAD
-                <Paperclip className="w-6 h-6 text-gray-700 hover:text-red-600 transition-colors" />
-=======
                 <Paperclip className="w-6 h-6 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors" />
->>>>>>> 920d94864f03595a1d25babf45cf0725adb4eb5e
                 <input
                   type="file"
                   onChange={handleFileChange}
@@ -159,11 +169,7 @@ export default function CommentList({ activityId }) {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-<<<<<<< HEAD
-                className="bg-gray-700 hover:bg-red-600 text-white"
-=======
                 className="bg-gray-500 dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-600 text-white"
->>>>>>> 920d94864f03595a1d25babf45cf0725adb4eb5e
               >
                 <Send className="w-5 h-5" />
               </Button>
@@ -176,7 +182,11 @@ export default function CommentList({ activityId }) {
                 <DialogTitle>Are you sure you want to delete?</DialogTitle>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="outline" className="dark:border-gray-600 dark:text-white" onClick={() => setShowDialog(false)}>
+                <Button
+                  variant="outline"
+                  className="dark:border-gray-600 dark:text-white"
+                  onClick={() => setShowDialog(false)}
+                >
                   Cancel
                 </Button>
                 <Button variant="destructive" onClick={confirmDelete}>
@@ -193,7 +203,12 @@ export default function CommentList({ activityId }) {
                 Your comment and its files have been successfully deleted.
               </DialogDescription>
               <DialogFooter>
-                <Button className="dark:border-gray-600 dark:text-white" onClick={() => setOpenSuccessDialog(false)}>OK</Button>
+                <Button
+                  className="dark:border-gray-600 dark:text-white"
+                  onClick={() => setOpenSuccessDialog(false)}
+                >
+                  OK
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>

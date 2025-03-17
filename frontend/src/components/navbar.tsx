@@ -12,9 +12,19 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSub,
   DropdownMenuSubTrigger,
-  DropdownMenuSubContent
+  DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
-import { Bell, LogOut, Eye, ChevronRight, Sun, Moon, PanelLeft ,User,Pencil} from "lucide-react";
+import {
+  Bell,
+  LogOut,
+  Eye,
+  ChevronRight,
+  Sun,
+  Moon,
+  PanelLeft,
+  User,
+  Pencil,
+} from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -42,7 +52,6 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
   const { theme, setTheme } = useTheme();
 
   // État pour stocker l'utilisateur
-  
 
   const handleLogout = async () => {
     await logoutAction();
@@ -110,21 +119,28 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
           </DropdownMenuTrigger>
 
           {/* Menu principal */}
-          <DropdownMenuContent align="end" side="bottom" className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
-            
+          <DropdownMenuContent
+            align="end"
+            side="bottom"
+            className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white"
+          >
             {/* Sous-menu Settings */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <User className="w-5 h-5 mr-2" />
                 My Profile
               </DropdownMenuSubTrigger>
-              
+
               {/* Ouverture VERS LE BAS */}
-              <DropdownMenuSubContent className="w-48" side="bottom" align="start">
+              <DropdownMenuSubContent
+                className="w-48"
+                side="bottom"
+                align="start"
+              >
                 <DropdownMenuItem asChild>
                   <Link href="/users/MyProfile">
                     <Eye className="w-5 h-5 mr-2" />
-                   View My Profile
+                    View My Profile
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -140,10 +156,8 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="w-5 h-5 mr-2" /> Logout
             </DropdownMenuItem>
-
           </DropdownMenuContent>
         </DropdownMenu>
-       
       </div>
     </header>
   );

@@ -1,18 +1,15 @@
-// src/app/(authenticated)/myactivities/[id]/page.tsx
 "use client";
-import { useParams } from "next/navigation"; 
-import CommentList from "@/app/(authenticated)/comments/_comp/CommentList";
 
-export default function ActivityPage() {
-  const { id } = useParams(); // Récupérer l'ID de l'activité
+import ActivityDetails from "@/app/(authenticated)/activities/_comp/ActivityDetails";
+import { useParams } from "next/navigation";
 
-  if (!id) {
-    return <div>Erreur: ID d'activité manquant</div>;
+export default function ActivityDetailPage() {
+  const params = useParams();
+  const activityId = params?.id ? parseInt(params.id as string, 10) : null;
+
+  if (!activityId) {
+    return <p>Loading...</p>;
   }
 
-  return (
-    <div className="p-4">
-      <CommentList activityId={id} />
-    </div>
-  );
+  return <ActivityDetails activityId={activityId} />;
 }

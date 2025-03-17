@@ -9,7 +9,10 @@ export const END_POINTS = {
 };
 
 export const ActivityApi = {
-  list: () => axiosClient.get(END_POINTS.list),
+  list: (serviceId?: number) =>
+    axiosClient.get(END_POINTS.list, {
+      params: serviceId ? { serviceId } : {},
+    }),
   create: (data: object) => axiosClient.post(END_POINTS.create, data),
   update: (id: number | string, data: object) =>
     axiosClient.put(END_POINTS.update(id), data),
