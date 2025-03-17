@@ -14,7 +14,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu";
-import { Bell, LogOut, Settings, ChevronRight, Sun, Moon, PanelLeft ,User,Pencil} from "lucide-react";
+import { Bell, LogOut, Eye, ChevronRight, Sun, Moon, PanelLeft ,User,Pencil} from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -115,16 +115,16 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
             {/* Sous-menu Settings */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <Settings className="w-5 h-5 mr-2" />
-                Settings
+                <User className="w-5 h-5 mr-2" />
+                My Profile
               </DropdownMenuSubTrigger>
               
               {/* Ouverture VERS LE BAS */}
               <DropdownMenuSubContent className="w-48" side="bottom" align="start">
                 <DropdownMenuItem asChild>
                   <Link href="/users/MyProfile">
-                    <User className="w-5 h-5 mr-2" />
-                    My Profile
+                    <Eye className="w-5 h-5 mr-2" />
+                   View My Profile
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
