@@ -24,6 +24,7 @@ import { TaskData, taskSchema } from "./model";
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
+
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
@@ -46,6 +47,14 @@ export function useTaskAction() {
     channels: true,
     type_activity: true,
   });
+  const [filters, setFilters] = useState({
+    activity_title: "",
+    type_activity: "",
+    user_name: "",
+    status: "",
+    priority: "",
+  });
+
   // const { permissions, loadingp } = useAuth();
   //   const canEdit =
   //     !loadingp &&
@@ -66,14 +75,22 @@ export function useTaskAction() {
   const handleCreateTask = () => {
     router.push(`/tasks/create`);
   };
+  //Fonction de mise à jour des filtres
+  const handleFilterChange = (name, value) => {
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      [name]: value,
+    }));
+  };
 
   const router = useRouter();
 
   useEffect(() => {
     async function fetchTasks() {
       setLoading(true);
-      const result = await listTaskAction();
-      console.log("result ", result.data);
+      // console.log("filtre par ", filters);
+      const result = await listTaskAction(filters);
+      //console.log("result ", result.data);
 
       if (result.success && Array.isArray(result.data)) {
         setTasks(result.data);
@@ -84,7 +101,7 @@ export function useTaskAction() {
       setLoading(false);
     }
     fetchTasks();
-  }, []);
+  }, [JSON.stringify(filters)]);
 
   // Filter users based on search
   useEffect(() => {
@@ -135,6 +152,8 @@ export function useTaskAction() {
     setVisibleColumns,
     handleUpdateTask,
     handleDeleteTask,
+    handleFilterChange,
+    filters,
     setTaskToDelete,
     setOpenDeleteDialog,
     setOpenSuccessDialog,

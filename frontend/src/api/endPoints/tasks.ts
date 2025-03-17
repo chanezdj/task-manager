@@ -9,7 +9,9 @@ export const END_POINTS = {
 };
 
 export const TaskApi = {
-  list: () => axiosClient.get(END_POINTS.list),
+  list: (filters: object) =>
+    axiosClient.get(END_POINTS.list, { params: filters }),
+
   create: (data: object) => axiosClient.post(END_POINTS.create, data),
   update: (id: number | string, data: object) =>
     axiosClient.put(END_POINTS.update(id), data),

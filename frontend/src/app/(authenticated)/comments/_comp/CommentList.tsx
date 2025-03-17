@@ -143,7 +143,7 @@ export default function CommentList({ activityId }) {
               {error && <p className="text-red-500 font-semibold">{error}</p>}
 
               <label className="cursor-pointer">
-                <Paperclip className="w-6 h-6 text-gray-600 hover:text-gray-800 transition-colors" />
+                <Paperclip className="w-6 h-6 text-gray-700 hover:text-red-600 transition-colors" />
                 <input
                   type="file"
                   onChange={handleFileChange}
@@ -164,7 +164,7 @@ export default function CommentList({ activityId }) {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gray-500 hover:bg-red-500 text-white"
+                className="bg-gray-700 hover:bg-red-600 text-white"
               >
                 <Send className="w-5 h-5" />
               </Button>

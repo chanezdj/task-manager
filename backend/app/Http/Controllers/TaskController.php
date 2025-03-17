@@ -2,48 +2,79 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
 
 class TaskController extends Controller
 {
     /**
      * Récupère toutes les tâches avec leurs relations.
      */
-    public function index()
-    {
-        $tasks = Task::with(['user', 'status', 'priority', 'activity', 'channels'])->get();
-        return TaskResource::collection($tasks);;
+  
+
+public function index(Request $request)
+{
+    // Log des données reçues du frontend
+   // Log::info('🔍 Requête reçue pour lister les tâches', $request->all());
+
+    $query = Task::with(['user', 'status', 'priority', 'activity', 'channels']);
+
+    if ($request->filled('activity_title')) {
+       // Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->activity_title]);
+        $query->whereHas('activity', function ($q) use ($request) {
+            $q->where('title', 'like', '%' . $request->activity_title . '%');
+        });
     }
+    if ($request->filled('status')) {
+        //Log::info('📌 Filtrage par status', ['status' => $request->status]);
+         $query->whereHas('status', function ($q) use ($request) {
+             $q->where('name', 'like', '%' . $request->status . '%');
+         });
+     }
+     if ($request->filled('priority')) {
+        //Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->priority]);
+         $query->whereHas('priority', function ($q) use ($request) {
+             $q->where('name', 'like', '%' . $request->priority . '%');
+         });
+     }
+
+    if ($request->filled('type_activity')) {
+       // Log::info('📌 Filtrage par type_activity', ['type_activity' => $request->type_activity]);
+        $query->whereHas('activity', function ($q) use ($request) {
+            $q->whereHas('typeActivity', function ($q2) use ($request) {
+                $q2->where('name', 'like', '%' . $request->type_activity . '%');
+            });
+        });
+    }
+
+    if ($request->filled('user_name')) {
+      //  Log::info('📌 Filtrage par user_name', ['user_name' => $request->user_name]);
+        $query->whereHas('user', function ($q) use ($request) {
+            $q->where('lastname', 'like', '%' . $request->user_name . '%');
+        });
+    }
+
+    $tasks = $query->get();
+
+    //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
+
+    return TaskResource::collection($tasks);
+}
+
 
     /**
      * Crée une nouvelle tâche.
      */
-    public function store(Request $request)
+    public function store(TaskRequest $request)
     {
-        $request->validate([
-            'title' => 'required|string',
-            'description' => 'nullable|string',
-            'start_date' => 'nullable|date',
-            'due_date' => 'nullable|date',
-            'end_date' => 'nullable|date',
-            'deadline' => 'nullable|date',
-            'status_id' => 'required|exists:statuses,id',
-            'priority_id' => 'required|exists:priorities,id',
-            'user_id' => 'required|exists:users,id',
-            'activity_id' => 'required|exists:activities,id',
-            'channels' => 'nullable|array',
-            'channels.*' => 'exists:channels,id'
-        ]);
-
         DB::beginTransaction();
         try {
-            $task = Task::create($request->only([
-                'title', 'description', 'start_date', 'due_date', 
-                'end_date', 'deadline', 'status_id', 'priority_id', 'user_id', 'activity_id'
-            ]));
+            $task = Task::create($request->validated());
 
             // Ajout dans les tables pivots
             DB::table('task_user')->insert(['task_id' => $task->id, 'user_id' => $request->user_id]);
@@ -69,29 +100,14 @@ class TaskController extends Controller
     public function show(Task $task)
     {
         $task->load(['user', 'status', 'priority', 'activity', 'channels']);
-
-      return new TaskResource($task);
+        return new TaskResource($task);
     }
 
     /**
      * Met à jour une tâche existante.
      */
-    public function update(Request $request, Task $task)
+    public function update(TaskRequest $request, Task $task)
     {
-        $request->validate([
-            'title' => 'required|string',
-            'description' => 'nullable|string',
-            'start_date' => 'nullable|date',
-            'due_date' => 'nullable|date',
-            'end_date' => 'nullable|date',
-            'deadline' => 'nullable|date',
-            'status_id' => 'required|exists:statuses,id',
-            'priority_id' => 'required|exists:priorities,id',
-            'user_id' => 'required|exists:users,id',
-            'channels' => 'nullable|array',
-            'channels.*' => 'exists:channels,id'
-        ]);
-
         DB::beginTransaction();
         try {
             $updates = [];
@@ -113,10 +129,7 @@ class TaskController extends Controller
             }
 
             // Mise à jour de la tâche
-            $task->update(array_merge($request->only([
-                'title', 'description', 'start_date', 'due_date', 
-                'end_date', 'deadline'
-            ]), $updates));
+            $task->update(array_merge($request->validated(), $updates));
 
             // Mise à jour des channels
             if ($request->has('channels')) {

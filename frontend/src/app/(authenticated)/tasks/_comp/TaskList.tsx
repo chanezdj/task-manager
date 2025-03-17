@@ -56,63 +56,98 @@ export default function TasksTable() {
     openDeleteDialog,
     setOpenDeleteDialog,
     handleCreateTask,
+    handleFilterChange,
     // canDelete,
     // canEdit,
     // showActionsColumn,
     handleViewTask,
+    filters,
   } = useTaskAction();
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Tasks List</h1>
-
-      {/* Search bar + Column management */}
       <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold text-gray-800">Tasks List</h1>
         <div className="flex items-center space-x-2">
-          <Search className="w-5 h-5 text-gray-500" />
+          <Search className="w-5 h-5 text-red-600" />
           <Input
             type="text"
-            placeholder="Search user..."
+            placeholder="Fast Search ..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full max-w-md"
+            className="w-64 e border border-gray-300 rounded-lg px-3 py-2 shadow-sm"
           />
         </div>
-        <Button
-          onClick={handleCreateTask}
-          variant="outline"
-          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Task
-        </Button>
-
-        {/* Column settings button */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Columns <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
-              <DropdownMenuCheckboxItem
-                key={key}
-                checked={visibleColumns[key as keyof typeof visibleColumns]}
-                onCheckedChange={() =>
-                  setVisibleColumns((prev) => ({
-                    ...prev,
-                    [key]: !prev[key as keyof typeof visibleColumns],
-                  }))
-                }
-              >
-                {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
+      {/* Filtres et actions */}
+      <div className="flex items-center justify-between gap-4 mb-4">
+        <div className="flex gap-2">
+          <Input
+            placeholder="Type Activity"
+            value={filters.type_activity || ""}
+            onChange={(e) =>
+              handleFilterChange("type_activity", e.target.value)
+            }
+          />
+          <Input
+            placeholder="Activity Title"
+            value={filters.activity_title || ""}
+            onChange={(e) =>
+              handleFilterChange("activity_title", e.target.value)
+            }
+          />
 
+          <Input
+            placeholder="User"
+            value={filters.user_name || ""}
+            onChange={(e) => handleFilterChange("user_name", e.target.value)}
+          />
+          <Input
+            placeholder="Status"
+            value={filters.status || ""}
+            onChange={(e) => handleFilterChange("status", e.target.value)}
+          />
+          <Input
+            placeholder="Priority"
+            value={filters.priority || ""}
+            onChange={(e) => handleFilterChange("priority", e.target.value)}
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Column settings button */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="ml-auto">
+                Columns <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {Object.keys(visibleColumns).map((key) => (
+                <DropdownMenuCheckboxItem
+                  key={key}
+                  checked={visibleColumns[key as keyof typeof visibleColumns]}
+                  onCheckedChange={() =>
+                    setVisibleColumns((prev) => ({
+                      ...prev,
+                      [key]: !prev[key as keyof typeof visibleColumns],
+                    }))
+                  }
+                >
+                  {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            onClick={handleCreateTask}
+            className="bg-gray-700 text-white hover:bg-red-600 px-4 py-2 rounded-lg flex items-center"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Task
+          </Button>
+        </div>
+      </div>
       {loading && <p className="text-gray-500">Loading...</p>}
       {error && <p className="text-red-500">Error: {error}</p>}
 
