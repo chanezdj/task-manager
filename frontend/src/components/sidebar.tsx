@@ -1,5 +1,6 @@
 import {
   Home,
+  LineChart,
   Users,
   Layers,
   ShieldCheck,
@@ -8,17 +9,25 @@ import {
   ClipboardList,
   CalendarCheck,
   NotebookPen,
+  ChevronDown,
+  Settings,
+  CheckCircle,
+  ArrowUpCircle,
+  GitBranch,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import Link from "next/link";
+import { useState } from "react";
 import DjezzyLogo from "./ui/DjezzyLogo";
 
 export function Sidebar({ isOpen }: { isOpen: boolean }) {
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
   return (
     <aside
       className={cn(
-        "h-screen bg-gray-100 shadow-sm flex flex-col  dark:bg-gray-900 transition-all h-screen transition-all duration-300",
+        "h-screen bg-gray-100 shadow-sm flex flex-col dark:bg-gray-900 transition-all duration-300",
         isOpen ? "w-52" : "w-16"
       )}
     >
@@ -36,69 +45,38 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
       </div>
 
       <nav className="flex flex-col gap-2 p-3 mt-4">
-        <SidebarItem
-          href="/dashboard"
-          icon={<Home />}
-          label="Dashboard"
-          isOpen={isOpen}
-        />
-        <SidebarItem
-          href="/services"
-          icon={<Layers />}
-          label="Services"
-          isOpen={isOpen}
-        />
-       
-        <SidebarItem
-          href="/users"
-          icon={<Users />}
-          label="Users"
-          isOpen={isOpen}
-        />
-        <SidebarItem
-          href="/roles"
-          icon={<ShieldCheck />}
-          label="Roles"
-          isOpen={isOpen}
-        />
-        <SidebarItem
-          href="/typeActivities"
-          icon={<ClipboardList />}
-          label="Activity Types"
-          isOpen={isOpen}
-        />
-         <SidebarItem
-          href="/activities"
-          icon={<NotebookPen />}
-          label="Activities"
-          isOpen={isOpen}
-        />
-        <SidebarItem
-          href="/myactivities"
-          icon={< CalendarCheck/>}
-          label="My Activities"
-          isOpen={isOpen}
-        />
-        <SidebarItem
-          href="/status"
-          icon={< CalendarCheck/>}
-          label="Status"
-          isOpen={isOpen}
-        />
-  
-        <SidebarItem
-          href="/priority"
-          icon={< CalendarCheck/>}
-          label="Priority"
-          isOpen={isOpen}
-        />
-       <SidebarItem
-          href="/channel"
-          icon={< CalendarCheck/>}
-          label="Channel"
-          isOpen={isOpen}
-        />
-       
+        <SidebarItem href="/dashboard" icon={<LineChart />} label="Dashboard" isOpen={isOpen} />
+        <SidebarItem href="/activities" icon={<NotebookPen />} label="Activities" isOpen={isOpen} />
+        <SidebarItem href="/myactivities" icon={<CalendarCheck />} label="My Activities" isOpen={isOpen} />
+        
+
+        {/* Menu déroulant Settings */}
+        <div className="relative">
+          <button
+            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+            className={cn(
+              "flex items-center font-bold gap-3 p-2.5 rounded-md w-full",
+              "hover:bg-gray-200 dark:hover:bg-transparent"
+            )}
+          >
+            <Settings />
+            {isOpen && <span>Settings</span>}
+            {isOpen && <ChevronDown className={`ml-auto transition-transform ${isSettingsOpen ? "rotate-180" : ""}`} />}
+          </button>
+
+          {isSettingsOpen && (
+            <div className="mt-2 bg-gray-200 dark:bg-gray-800 rounded-md w-full p-2">
+              <SidebarItem href="/services" icon={<Layers />} label="Services" isOpen={isOpen} />
+              <SidebarItem href="/users" icon={<Users />} label="Users" isOpen={isOpen} />
+              <SidebarItem href="/roles" icon={<ShieldCheck />} label="Roles" isOpen={isOpen} />
+              <SidebarItem href="/typeActivities" icon={<ClipboardList />} label="Activity Types" isOpen={isOpen} />
+              <SidebarItem href="/status" icon={<CheckCircle />} label="Status" isOpen={isOpen} />
+              <SidebarItem href="/priority" icon={<ArrowUpCircle />} label="Priority" isOpen={isOpen} />
+              <SidebarItem href="/channel" icon={<GitBranch />} label="Channel" isOpen={isOpen} />
+
+            </div>
+          )}
+        </div>
       </nav>
     </aside>
   );
