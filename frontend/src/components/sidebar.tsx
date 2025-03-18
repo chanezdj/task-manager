@@ -14,6 +14,7 @@ import {
   CheckCircle,
   ArrowUpCircle,
   GitBranch,
+  ListTodo,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,8 +47,8 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
 
       <nav className="flex flex-col gap-2 p-3 mt-4">
         <SidebarItem href="/dashboard" icon={<LineChart />} label="Dashboard" isOpen={isOpen} />
-        <SidebarItem href="/activities" icon={<NotebookPen />} label="Activities" isOpen={isOpen} />
-        <SidebarItem href="/myactivities" icon={<CalendarCheck />} label="My Activities" isOpen={isOpen} />
+        
+        <SidebarItem href="/myactivities" icon={<NotebookPen />} label="My Activities" isOpen={isOpen} />
         
 
         {/* Menu déroulant Settings */}
@@ -69,7 +70,9 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
               <SidebarItem href="/services" icon={<Layers />} label="Services" isOpen={isOpen} />
               <SidebarItem href="/users" icon={<Users />} label="Users" isOpen={isOpen} />
               <SidebarItem href="/roles" icon={<ShieldCheck />} label="Roles" isOpen={isOpen} />
+              <SidebarItem href="/activities" icon={<CalendarCheck  />} label="Activities" isOpen={isOpen} />
               <SidebarItem href="/typeActivities" icon={<ClipboardList />} label="Activity Types" isOpen={isOpen} />
+              <SidebarItem href="/tasks" icon={<ListTodo/>} label="tasks" isOpen={isOpen} />
               <SidebarItem href="/status" icon={<CheckCircle />} label="Status" isOpen={isOpen} />
               <SidebarItem href="/priority" icon={<ArrowUpCircle />} label="Priority" isOpen={isOpen} />
               <SidebarItem href="/channel" icon={<GitBranch />} label="Channel" isOpen={isOpen} />

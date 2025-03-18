@@ -1,6 +1,7 @@
 "use server";
 
 import { ServiceApi } from "@/api/endPoints/service";
+import { redirect } from "next/navigation";
 
 export async function listServiceAction() {
   try {
@@ -8,7 +9,7 @@ export async function listServiceAction() {
 
     return { success: true, data: response.data };
   } catch (error) {
-    console.error("❌ Erreur lors de la récupération des services :", error);
+  //  console.error("❌ Erreur lors de la récupération des services :", error);
     return {
       success: false,
       error:
@@ -24,6 +25,9 @@ export async function getServiceByIdAction(id: number | string) {
 
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la récupération de l'service ${id} :`,
       error
@@ -44,9 +48,12 @@ export async function updateServiceAction(
   try {
     console.log(`✏️ Mise à jour de l'service ${id}...`);
     const response = await ServiceApi.update(id, ServiceData);
-    console.log("✅ service mis à jour :", response.data);
+   // console.log("✅ service mis à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la mise à jour de l'service ${id} :`,
       error
@@ -64,11 +71,14 @@ export async function createServiceAction(serviceData: {
   users?: number[];
 }) {
   try {
-    console.log("🆕 Création d'un service...");
+   // console.log("🆕 Création d'un service...");
     const response = await ServiceApi.create(serviceData);
-    console.log("✅ Service créé :", response.data);
+   // console.log("✅ Service créé :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error("❌ Erreur lors de la création du service :", error);
     return {
       success: false,
@@ -81,11 +91,14 @@ export async function createServiceAction(serviceData: {
 
 export async function deleteServiceAction(id: number | string) {
   try {
-    console.log(`🗑️ Suppression de l'service ${id}...`);
+    //console.log(`🗑️ Suppression de l'service ${id}...`);
     await ServiceApi.delete(id);
-    console.log("✅ service supprimé.");
+    //console.log("✅ service supprimé.");
     return { success: true };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la suppression de l'service ${id} :`,
       error

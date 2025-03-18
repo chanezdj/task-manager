@@ -6,6 +6,7 @@ import UserFormFields from "./UserFormFields";
 import RoleSelector from "./RoleSelector";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
+import SelectComponent from "@/components/Selectcomponents";
 
 const UpdateUserForm = () => {
   const {
@@ -52,12 +53,18 @@ const UpdateUserForm = () => {
               />
 
               {/* Sélecteur de rôles */}
-              <RoleSelector
-                allRoles={allRoles}
-                selectedRoles={selectedRoles}
-                setValue={setValue}
-                error={errors.role_id?.message}
-              />
+              <SelectComponent
+  options={allRoles.map((role) => ({
+    value: role.id,
+    label: role.name,
+  }))}  
+  value={selectedRoles}
+  onChange={(value) => setValue("roles", value)}
+  label="Roles"
+  isMulti
+  error={errors.roles?.message}
+/>
+
 
               {/* Boutons */}
               <div className="flex justify-end space-x-3 !mt-10">

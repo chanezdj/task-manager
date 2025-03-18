@@ -3,10 +3,11 @@ import { useRouter } from "next/navigation";
 import { useRoleForm } from "@/app/(authenticated)/roles/view-model";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import PermissionSelector from "./PermissionsSelector";
+
 
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/card";
+import SelectComponent from "@/components/Selectcomponents";
 
 export default function RoleFormPage() {
   const {
@@ -61,12 +62,19 @@ export default function RoleFormPage() {
               </div>
 
               {/* Sélection des permissions */}
-              <PermissionSelector
-                allPermissions={allPermissions}
-                selectedPermissions={selectedPermissions}
-                setValue={setValue}
-                errors={errors}
-              />
+              <SelectComponent
+  options={allPermissions.map((p) => ({
+    value: p.id,
+    label: p.name,
+  }))}  
+  value={selectedPermissions}
+  onChange={(value) => setValue("permissions", value)}
+  label="Permissions"
+  isMulti
+  error={errors.permissions?.message}
+/>
+
+
 
               {/* Boutons d'action */}
               <div className="flex justify-end space-x-3 !mt-10">
