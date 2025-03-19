@@ -22,7 +22,8 @@ public function index(Request $request)
     // Log des données reçues du frontend
    // Log::info('🔍 Requête reçue pour lister les tâches', $request->all());
 
-    $query = Task::with(['user', 'status', 'priority', 'activity', 'channels']);
+   $query = Task::with(['user', 'status', 'priority', 'activity', 'channels', 'users', 'statuses', 'priorities']);
+
     if ($request->has('ActivityId')) {
         $query->where('activity_id', $request->ActivityId);
      }
@@ -80,9 +81,12 @@ public function index(Request $request)
             $task = Task::create($request->validated());
 
             // Ajout dans les tables pivots
-            DB::table('task_user')->insert(['task_id' => $task->id, 'user_id' => $request->user_id]);
-            DB::table('task_status')->insert(['task_id' => $task->id, 'status_id' => $request->status_id]);
-            DB::table('task_priority')->insert(['task_id' => $task->id, 'priority_id' => $request->priority_id]);
+            DB::table('task_user')->insert(['task_id' => $task->id, 'user_id' => $request->user_id,'created_at' => now(),
+            'updated_at' => now()]);
+            DB::table('task_status')->insert(['task_id' => $task->id, 'status_id' => $request->status_id,'created_at' => now(),
+            'updated_at' => now()]);
+            DB::table('task_priority')->insert(['task_id' => $task->id, 'priority_id' => $request->priority_id,'created_at' => now(),
+            'updated_at' => now()]);
 
             // Ajout des channels si présents
             if ($request->has('channels')) {
@@ -102,7 +106,9 @@ public function index(Request $request)
      */
     public function show(Task $task)
     {
-        $task->load(['user', 'status', 'priority', 'activity', 'channels']);
+      
+        $task->load(['user', 'status', 'priority', 'activity', 'channels', 'users', 'statuses', 'priorities']);
+
         return new TaskResource($task);
     }
 
@@ -118,17 +124,20 @@ public function index(Request $request)
             // Mise à jour des relations pivots si nécessaire
             if ($task->user_id !== $request->user_id) {
                 $updates['user_id'] = $request->user_id;
-                DB::table('task_user')->insert(['task_id' => $task->id, 'user_id' => $request->user_id]);
+                DB::table('task_user')->insert(['task_id' => $task->id, 'user_id' => $request->user_id,'created_at' => now(),
+            'updated_at' => now()]);
             }
 
             if ($task->status_id !== $request->status_id) {
                 $updates['status_id'] = $request->status_id;
-                DB::table('task_status')->insert(['task_id' => $task->id, 'status_id' => $request->status_id]);
+                DB::table('task_status')->insert(['task_id' => $task->id, 'status_id' => $request->status_id,'created_at' => now(),
+            'updated_at' => now()]);
             }
 
             if ($task->priority_id !== $request->priority_id) {
                 $updates['priority_id'] = $request->priority_id;
-                DB::table('task_priority')->insert(['task_id' => $task->id, 'priority_id' => $request->priority_id]);
+                DB::table('task_priority')->insert(['task_id' => $task->id, 'priority_id' => $request->priority_id,'created_at' => now(),
+            'updated_at' => now()]);
             }
 
             // Mise à jour de la tâche

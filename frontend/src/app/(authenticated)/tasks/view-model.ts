@@ -237,6 +237,7 @@ export function useUpdateTask() {
         if (isUpdate) {
           console.log("is update yes ", isUpdate);
           const taskRes = await getTaskByIdAction(taskId);
+
           const taskData = taskRes.data;
           console.log("data update", taskData);
           // Récupérer les anciennes valeurs
