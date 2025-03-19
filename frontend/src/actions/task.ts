@@ -2,10 +2,15 @@
 
 import { TaskApi } from "@/api/endPoints/tasks";
 
-export async function listTaskAction(filters: Record<string, string>) {
+export async function listTaskAction(
+  filters?: Record<string, string>,
+  activityId?: number | string
+) {
   try {
-    console.log("filters", filters);
-    const response = await TaskApi.list(filters);
+    console.log("📡 Appel API avec :", { filters, activityId });
+
+    const response = await TaskApi.list(filters, activityId);
+    console.log("tasks list ", response.data.data);
     return { success: true, data: response.data.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des tâches :", error);

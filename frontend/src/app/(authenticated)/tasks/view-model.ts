@@ -135,6 +135,7 @@ export function useTaskAction() {
 
       setTaskToDelete(null); // Fermer le modal après suppression
       setOpenSuccessDialog(true);
+      window.location.reload();
     } else {
       setError(result.error || "An error occurred.");
     }
@@ -170,8 +171,8 @@ export function useTaskAction() {
 }
 
 export function useUpdateTask() {
-  const { id } = useParams();
-  const isUpdate = !!id;
+  const { id, taskId } = useParams();
+  const isUpdate = !!taskId;
 
   const router = useRouter();
   const [allActivities, setAllActvities] = useState<Activity[]>([]);
@@ -235,7 +236,7 @@ export function useUpdateTask() {
 
         if (isUpdate) {
           console.log("is update yes ", isUpdate);
-          const taskRes = await getTaskByIdAction(id);
+          const taskRes = await getTaskByIdAction(taskId);
           const taskData = taskRes.data;
           console.log("data update", taskData);
           // Récupérer les anciennes valeurs
@@ -264,17 +265,21 @@ export function useUpdateTask() {
     }
 
     fetchData();
-  }, [id, setValue]);
+  }, [taskId, setValue]);
 
   async function onSubmit(data: TaskData) {
     console.log("Submitting data:", data);
     try {
       if (isUpdate) {
-        await updateTaskAction(id, data);
+        await updateTaskAction(taskId, data);
       } else {
         await createTaskAction(data);
       }
-      router.push("/tasks");
+      if (id) {
+        router.push(`/myactivities/${id}/Activitytasks/`);
+      } else {
+        router.push("/tasks");
+      }
     } catch (err) {
       console.error("Erreur lors de l'enregistrement :", err);
     }

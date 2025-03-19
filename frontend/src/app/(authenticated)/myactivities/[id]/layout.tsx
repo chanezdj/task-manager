@@ -22,7 +22,7 @@ export default function ActivityLayout({ children }: { children: ReactNode }) {
           <span>Activity</span>
         </Link>
         <Link
-          href={`/myactivities/${activityId}/tasks`}
+          href={`/myactivities/${activityId}/Activitytasks`}
           className="sub-nav-link"
         >
           <ListTodo className="h-4 w-4 text-red-600" />

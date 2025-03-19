@@ -23,7 +23,7 @@ class Task extends Model
     // Historique des utilisateurs de la tâche
     public function users()
     {
-        return $this->belongsToMany(User::class, 'task_user');
+        return $this->belongsToMany(User::class, 'task_user')->withTimestamps();
     }
 
     // Statut actuel de la tâche
@@ -35,7 +35,7 @@ class Task extends Model
     // Historique des statuts
     public function statuses()
     {
-        return $this->belongsToMany(Status::class, 'task_status');
+        return $this->belongsToMany(Status::class, 'task_status')->withTimestamps();
     }
 
     // Priorité actuelle
@@ -47,7 +47,7 @@ class Task extends Model
     // Historique des priorités
     public function priorities()
     {
-        return $this->belongsToMany(Priority::class, 'task_priority');
+        return $this->belongsToMany(Priority::class, 'task_priority')->withTimestamps();
     }
 
     // Les channels actuels de la tâche

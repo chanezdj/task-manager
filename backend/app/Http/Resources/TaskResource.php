@@ -23,6 +23,7 @@ class TaskResource extends JsonResource
             'due_date' => $this->due_date,
             'end_date' => $this->end_date,
             'deadline' => $this->deadline,
+            'progress'=> $this->progress,
 
             // ✅ Utilisateur assigné actuellement
             'user' => $this->whenLoaded('user', function () {

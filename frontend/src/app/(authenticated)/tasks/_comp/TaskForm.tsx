@@ -6,8 +6,20 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/card";
 
 import SelectComponent from "./SelectComponent";
-
-export default function TaskFormPage() {
+import { useEffect } from "react";
+interface TaskFormProps {
+  taskId?: number; // Correction: type number au lieu de string
+  activityId?: number;
+  disableActivitySelection?: boolean;
+  userId?: number;
+  disableUserSelection?: boolean;
+}
+export default function TaskFormPage({
+  activityId,
+  disableActivitySelection = false,
+  userId,
+  disableUserSelection = false,
+}: TaskFormProps) {
   const {
     register,
     handleSubmit,
@@ -29,10 +41,14 @@ export default function TaskFormPage() {
   } = useUpdateTask();
 
   const router = useRouter();
-
-  // console.log("🔍 handleSubmit:", handleSubmit);
-  // console.log("🔍 onSubmit:", onSubmit);
-  // console.log("⚠️ Form errors:", errors);
+  useEffect(() => {
+    if (activityId) {
+      setValue("activity_id", activityId);
+    }
+    if (userId) {
+      setValue("user_id", userId);
+    }
+  }, [activityId, userId, setValue]);
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
@@ -50,25 +66,31 @@ export default function TaskFormPage() {
               className="space-y-6 flex flex-col flex-grow"
             >
               {/* Activity Selector */}
-              <SelectComponent
-                options={allActivities.map((a) => ({
-                  value: a.id,
-                  label: a.title,
-                }))}
-                value={selectedActivity}
-                onChange={(value) => setValue("activity_id", value)}
-                label="Activity"
-                error={errors.activity_id?.message}
-              />
-
+              {!disableActivitySelection && (
+                <SelectComponent
+                  options={allActivities.map((a) => ({
+                    value: a.id,
+                    label: a.title,
+                  }))}
+                  value={selectedActivity}
+                  onChange={(value) => setValue("activity_id", value)}
+                  label="Activity"
+                  error={errors.activity_id?.message}
+                />
+              )}
               {/* User Selector */}
-              <SelectComponent
-                options={allUsers.map((u) => ({ value: u.id, label: u.email }))}
-                value={selectedUser}
-                onChange={(value) => setValue("user_id", value)}
-                label="User"
-                error={errors.user_id?.message}
-              />
+              {!disableUserSelection && (
+                <SelectComponent
+                  options={allUsers.map((u) => ({
+                    value: u.id,
+                    label: u.email,
+                  }))}
+                  value={selectedUser}
+                  onChange={(value) => setValue("user_id", value)}
+                  label="User"
+                  error={errors.user_id?.message}
+                />
+              )}
 
               {/* Title */}
               <div className="flex flex-col">

@@ -1,8 +1,10 @@
 "use client";
 
+import { listTaskAction } from "@/actions/task";
 import { useEffect, useState } from "react";
 import { listActivitiesAction } from "@/actions/activities";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 export function useMyActivities() {
   const [activities, setActivities] = useState([]);
@@ -43,3 +45,99 @@ export function useMyActivities() {
 
   return { activities, loading, error };
 }
+
+export const useTasks = (activityId) => {
+  const getRandomColor = () => {
+    const colors = ["#dc2626", "#374151", "#9ca3af", "#111827", "#4b5563"];
+    return colors[Math.floor(Math.random() * colors.length)];
+  };
+  const [ganttasks, setGantTasks] = useState([]);
+  const [detailTask, setDetailTask] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [dataFetched, setDataFetched] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!activityId) return;
+
+    const fetchTasks = async () => {
+      setLoading(true);
+      try {
+        const result = await listTaskAction(undefined, activityId);
+
+        if (!result?.data || !Array.isArray(result.data)) {
+          throw new Error("Les données de l'API sont invalides ou vides.");
+        }
+        setDetailTask(result.data);
+
+        const formattedTasks = result.data.map((task, index) => {
+          const startDate = task.start_date
+            ? new Date(task.start_date)
+            : new Date();
+          const endDate = task.end_date
+            ? new Date(task.end_date)
+            : task.due_date
+            ? new Date(task.due_date)
+            : new Date();
+
+          const duration = Math.ceil(
+            (endDate - startDate) / (1000 * 60 * 60 * 24)
+          );
+          const taskColor = getRandomColor();
+          return {
+            id: task.id || index,
+            name: task.title || "Sans titre",
+            start: startDate,
+            end: endDate,
+            progress: task.progress ?? 0,
+            type: "task",
+            duration,
+            userFirstname: task.user?.firstname || "Inconnu",
+            userLastname: task.user?.lastname || "Inconnu",
+            channels: Array.isArray(task.channels)
+              ? task.channels.map((ch) => ch.name).join(", ")
+              : "Non spécifié",
+            styles: {
+              backgroundColor: taskColor, // Couleur de la tâche
+              progressColor: "#4a5568", // Couleur foncée pour la progression
+              textColor: "#ffffff", // Texte en blanc pour contraste
+            },
+          };
+        });
+
+        setGantTasks(formattedTasks);
+        setDataFetched(true);
+      } catch (err) {
+        console.error("❌ Erreur lors du chargement des tâches :", err);
+        setError(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTasks();
+  }, [activityId]);
+
+  const id = activityId;
+  const handleUpdateTask = (taskId: string) => {
+    router.push(`/myactivities/${id}/Activitytasks/update/${taskId}`);
+  };
+  const handleViewTask = (taskId: string) => {
+    router.push(`/myactivities/${id}/Activitytasks/show/${taskId}`);
+  };
+  const handleCreateTask = () => {
+    router.push(`/myactivities/${id}/Activitytasks/create`);
+  };
+
+  return {
+    handleCreateTask,
+    handleUpdateTask,
+    handleViewTask,
+    detailTask,
+    ganttasks,
+    loading,
+    error,
+    dataFetched,
+  };
+};

@@ -23,6 +23,9 @@ public function index(Request $request)
    // Log::info('🔍 Requête reçue pour lister les tâches', $request->all());
 
     $query = Task::with(['user', 'status', 'priority', 'activity', 'channels']);
+    if ($request->has('ActivityId')) {
+        $query->where('activity_id', $request->ActivityId);
+     }
 
     if ($request->filled('activity_title')) {
        // Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->activity_title]);
