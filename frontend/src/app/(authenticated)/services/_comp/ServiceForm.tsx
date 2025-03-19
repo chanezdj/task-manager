@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useServiceForm } from "@/app/(authenticated)/services/view-model";
-import UserSelect from "./UserList";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/card";
+import SelectComponent from "@/components/Selectcomponents";
 export default function ServiceFormPage() {
   const {
     register,
@@ -62,17 +62,18 @@ export default function ServiceFormPage() {
               )}
             </div>
 
-            <div>
-            
-              <UserSelect
-                users={allUsers}
-                selectedUsers={selectedUsers}
-                onChange={(users) => setValue("users", users)}
-              />
-              {errors.users && (
-                <p className="text-red-600 text-sm">{errors.users.message}</p>
-              )}
-            </div>
+            <SelectComponent
+  options={allUsers.map((user) => ({
+    value: user.id,
+    label: user.email,
+  }))}
+  value={selectedUsers}
+  onChange={(value) => setValue("users", value)}
+  label="Users List"
+  isMulti
+  error={errors.users?.message}
+/>
+
 
             {/* Boutons alignés à droite */}
             <div className="flex justify-end space-x-3 !mt-10">

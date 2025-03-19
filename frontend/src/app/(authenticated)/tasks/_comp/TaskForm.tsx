@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/card";
 
+<<<<<<< HEAD
 import SelectComponent from "./SelectComponent";
 import { useEffect } from "react";
 interface TaskFormProps {
@@ -20,6 +21,11 @@ export default function TaskFormPage({
   userId,
   disableUserSelection = false,
 }: TaskFormProps) {
+=======
+import SelectComponent from "@/components/Selectcomponents";
+
+export default function TaskFormPage() {
+>>>>>>> 5880682550d02e1fc82202bf53ba445f285032f8
   const {
     register,
     handleSubmit,
@@ -52,7 +58,7 @@ export default function TaskFormPage({
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
-      <Card className="w-full h-[calc(100vh-30px)] p-10 rounded-xl shadow-xl flex flex-col">
+      <Card className="w-full h-[calc(130vh)] p-10 rounded-xl shadow-xl flex flex-col">
         <CardContent className="p-10 h-full flex flex-col">
           <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
             {isUpdate ? "Update Task" : "Create a New Task"}
@@ -216,7 +222,7 @@ export default function TaskFormPage({
               />
 
               {/* Buttons */}
-              <div className="flex justify-end space-x-3 mt-10">
+              <div className="flex justify-end space-x-3 !mt-10">
                 <Button
                   type="submit"
                   className="bg-black text-white hover:bg-gray-800"

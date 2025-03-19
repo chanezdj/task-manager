@@ -1,7 +1,7 @@
 // src/components/UserFormFields.tsx
 import { Input } from "@/components/ui/input";
-import ServiceSelector from "./ServiceSelector";
 import { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
+import SelectComponent from "@/components/Selectcomponents";
 
 interface UserFormFieldsProps {
   register: UseFormRegister<any>;
@@ -127,12 +127,16 @@ const UserFormFields = ({
       </div>
 
       {/* Service Selector */}
-      <ServiceSelector
-        allServices={allServices}
-        selectedService={selectedService}
-        onServiceChange={handleServiceChange}
-        error={errors.service_id?.message}
-      />
+      <SelectComponent
+  options={allServices.map((service) => ({
+    value: service.id,
+    label: service.name,
+  }))}
+  value={selectedService}
+  onChange={(value) => setValue("service_id", value)}
+  label="Service"
+  error={errors.service_id?.message}
+/>
     </>
   );
 };

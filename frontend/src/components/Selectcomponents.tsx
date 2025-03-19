@@ -45,7 +45,7 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
               : (selected as { value: number; label: string })?.value || null
           )
         }
-        placeholder={`Select a ${label}...`}
+        placeholder={label ? `Select a ${label}...` : "select a service..."}
         className="w-full"
         styles={{
           control: (provided, state) => ({
