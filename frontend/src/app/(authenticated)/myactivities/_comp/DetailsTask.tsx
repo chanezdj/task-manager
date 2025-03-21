@@ -128,7 +128,7 @@ export default function DetailsTasks({ activityId }) {
                       : "Unassigned"}
                   </TableCell>
 
-                  <TableCell>{task.progress.name}</TableCell>
+                  <TableCell>{task.progress}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -137,6 +137,13 @@ export default function DetailsTasks({ activityId }) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => handleViewTask(task.id)}
+                          className="text-gris-500"
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          details
+                        </DropdownMenuItem>
                         {canEdit && (
                           <DropdownMenuItem
                             onClick={() => handleViewTask(task.id)}

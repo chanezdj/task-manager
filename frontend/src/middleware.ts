@@ -31,7 +31,37 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/roles", request.url));
     }
   }
-
+  if (pathname.startsWith("/tasks/update/")) {
+    if (!userPermissionsArray.includes("edit-task")) {
+      return NextResponse.redirect(new URL("/errors/403", request.url));
+    }
+  }
+  if (pathname.startsWith("/activities/update/")) {
+    if (!userPermissionsArray.includes("edit-activity")) {
+      return NextResponse.redirect(new URL("/errors/403", request.url));
+    }
+  }
+  if (pathname.startsWith("/activities/create/")) {
+    if (!userPermissionsArray.includes("create-actvity")) {
+      return NextResponse.redirect(new URL("/errors/403", request.url));
+    }
+  }
+  if (pathname.includes("/Activitytasks/update/")) {
+    if (
+      !userPermissionsArray.includes("edit-my-task") &&
+      !userPermissionsArray.includes("edit-task")
+    ) {
+      return NextResponse.redirect(new URL("/errors/403", request.url));
+    }
+  }
+  if (pathname.includes("/Activitytasks/create/")) {
+    if (
+      !userPermissionsArray.includes("create-my-task") &&
+      !userPermissionsArray.includes("create-task")
+    ) {
+      return NextResponse.redirect(new URL("/errors/403", request.url));
+    }
+  }
   //Bloquer /login et /register pour les utilisateurs connectés
   if (pathname === "/login" || pathname === "/register") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
