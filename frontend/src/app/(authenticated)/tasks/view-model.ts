@@ -46,6 +46,7 @@ export function useTaskAction() {
     activity: true,
     channels: true,
     type_activity: true,
+    progress:true,
   });
   const [filters, setFilters] = useState({
     activity_title: "",
@@ -90,7 +91,7 @@ export function useTaskAction() {
       setLoading(true);
       // console.log("filtre par ", filters);
       const result = await listTaskAction(filters);
-      //console.log("result ", result.data);
+      console.log("result ", result.data);
 
       if (result.success && Array.isArray(result.data)) {
         setTasks(result.data);
@@ -203,6 +204,7 @@ export function useUpdateTask() {
       user_id: undefined,
       activity_id: undefined,
       channels: [],
+      progress:undefined,
     },
   });
 
@@ -252,6 +254,7 @@ export function useUpdateTask() {
           setValue("priority_id", taskData.priority.id);
           console.log("priority :", taskData.priority.id);
           setValue("deadline", taskData.deadline);
+          setValue("progress", taskData.progress);
           //console.log("task service_id récupéré :", taskData.service_id);
           setValue(
             "channels",

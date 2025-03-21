@@ -13,6 +13,7 @@ export const taskSchema = z
     user_id: z.number().int().positive("L'utilisateur est requis"),
     activity_id: z.number().int().positive("L'activité est requise"),
     channels: z.array(z.number()).optional(),
+    progress: z.number().min(0).max(100), 
   })
   .refine((data) => new Date(data.due_date) >= new Date(data.start_date), {
     message: "Start date should be before or equal to the due date",

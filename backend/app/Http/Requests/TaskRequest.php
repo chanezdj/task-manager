@@ -32,6 +32,7 @@ class TaskRequest extends FormRequest
             'priority_id' => 'required|exists:priorities,id',
             'user_id' => 'required|exists:users,id',
             'activity_id' => 'required|exists:activities,id',
+           'progress' => 'nullable|numeric|min:0|max:100',
             'channels' => 'nullable|array',
             'channels.*' => 'exists:channels,id'
         ];

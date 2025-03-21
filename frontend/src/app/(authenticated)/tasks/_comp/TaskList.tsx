@@ -212,9 +212,15 @@ export default function TasksTable() {
                     priority
                   </TableHead>
                 )}
+                 
                 {visibleColumns.channels && (
                   <TableHead className="font-bold text-gray-600">
                     channels
+                  </TableHead>
+                )}
+                {visibleColumns.progress && (
+                  <TableHead className="font-bold text-gray-600">
+                    Progress
                   </TableHead>
                 )}
                 {/* {showActionsColumn && ( */}
@@ -275,6 +281,9 @@ export default function TasksTable() {
                     <TableCell>
                       {task.channels.map((channel) => channel.name).join(", ")}
                     </TableCell>
+                  )}
+                   {visibleColumns.progress && (
+                    <TableCell>{task.progress}</TableCell>
                   )}
                   {/* {showActionsColumn && ( */}
                   <TableCell className="text-right">

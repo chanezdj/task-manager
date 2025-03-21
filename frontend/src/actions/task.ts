@@ -7,10 +7,10 @@ export async function listTaskAction(
   activityId?: number | string
 ) {
   try {
-    console.log("📡 Appel API avec :", { filters, activityId });
+    //console.log("📡 Appel API avec :", { filters, activityId });
 
     const response = await TaskApi.list(filters, activityId);
-    console.log("tasks list ", response.data.data);
+   // console.log("tasks list ", response.data.data);
     return { success: true, data: response.data.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des tâches :", error);
@@ -43,7 +43,7 @@ export async function getTaskByIdAction(id: number | string) {
 
 export async function updateTaskAction(id: number | string, taskData: object) {
   try {
-    console.log(`✏️ Mise à jour de la tâche ${id}...`);
+    console.log(`✏️ Mise à jour de la tâche ${id}...`,taskData);
     const response = await TaskApi.update(id, taskData);
     console.log("✅ Tâche mise à jour :", response.data);
     return { success: true, data: response.data };

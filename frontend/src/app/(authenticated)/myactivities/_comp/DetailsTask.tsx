@@ -92,7 +92,11 @@ export default function DetailsTasks({ activityId }) {
                 <TableHead className="font-bold text-gray-600">
                   Channels
                 </TableHead>
+               
                 <TableHead className="font-bold text-gray-600">User</TableHead>
+                <TableHead className="font-bold text-gray-600">
+                  Progress
+                </TableHead>
                 <TableHead className="text-right font-bold text-gray-600">
                   Actions
                 </TableHead>
@@ -109,6 +113,7 @@ export default function DetailsTasks({ activityId }) {
                   <TableCell>{task.deadline || "Not limited"}</TableCell>
                   <TableCell>{task.status.name}</TableCell>
                   <TableCell>{task.priority.name}</TableCell>
+                    
                   <TableCell>
                     {task.channels.map((channel) => channel.name).join(", ")}
                   </TableCell>
@@ -117,6 +122,8 @@ export default function DetailsTasks({ activityId }) {
                       ? `${task.user.firstname} ${task.user.lastname}`
                       : "Unassigned"}
                   </TableCell>
+
+                  <TableCell>{task.progress.name}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

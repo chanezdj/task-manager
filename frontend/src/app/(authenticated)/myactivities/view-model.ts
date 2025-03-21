@@ -107,6 +107,7 @@ export const useTasks = (activityId) => {
         });
 
         setGantTasks(formattedTasks);
+        console.log("formatted",formattedTasks);
         setDataFetched(true);
       } catch (err) {
         console.error("❌ Erreur lors du chargement des tâches :", err);

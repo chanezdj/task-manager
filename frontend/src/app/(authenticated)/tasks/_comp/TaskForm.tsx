@@ -4,15 +4,17 @@ import { useUpdateTask } from "@/app/(authenticated)/tasks/view-model";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/card";
-
 import SelectComponent from "@/components/Selectcomponents";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import clsx from "clsx";
+
 interface TaskFormProps {
   activityId?: number;
   disableActivitySelection?: boolean;
   userId?: number;
   disableUserSelection?: boolean;
 }
+
 export default function TaskFormPage({
   activityId,
   disableActivitySelection = false,
@@ -40,6 +42,17 @@ export default function TaskFormPage({
   } = useUpdateTask();
 
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+ // const [progress, setProgress] = useState(0);
+
+  const increaseProgress = () => {
+    setProgress((prev) => Math.min(prev + 10, 100));
+  };
+
+  const decreaseProgress = () => {
+    setProgress((prev) => Math.max(prev - 10, 0));
+  };
+
   useEffect(() => {
     if (activityId) {
       setValue("activity_id", activityId);
@@ -49,9 +62,18 @@ export default function TaskFormPage({
     }
   }, [activityId, userId, setValue]);
 
+  const handleFormSubmit = async (data: any) => {
+    setIsSubmitting(true);
+    try {
+      await onSubmit(data);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
-      <Card className="w-full h-[calc(100vh-30px)] p-10 rounded-xl shadow-xl flex flex-col">
+      <Card className="w-full h-[calc(150vh)] p-10 rounded-xl shadow-xl flex flex-col">
         <CardContent className="p-10 h-full flex flex-col">
           <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
             {isUpdate ? "Update Task" : "Create a New Task"}
@@ -61,10 +83,9 @@ export default function TaskFormPage({
             <p className="text-center text-gray-500">Loading...</p>
           ) : (
             <form
-              onSubmit={handleSubmit(onSubmit)}
+              onSubmit={handleSubmit(handleFormSubmit)}
               className="space-y-6 flex flex-col flex-grow"
             >
-              {/* Activity Selector */}
               {!disableActivitySelection && (
                 <SelectComponent
                   options={allActivities.map((a) => ({
@@ -77,7 +98,7 @@ export default function TaskFormPage({
                   error={errors.activity_id?.message}
                 />
               )}
-              {/* User Selector */}
+
               {!disableUserSelection && (
                 <SelectComponent
                   options={allUsers.map((u) => ({
@@ -91,7 +112,6 @@ export default function TaskFormPage({
                 />
               )}
 
-              {/* Title */}
               <div className="flex flex-col">
                 <label htmlFor="title" className="text-sm font-medium">
                   Title
@@ -109,7 +129,6 @@ export default function TaskFormPage({
                 )}
               </div>
 
-              {/* Description */}
               <div className="flex flex-col">
                 <label htmlFor="description" className="text-sm font-medium">
                   Description
@@ -126,17 +145,12 @@ export default function TaskFormPage({
                 )}
               </div>
 
-              {/* Dates */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col">
                   <label htmlFor="startDate" className="text-sm font-medium">
                     Start Date
                   </label>
-                  <Input
-                    {...register("start_date")}
-                    id="startDate"
-                    type="date"
-                  />
+                  <Input {...register("start_date")} id="startDate" type="date" />
                   {errors.start_date && (
                     <p className="text-red-500 text-sm mt-1">
                       {errors.start_date.message}
@@ -155,32 +169,8 @@ export default function TaskFormPage({
                     </p>
                   )}
                 </div>
-
-                <div className="flex flex-col">
-                  <label htmlFor="end_date" className="text-sm font-medium">
-                    End Date
-                  </label>
-                  <Input {...register("end_date")} id="end_date" type="date" />
-                  {errors.end_date && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.end_date.message}
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="end_date" className="text-sm font-medium">
-                    Deadline
-                  </label>
-                  <Input {...register("deadline")} id="end_date" type="date" />
-                  {errors.end_date && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.end_date.message}
-                    </p>
-                  )}
-                </div>
               </div>
 
-              {/* Status Selector */}
               <SelectComponent
                 options={allStatus.map((s) => ({ value: s.id, label: s.name }))}
                 value={selectedStatus}
@@ -189,7 +179,6 @@ export default function TaskFormPage({
                 error={errors.status_id?.message}
               />
 
-              {/* Priority Selector */}
               <SelectComponent
                 options={allPriorities.map((P) => ({
                   value: P.id,
@@ -197,38 +186,49 @@ export default function TaskFormPage({
                 }))}
                 value={selectedPriority}
                 onChange={(value) => setValue("priority_id", value)}
-                label="priority"
+                label="Priority"
                 error={errors.priority_id?.message}
               />
 
-              {/* Channels Selector */}
               <SelectComponent
                 options={allChannels.map((c) => ({
                   value: c.id,
                   label: c.name,
                 }))}
-                value={selectedChannels ?? []} // Tableau de valeurs [1, 3, 5]
+                value={selectedChannels ?? []}
                 onChange={(values) => setValue("channels", values)}
                 label="Channels"
                 isMulti
                 error={errors.channels?.message}
               />
 
-              {/* Buttons */}
-              <div className="flex justify-end space-x-3 mt-10">
-                <Button
-                  type="submit"
-                  className="bg-black text-white hover:bg-gray-800"
-                >
-                  {isUpdate ? "Save" : "Create"}
-                </Button>
+<div className="flex flex-col">
+  <label htmlFor="progress" className="text-sm font-medium">Progress</label>
+  <Input
+    {...register("progress", {
+      required: "Progress is required",
+      min: { value: 0, message: "Progress cannot be less than 0" },
+      max: { value: 100, message: "Progress cannot be more than 100" },
+      valueAsNumber: true, // Convertit l'entrée en nombre
+    })}
+    id="progress"
+    type="number"
+    placeholder="Enter task progress"
+   
+  />
+  {errors.progress && (
+    <p className="text-red-500 text-sm mt-1">{errors.progress.message}</p>
+  )}
+</div>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="border-black text-black"
-                  onClick={() => router.back()}
-                >
+              
+
+
+              <div className="flex justify-end space-x-3 !mt-10">
+                <Button type="submit" className="bg-black text-white hover:bg-gray-800" disabled={isSubmitting}>
+                  {  isUpdate ? "Save" : "Create"}
+                </Button>
+                <Button type="button" variant="outline" className="border-black text-black" onClick={() => router.back()} disabled={isSubmitting}>
                   Cancel
                 </Button>
               </div>

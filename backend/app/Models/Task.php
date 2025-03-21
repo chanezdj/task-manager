@@ -11,7 +11,7 @@ class Task extends Model
 
     protected $fillable = [
         'title', 'description', 'start_date', 'due_date', 'end_date', 'deadline', 
-        'status_id', 'priority_id', 'user_id', 'activity_id'
+        'status_id', 'priority_id', 'user_id', 'activity_id','progress'
     ];
 
     // Utilisateur assigné actuellement à la tâche
