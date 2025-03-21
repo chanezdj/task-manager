@@ -20,6 +20,7 @@ import {
 import { listActivitiesAction } from "@/actions/activities";
 
 import { TaskData, taskSchema } from "./model";
+import { useAuth } from "@/context/AuthContext";
 
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -46,7 +47,7 @@ export function useTaskAction() {
     activity: true,
     channels: true,
     type_activity: true,
-    progress:true,
+    progress: true,
   });
   const [filters, setFilters] = useState({
     activity_title: "",
@@ -56,16 +57,10 @@ export function useTaskAction() {
     priority: "",
   });
 
-  // const { permissions, loadingp } = useAuth();
-  //   const canEdit =
-  //     !loadingp &&
-  //     (permissions.includes("edit-user") ||
-  //       permissions.includes("edit-my-users"));
-  //   const canDelete =
-  //     !loadingp &&
-  //     (permissions.includes("delete-user") ||
-  //       permissions.includes("delete-my-users"));
-  //   const showActionsColumn = canDelete || canEdit;
+  const { permissions, loadingp } = useAuth();
+  const canEdit = !loadingp && permissions.includes("edit-task");
+  const canDelete = !loadingp && permissions.includes("delete-task");
+  const canCreate = !loadingp && permissions.includes("create-task");
 
   const handleUpdateTask = (taskId: string) => {
     router.push(`/tasks/update/${taskId}`);
@@ -163,9 +158,9 @@ export function useTaskAction() {
     openDeleteDialog,
     openSuccessDialog,
     deletedTask,
-    // canEdit,
-    // canDelete,
-    // showActionsColumn,
+    canEdit,
+    canDelete,
+    canCreate,
     handleViewTask,
     handleCreateTask,
   };
@@ -204,7 +199,7 @@ export function useUpdateTask() {
       user_id: undefined,
       activity_id: undefined,
       channels: [],
-      progress:undefined,
+      progress: undefined,
     },
   });
 

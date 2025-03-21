@@ -47,17 +47,22 @@ export default function DetailsTasks({ activityId }) {
     detailTask,
     loading,
     error,
+    canCreate,
+    canDelete,
+    canEdit,
   } = useTasks(activityId);
 
   return (
     <div className="p-6">
-      <Button
-        onClick={handleCreateTask}
-        className="bg-gray-700 text-white hover:bg-red-600 px-4 py-2 rounded-lg flex items-center"
-      >
-        <Plus className="w-5 h-5 mr-2" />
-        New Task
-      </Button>
+      {canCreate && (
+        <Button
+          onClick={handleCreateTask}
+          className="bg-gray-700 text-white hover:bg-red-600 px-4 py-2 rounded-lg flex items-center"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          New Task
+        </Button>
+      )}
 
       {loading && <p className="text-gray-500">Loading...</p>}
       {error && <p className="text-red-500">Error: {error}</p>}
@@ -92,7 +97,7 @@ export default function DetailsTasks({ activityId }) {
                 <TableHead className="font-bold text-gray-600">
                   Channels
                 </TableHead>
-               
+
                 <TableHead className="font-bold text-gray-600">User</TableHead>
                 <TableHead className="font-bold text-gray-600">
                   Progress
@@ -113,7 +118,7 @@ export default function DetailsTasks({ activityId }) {
                   <TableCell>{task.deadline || "Not limited"}</TableCell>
                   <TableCell>{task.status.name}</TableCell>
                   <TableCell>{task.priority.name}</TableCell>
-                    
+
                   <TableCell>
                     {task.channels.map((channel) => channel.name).join(", ")}
                   </TableCell>
@@ -132,27 +137,34 @@ export default function DetailsTasks({ activityId }) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleViewTask(task.id)}
-                          className="text-gray-500"
-                        >
-                          <Eye className="w-4 h-4 mr-2" /> Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateTask(task.id)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" /> Update
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setTaskToDelete(task);
-                            setOpenDeleteDialog(true);
-                          }}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" /> Delete
-                        </DropdownMenuItem>
+                        {canEdit && (
+                          <DropdownMenuItem
+                            onClick={() => handleViewTask(task.id)}
+                            className="text-gray-500"
+                          >
+                            <Eye className="w-4 h-4 mr-2" /> Details
+                          </DropdownMenuItem>
+                        )}
+                        {canEdit && (
+                          <DropdownMenuItem
+                            onClick={() => handleUpdateTask(task.id)}
+                            className="text-blue-500"
+                          >
+                            <Edit className="w-4 h-4 mr-2" /> Update
+                          </DropdownMenuItem>
+                        )}
+
+                        {canDelete && (
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setTaskToDelete(task);
+                              setOpenDeleteDialog(true);
+                            }}
+                            className="text-red-500"
+                          >
+                            <Trash className="w-4 h-4 mr-2" /> Delete
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

@@ -13,6 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { listServiceAction } from "@/actions/services";
 import { listTypeActivities } from "@/actions/typeActivities";
+import { useAuth } from "@/context/AuthContext";
 
 export function useActivityList() {
   const router = useRouter();
@@ -23,6 +24,10 @@ export function useActivityList() {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
+  const { permissions, loadingp } = useAuth();
+  const canEdit = !loadingp && permissions.includes("edit-activity");
+  const canDelete = !loadingp && permissions.includes("delete-activity");
+  const canCreate = !loadingp && permissions.includes("create-activity");
 
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
@@ -71,7 +76,7 @@ export function useActivityList() {
   const handleViewActivity = (id: number) => {
     router.push(`/activities/show/${id}`);
   };
- 
+
   const handleDeleteActivity = async () => {
     if (!activityToDelete) return;
     try {
@@ -112,6 +117,9 @@ export function useActivityList() {
     setOpenDeleteDialog,
     visibleColumns,
     setVisibleColumns,
+    canEdit,
+    canCreate,
+    canDelete,
   };
 }
 

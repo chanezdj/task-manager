@@ -53,6 +53,10 @@ export default function ServiceList() {
     visibleColumns,
     search,
     setSearch,
+    canEdit,
+    canCreate,
+    canDelete,
+    showActionsColumn,
   } = useServiceViewModel();
 
   const [serviceToDelete, setServiceToDelete] = useState<number | null>(null);
@@ -78,14 +82,16 @@ export default function ServiceList() {
           />
         </div>
 
-        <Button
-          onClick={handleCreateService}
-          variant="outline"
-          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Service
-        </Button>
+        {canCreate && (
+          <Button
+            onClick={handleCreateService}
+            variant="outline"
+            className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Service
+          </Button>
+        )}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -116,7 +122,7 @@ export default function ServiceList() {
       {error && <p className="text-red-500 text-center">Error: {error}</p>}
 
       {!loading && !error && filteredServices.length > 0 ? (
-            <div className="overflow-x-auto rounded-md border  w-full">
+        <div className="overflow-x-auto rounded-md border  w-full">
           <Table className="table-auto w-full">
             <TableHeader className="bg-gray-100">
               <TableRow>
@@ -129,7 +135,10 @@ export default function ServiceList() {
                 {visibleColumns.Users && (
                   <TableHead className="text-left">Users</TableHead>
                 )}
-                <TableHead className="text-right">Actions</TableHead>
+                {showActionsColumn && (
+                  <TableHead className="text-right">Actions</TableHead>
+                )}
+                ;
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -142,31 +151,37 @@ export default function ServiceList() {
                       {service.users.map((user) => user.email).join(", ")}
                     </TableCell>
                   )}
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-5 h-5 text-gray-600" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateService(service.id)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => confirmDeleteService(service.id)}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="w-5 h-5 text-gray-600" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => handleUpdateService(service.id)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Update
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() => confirmDeleteService(service.id)}
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

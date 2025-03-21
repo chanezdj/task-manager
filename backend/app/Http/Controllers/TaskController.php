@@ -8,6 +8,7 @@ use App\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 
 class TaskController extends Controller
@@ -76,6 +77,15 @@ public function index(Request $request)
      */
     public function store(TaskRequest $request)
     {
+        $user = Auth::user();
+
+        // Vérifier si l'utilisateur a la permission générale
+        if (!$user->hasPermission('create-task')) {
+            // Sinon, vérifier s'il a la permission spécifique et si la tâche lui appartient
+            if (!$user->hasPermission('create-my-task') || $request->user_id !== $user->id) {
+                return response()->json(['error' => 'Forbidden'], 403);
+            }
+        }
         DB::beginTransaction();
         try {
             $task = Task::create($request->validated());
@@ -117,6 +127,13 @@ public function index(Request $request)
      */
     public function update(TaskRequest $request, Task $task)
     {
+        $user = auth()->user();
+
+        if (!$user->hasPermission('edit-task')) {
+            if (!$user->hasPermission('edit-my-task') || $task->user_id !== $user->id) {
+                return response()->json(['error' => 'Forbidden'], 403);
+            }
+        }
         DB::beginTransaction();
         try {
             $updates = [];
@@ -161,6 +178,13 @@ public function index(Request $request)
      */
     public function destroy(Task $task)
     {
+        $user = auth()->user();
+
+    if (!$user->hasPermission('delete-task')) {
+        if (!$user->hasPermission('delete-my-task') || $task->user_id !== $user->id) {
+            return response()->json(['error' => 'Forbidden'], 403);
+        }
+    }
         DB::beginTransaction();
         try {
             // Suppression des relations pivots

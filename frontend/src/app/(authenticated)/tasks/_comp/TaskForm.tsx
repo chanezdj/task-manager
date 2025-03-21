@@ -43,15 +43,6 @@ export default function TaskFormPage({
 
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
- // const [progress, setProgress] = useState(0);
-
-  const increaseProgress = () => {
-    setProgress((prev) => Math.min(prev + 10, 100));
-  };
-
-  const decreaseProgress = () => {
-    setProgress((prev) => Math.max(prev - 10, 0));
-  };
 
   useEffect(() => {
     if (activityId) {
@@ -150,7 +141,11 @@ export default function TaskFormPage({
                   <label htmlFor="startDate" className="text-sm font-medium">
                     Start Date
                   </label>
-                  <Input {...register("start_date")} id="startDate" type="date" />
+                  <Input
+                    {...register("start_date")}
+                    id="startDate"
+                    type="date"
+                  />
                   {errors.start_date && (
                     <p className="text-red-500 text-sm mt-1">
                       {errors.start_date.message}
@@ -202,33 +197,49 @@ export default function TaskFormPage({
                 error={errors.channels?.message}
               />
 
-<div className="flex flex-col">
-  <label htmlFor="progress" className="text-sm font-medium">Progress</label>
-  <Input
-    {...register("progress", {
-      required: "Progress is required",
-      min: { value: 0, message: "Progress cannot be less than 0" },
-      max: { value: 100, message: "Progress cannot be more than 100" },
-      valueAsNumber: true, // Convertit l'entrée en nombre
-    })}
-    id="progress"
-    type="number"
-    placeholder="Enter task progress"
-   
-  />
-  {errors.progress && (
-    <p className="text-red-500 text-sm mt-1">{errors.progress.message}</p>
-  )}
-</div>
-
-              
-
+              <div className="flex flex-col">
+                <label htmlFor="progress" className="text-sm font-medium">
+                  Progress
+                </label>
+                <Input
+                  {...register("progress", {
+                    required: "Progress is required",
+                    min: {
+                      value: 0,
+                      message: "Progress cannot be less than 0",
+                    },
+                    max: {
+                      value: 100,
+                      message: "Progress cannot be more than 100",
+                    },
+                    valueAsNumber: true, // Convertit l'entrée en nombre
+                  })}
+                  id="progress"
+                  type="number"
+                  placeholder="Enter task progress"
+                />
+                {errors.progress && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.progress.message}
+                  </p>
+                )}
+              </div>
 
               <div className="flex justify-end space-x-3 !mt-10">
-                <Button type="submit" className="bg-black text-white hover:bg-gray-800" disabled={isSubmitting}>
-                  {  isUpdate ? "Save" : "Create"}
+                <Button
+                  type="submit"
+                  className="bg-black text-white hover:bg-gray-800"
+                  disabled={isSubmitting}
+                >
+                  {isUpdate ? "Save" : "Create"}
                 </Button>
-                <Button type="button" variant="outline" className="border-black text-black" onClick={() => router.back()} disabled={isSubmitting}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-black text-black"
+                  onClick={() => router.back()}
+                  disabled={isSubmitting}
+                >
                   Cancel
                 </Button>
               </div>

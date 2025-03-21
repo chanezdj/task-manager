@@ -16,6 +16,7 @@ import {
   deleteServiceAction,
   listServiceAction,
 } from "@/actions/services";
+import { useAuth } from "@/context/AuthContext";
 
 // Hook pour gérer le formulaire de création/mise à jour d'un service
 export function useServiceForm() {
@@ -104,6 +105,11 @@ export function useServiceViewModel() {
     Name: true,
     Users: true,
   });
+  const { permissions, loadingp } = useAuth();
+  const canEdit = !loadingp && permissions.includes("edit-type_activities");
+  const canDelete = !loadingp && permissions.includes("delete-type_activities");
+  const canCreate = !loadingp && permissions.includes("delete-type_activities");
+  const showActionsColumn = canDelete || canEdit;
   const [serviceToDelete, setServiceToDelete] = useState<number | null>(null);
 
   useEffect(() => {
@@ -168,6 +174,10 @@ export function useServiceViewModel() {
     openDeleteDialog,
     setOpenDeleteDialog, // Ajout du setter pour le dialog de suppression
     visibleColumns,
-    setVisibleColumns, // Ajout du setter pour modifier les colonnes visibles
+    setVisibleColumns,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate, // Ajout du setter pour modifier les colonnes visibles
   };
 }

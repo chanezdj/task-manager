@@ -5,12 +5,23 @@ use App\Http\Controllers\PriorityController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
 
-// Routes pour les tâches (Tasks)
-Route::get('/tasks', [TaskController::class, 'index']); // Lister toutes les tâches
-Route::post('/tasks', [TaskController::class, 'store']); // Créer une tâche
-Route::get('/tasks/{task}', [TaskController::class, 'show']); // Afficher une tâche spécifique
-Route::put('/tasks/{task}', [TaskController::class, 'update']); // Mettre à jour une tâche
-Route::delete('/tasks/{task}', [TaskController::class, 'destroy']); // Supprimer une tâche
+
+
+
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('/tasks', [TaskController::class, 'index']);
+    Route::post('/tasks', [TaskController::class, 'store'])
+        ->middleware('permission:create-task|permission:create-my-task');
+    
+    Route::get('/tasks/{task}', [TaskController::class, 'show']);
+    
+    Route::put('/tasks/{task}', [TaskController::class, 'update'])
+        ->middleware('permission:edit-task|permission:edit-my-task');
+    
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])
+        ->middleware('permission:delete-task|permission:delete-my-task');
+});
 
 
 Route::middleware('auth:api')->group(function () {

@@ -57,8 +57,9 @@ export default function TasksTable() {
     setOpenDeleteDialog,
     handleCreateTask,
     handleFilterChange,
-    // canDelete,
-    // canEdit,
+    canDelete,
+    canEdit,
+    canCreate,
     // showActionsColumn,
     handleViewTask,
     filters,
@@ -115,13 +116,15 @@ export default function TasksTable() {
         </div>
 
         <div className="flex items-center gap-2">
-        <Button
-            onClick={handleCreateTask}
-           className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            New Task
-          </Button>
+          {canCreate && (
+            <Button
+              onClick={handleCreateTask}
+              className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              New Task
+            </Button>
+          )}
           {/* Column settings button */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -146,7 +149,6 @@ export default function TasksTable() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          
         </div>
       </div>
       {loading && <p className="text-gray-500">Loading...</p>}
@@ -212,7 +214,7 @@ export default function TasksTable() {
                     priority
                   </TableHead>
                 )}
-                 
+
                 {visibleColumns.channels && (
                   <TableHead className="font-bold text-gray-600">
                     channels
@@ -282,7 +284,7 @@ export default function TasksTable() {
                       {task.channels.map((channel) => channel.name).join(", ")}
                     </TableCell>
                   )}
-                   {visibleColumns.progress && (
+                  {visibleColumns.progress && (
                     <TableCell>{task.progress}</TableCell>
                   )}
                   {/* {showActionsColumn && ( */}
@@ -301,27 +303,27 @@ export default function TasksTable() {
                           <Eye className="w-4 h-4 mr-2" />
                           details
                         </DropdownMenuItem>
-                        {/* {canEdit && ( */}
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateTask(task.id)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                        {/* )}
-                          {canDelete && ( */}
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setTaskToDelete(task);
-                            setOpenDeleteDialog(true);
-                          }}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                        {/* )} */}
+                        {canEdit && (
+                          <DropdownMenuItem
+                            onClick={() => handleUpdateTask(task.id)}
+                            className="text-blue-500"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Update
+                          </DropdownMenuItem>
+                        )}
+                        {canDelete && (
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setTaskToDelete(task);
+                              setOpenDeleteDialog(true);
+                            }}
+                            className="text-red-500"
+                          >
+                            <Trash className="w-4 h-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

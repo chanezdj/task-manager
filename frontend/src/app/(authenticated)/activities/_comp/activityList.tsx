@@ -57,6 +57,9 @@ export default function ActivityList() {
     visibleColumns,
     search,
     setSearch,
+    canCreate,
+    canDelete,
+    canEdit,
   } = useActivityList(); // Correction de la faute de frappe
 
   return (
@@ -75,14 +78,16 @@ export default function ActivityList() {
           />
         </div>
 
-        <Button
-          onClick={handleCreateActivity}
-          variant="outline"
-          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Activity
-        </Button>
+        {canCreate && (
+          <Button
+            onClick={handleCreateActivity}
+            variant="outline"
+            className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Activity
+          </Button>
+        )}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -191,23 +196,27 @@ export default function ActivityList() {
                           <Eye className="w-4 h-4 mr-2" />
                           details
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleUpdateActivity(activity.id)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setActivityToDelete(activity);
-                            setOpenDeleteDialog(true);
-                          }}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
+                        {canEdit && (
+                          <DropdownMenuItem
+                            onClick={() => handleUpdateActivity(activity.id)}
+                            className="text-blue-500"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Update
+                          </DropdownMenuItem>
+                        )}
+                        {canDelete && (
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setActivityToDelete(activity);
+                              setOpenDeleteDialog(true);
+                            }}
+                            className="text-red-500"
+                          >
+                            <Trash className="w-4 h-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

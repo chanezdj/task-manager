@@ -57,6 +57,18 @@ export const useTasks = (activityId) => {
   const [error, setError] = useState(null);
   const [dataFetched, setDataFetched] = useState(false);
   const router = useRouter();
+  const { permissions, loadingp } = useAuth();
+  const canEdit =
+    !loadingp &&
+    (permissions.includes("edit-task") || permissions.includes("edit-my-task"));
+  const canDelete =
+    !loadingp &&
+    (permissions.includes("delete-task") ||
+      permissions.includes("delete-my-task"));
+  const canCreate =
+    !loadingp &&
+    (permissions.includes("create-task") ||
+      permissions.includes("create-my-task"));
 
   useEffect(() => {
     if (!activityId) return;
@@ -107,7 +119,7 @@ export const useTasks = (activityId) => {
         });
 
         setGantTasks(formattedTasks);
-        console.log("formatted",formattedTasks);
+        console.log("formatted", formattedTasks);
         setDataFetched(true);
       } catch (err) {
         console.error("❌ Erreur lors du chargement des tâches :", err);
@@ -140,5 +152,8 @@ export const useTasks = (activityId) => {
     loading,
     error,
     dataFetched,
+    canCreate,
+    canEdit,
+    canDelete,
   };
 };
