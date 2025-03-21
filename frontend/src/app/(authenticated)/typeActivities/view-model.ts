@@ -14,6 +14,7 @@ import {
 import { ActivityData, ActivitySchema } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les types d'activités
 export function useTypeActivityActions() {
@@ -23,6 +24,11 @@ export function useTypeActivityActions() {
     number | null
   >(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+  const { permissions, loadingp } = useAuth();
+  const canEdit = !loadingp && permissions.includes("edit-type_activities");
+  const canDelete = !loadingp && permissions.includes("delete-type_activities");
+  const canCreate = !loadingp && permissions.includes("delete-type_activities");
+  const showActionsColumn = canDelete || canEdit;
 
   const confirmDeleteTypeActivity = (id: number) => {
     setDeleteTypeActivityId(id);
@@ -50,6 +56,10 @@ export function useTypeActivityActions() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   };
 }
 
@@ -119,6 +129,7 @@ export function useTypeActivityDialog(
   typeActivity?: { id: number; name: string } | null
 ) {
   const isUpdate = !!typeActivity;
+
   const [isLoading, setIsLoading] = useState(false);
 
   const router = useRouter();

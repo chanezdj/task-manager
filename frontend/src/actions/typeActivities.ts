@@ -1,6 +1,7 @@
 "use server";
 
 import { typeActivityApi } from "@/api/endPoints/typeActivites";
+import { redirect } from "next/navigation";
 
 export async function listTypeActivities() {
   try {
@@ -8,6 +9,9 @@ export async function listTypeActivities() {
 
     return { success: true, data: response.data.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     if (error.response) {
       // Correction ici
       console.log("err typeActivites", error.response.data);
@@ -26,6 +30,9 @@ export async function getTypeActivityByIdAction(id: number | string) {
     console.log("activity id :", id, "response", response.data.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la récupération de l'TypeActivity ${id} :`,
       error
@@ -50,6 +57,9 @@ export async function updateTypeActivityAction(
     //console.log("✅ TypeActivity mis à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la mise à jour de l'TypeActivity ${id} :`,
       error
@@ -71,6 +81,9 @@ export async function createTypeActivityAction(TypeActivityData: {
     // console.log("✅ TypeActivity créé :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error("❌ Erreur lors de la création du TypeActivity :", error);
     return {
       success: false,
@@ -88,6 +101,9 @@ export async function deleteTypeActivityAction(id: number | string) {
     console.log("✅ TypeActivity supprimé.");
     return { success: true };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la suppression de l'TypeActivity ${id} :`,
       error

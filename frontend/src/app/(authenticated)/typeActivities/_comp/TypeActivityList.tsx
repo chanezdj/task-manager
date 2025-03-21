@@ -50,6 +50,10 @@ export default function TypeActivityList() {
     deleteTypeActivity,
     openDeleteDialog,
     setOpenDeleteDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   } = useTypeActivityActions();
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -88,15 +92,16 @@ export default function TypeActivityList() {
             className="w-full"
           />
         </div>
-
-        <Button
-          onClick={openCreateDialog}
-          variant="outline"
-          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Type Activity
-        </Button>
+        {canCreate && (
+          <Button
+            onClick={openCreateDialog}
+            variant="outline"
+            className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Type Activity
+          </Button>
+        )}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -134,7 +139,9 @@ export default function TypeActivityList() {
                 {visibleColumns.Name && <TableHead>Name</TableHead>}
                 {visibleColumns.CreatedAt && <TableHead>Created At</TableHead>}
                 {visibleColumns.UpdatedAt && <TableHead>Updated At</TableHead>}
-                <TableHead className="text-right">Actions</TableHead>
+                {showActionsColumn && (
+                  <TableHead className="text-right">Actions</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -149,31 +156,39 @@ export default function TypeActivityList() {
                   {visibleColumns.UpdatedAt && (
                     <TableCell>{activity.updated_at}</TableCell>
                   )}
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => openEditDialog(activity)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => confirmDeleteTypeActivity(activity.id)}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => openEditDialog(activity)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Update
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                confirmDeleteTypeActivity(activity.id)
+                              }
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
