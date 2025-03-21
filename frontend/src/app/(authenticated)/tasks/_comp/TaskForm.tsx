@@ -165,6 +165,31 @@ export default function TaskFormPage({
                   )}
                 </div>
               </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col">
+                  <label htmlFor="end_date" className="text-sm font-medium">
+                    End Date
+                  </label>
+                  <Input {...register("end_date")} id="end_date" type="date" />
+                  {errors.end_date && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.end_date.message}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-col">
+                  <label htmlFor="end_date" className="text-sm font-medium">
+                    Deadline
+                  </label>
+                  <Input {...register("deadline")} id="end_date" type="date" />
+                  {errors.end_date && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.end_date.message}
+                    </p>
+                  )}
+                </div>
+                </div>
+             
 
               <SelectComponent
                 options={allStatus.map((s) => ({ value: s.id, label: s.name }))}

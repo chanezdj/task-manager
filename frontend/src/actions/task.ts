@@ -1,6 +1,7 @@
 "use server";
 
 import { TaskApi } from "@/api/endPoints/tasks";
+import { redirect } from "next/navigation";
 
 export async function listTaskAction(
   filters?: Record<string, string>,
@@ -48,6 +49,9 @@ export async function updateTaskAction(id: number | string, taskData: object) {
     console.log("✅ Tâche mise à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+          redirect("/errors/403"); // 🚀 Redirection vers la page 403
+        }
     console.error(
       `❌ Erreur lors de la mise à jour de la tâche ${id} :`,
       error
@@ -68,6 +72,9 @@ export async function createTaskAction(taskData: object) {
     console.log("✅ Tâche créée :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    if (error.response?.status === 403) {
+          redirect("/errors/403"); // 🚀 Redirection vers la page 403
+        }
     console.error("❌ Erreur lors de la création de la tâche :", error);
     return {
       success: false,
