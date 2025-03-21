@@ -129,7 +129,7 @@ public function index(Request $request)
     {
         $user =  Auth::user();
 
-        if (!$user->hasPermission('edit-task')) {
+        if (!$user->hasPermission('edit-task')  ) {
             if (!$user->hasPermission('edit-my-task') || $task->user_id !== $user->id) {
                 return response()->json(['error' => 'Forbidden'], 403);
             }

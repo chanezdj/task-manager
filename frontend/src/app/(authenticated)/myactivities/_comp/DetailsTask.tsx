@@ -144,14 +144,7 @@ export default function DetailsTasks({ activityId }) {
                           <Eye className="w-4 h-4 mr-2" />
                           details
                         </DropdownMenuItem>
-                        {canEdit && (
-                          <DropdownMenuItem
-                            onClick={() => handleViewTask(task.id)}
-                            className="text-gray-500"
-                          >
-                            <Eye className="w-4 h-4 mr-2" /> Details
-                          </DropdownMenuItem>
-                        )}
+
                         {canEdit && (
                           <DropdownMenuItem
                             onClick={() => handleUpdateTask(task.id)}
