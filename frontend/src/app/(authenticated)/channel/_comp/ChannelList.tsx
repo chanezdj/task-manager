@@ -48,6 +48,10 @@ export default function ChannelList() {
     deleteChannel,
     openDeleteDialog,
     setOpenDeleteDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   } = useChannelActions(); // Modifier en ChannelActions
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -86,8 +90,8 @@ export default function ChannelList() {
             className="w-full"
           />
         </div>
-
-        <Button
+        {canCreate && (
+         <Button
           onClick={openCreateDialog}
           variant="outline"
           className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
@@ -95,6 +99,7 @@ export default function ChannelList() {
           <Plus className="w-5 h-5 mr-2" />
           New Channel
         </Button>
+        )}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -132,7 +137,9 @@ export default function ChannelList() {
                 {visibleColumns.Name && <TableHead>Name</TableHead>}
                 {visibleColumns.CreatedAt && <TableHead>Created At</TableHead>}
                 {visibleColumns.UpdatedAt && <TableHead>Updated At</TableHead>}
+                {showActionsColumn && (
                 <TableHead className="text-right">Actions</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -145,6 +152,7 @@ export default function ChannelList() {
                   {visibleColumns.UpdatedAt && (
                     <TableCell>{channel.updated_at}</TableCell>
                   )}
+                   {showActionsColumn && (
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -153,13 +161,17 @@ export default function ChannelList() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                      {canEdit && (
                         <DropdownMenuItem
                           onClick={() => openEditDialog(channel)}
                           className="text-blue-500"
                         >
+                           
                           <Edit className="w-4 h-4 mr-2" />
                           Update
                         </DropdownMenuItem>
+                           )}
+                           {canDelete && (
                         <DropdownMenuItem
                           onClick={() => confirmDeleteChannel(channel.id)} // Modifier en confirmDeleteChannel
                           className="text-red-500"
@@ -167,9 +179,11 @@ export default function ChannelList() {
                           <Trash className="w-4 h-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
+                           )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
+                   )}
                 </TableRow>
               ))}
             </TableBody>

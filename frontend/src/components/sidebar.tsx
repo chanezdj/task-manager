@@ -17,13 +17,14 @@ import {
   ListTodo,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import DjezzyLogo from "./ui/DjezzyLogo";
 
 export function Sidebar({ isOpen }: { isOpen: boolean }) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <aside
@@ -47,17 +48,16 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
 
       <nav className="flex flex-col gap-2 p-3 mt-4">
         <SidebarItem href="/dashboard" icon={<LineChart />} label="Dashboard" isOpen={isOpen} />
-        
         <SidebarItem href="/myactivities" icon={<NotebookPen />} label="My Activities" isOpen={isOpen} />
-        
 
         {/* Menu déroulant Settings */}
         <div className="relative">
           <button
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
             className={cn(
-              "flex items-center font-bold gap-3 p-2.5 rounded-md w-full",
-              "hover:bg-gray-200 dark:hover:bg-transparent"
+              "flex items-center font-bold gap-3 p-3 rounded-md w-full transition-all",
+              "hover:bg-gray-200 dark:hover:bg-gray-700",
+              isSettingsOpen || pathname.startsWith("/settings") ? "bg-gray-200 dark:bg-gray-700" : ""
             )}
           >
             <Settings />
@@ -66,17 +66,16 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           </button>
 
           {isSettingsOpen && (
-            <div className="mt-2 bg-gray-200 dark:bg-gray-800 rounded-md w-full p-2">
+            <div className="mt-2 bg-gray-100 dark:bg-gray-800 rounded-md w-full p-2">
               <SidebarItem href="/services" icon={<Layers />} label="Services" isOpen={isOpen} />
               <SidebarItem href="/users" icon={<Users />} label="Users" isOpen={isOpen} />
               <SidebarItem href="/roles" icon={<ShieldCheck />} label="Roles" isOpen={isOpen} />
-              <SidebarItem href="/activities" icon={<CalendarCheck  />} label="Activities" isOpen={isOpen} />
+              <SidebarItem href="/activities" icon={<CalendarCheck />} label="Activities" isOpen={isOpen} />
               <SidebarItem href="/typeActivities" icon={<ClipboardList />} label="Activity Types" isOpen={isOpen} />
-              <SidebarItem href="/tasks" icon={<ListTodo/>} label="tasks" isOpen={isOpen} />
+              <SidebarItem href="/tasks" icon={<ListTodo />} label="Tasks" isOpen={isOpen} />
               <SidebarItem href="/status" icon={<CheckCircle />} label="Status" isOpen={isOpen} />
               <SidebarItem href="/priority" icon={<ArrowUpCircle />} label="Priority" isOpen={isOpen} />
               <SidebarItem href="/channel" icon={<GitBranch />} label="Channel" isOpen={isOpen} />
-
             </div>
           )}
         </div>
@@ -85,13 +84,17 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
   );
 }
 
-function SidebarItem({ href, icon, label, isOpen }: any) {
+function SidebarItem({ href, icon, label, isOpen }: { href: string; icon: JSX.Element; label: string; isOpen: boolean }) {
+  const pathname = usePathname();
+  const isActive = pathname === href;
+
   return (
     <Link
       href={href}
       className={cn(
-        "flex items-center font-bold gap-3 p-2.5 rounded-md",
-        "hover:bg-gray-200 dark:hover:bg-transparent",
+        "flex items-center font-bold gap-3 p-2.5 rounded-md transition-all",
+        "hover:bg-gray-200 dark:hover:bg-gray-700",
+        isActive ? "bg-gray-200 dark:bg-gray-700" : "",
         !isOpen && "justify-center"
       )}
     >

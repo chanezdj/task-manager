@@ -16,6 +16,7 @@ import {
 import { PriorityData, PrioritySchema } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les priorités
 export function usePriorityActions() {
@@ -23,6 +24,11 @@ export function usePriorityActions() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletePriorityId, setDeletePriorityId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+   const { permissions, loadingp } = useAuth();
+      const canEdit = !loadingp && permissions.includes("edit-priority");
+      const canDelete = !loadingp && permissions.includes("delete-priority");
+      const canCreate = !loadingp && permissions.includes("create-priority");
+      const showActionsColumn = canDelete || canEdit;
 
   // Fonction pour confirmer la suppression d'une priorité
   const confirmDeletePriority = (id: number) => {
@@ -52,6 +58,10 @@ export function usePriorityActions() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   };
 }
 

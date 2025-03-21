@@ -16,6 +16,7 @@ import {
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/context/AuthContext";
 
 // 📌 Actions pour gérer les canaux
 export function useChannelActions() {
@@ -23,6 +24,11 @@ export function useChannelActions() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteChannelId, setDeleteChannelId] = useState<number | string | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+   const { permissions, loadingp } = useAuth();
+    const canEdit = !loadingp && permissions.includes("edit-channel");
+    const canDelete = !loadingp && permissions.includes("delete-channel");
+    const canCreate = !loadingp && permissions.includes("create-channel");
+    const showActionsColumn = canDelete || canEdit;
 
   // Fonction pour confirmer la suppression du canal
   const confirmDeleteChannel = (id: number | string) => {
@@ -52,6 +58,10 @@ export function useChannelActions() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   };
 }
 
@@ -162,5 +172,6 @@ export function useChannelDialog(channel?: { id: number | string; name: string }
     isLoading,
     errors,
     isUpdate,
+
   };
 }

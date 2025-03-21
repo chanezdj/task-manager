@@ -13,6 +13,7 @@ import {
 import { StatusData, StatusSchema } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les statuts
 export function useStatusActions() {
@@ -20,6 +21,11 @@ export function useStatusActions() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteStatusId, setDeleteStatusId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+   const { permissions, loadingp } = useAuth();
+        const canEdit = !loadingp && permissions.includes("edit-priority");
+        const canDelete = !loadingp && permissions.includes("delete-priority");
+        const canCreate = !loadingp && permissions.includes("create-priority");
+        const showActionsColumn = canDelete || canEdit;
 
   const confirmDeleteStatus = (id: number) => {
     setDeleteStatusId(id);
@@ -47,6 +53,10 @@ export function useStatusActions() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   };
 }
 

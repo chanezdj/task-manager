@@ -27,7 +27,7 @@ export function useTypeActivityActions() {
   const { permissions, loadingp } = useAuth();
   const canEdit = !loadingp && permissions.includes("edit-type_activities");
   const canDelete = !loadingp && permissions.includes("delete-type_activities");
-  const canCreate = !loadingp && permissions.includes("delete-type_activities");
+  const canCreate = !loadingp && permissions.includes("create-type_activities");
   const showActionsColumn = canDelete || canEdit;
 
   const confirmDeleteTypeActivity = (id: number) => {

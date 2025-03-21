@@ -49,6 +49,10 @@ export default function StatusList() {
     deleteStatus,
     openDeleteDialog,
     setOpenDeleteDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   } = useStatusActions();
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -87,7 +91,7 @@ export default function StatusList() {
             className="w-full"
           />
         </div>
-
+        {canCreate && (
         <Button
           onClick={openCreateDialog}
           variant="outline"
@@ -96,6 +100,7 @@ export default function StatusList() {
           <Plus className="w-5 h-5 mr-2" />
           New Status
         </Button>
+        )}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -133,7 +138,9 @@ export default function StatusList() {
                 {visibleColumns.Name && <TableHead>Name</TableHead>}
                 {visibleColumns.CreatedAt && <TableHead>Created At</TableHead>}
                 {visibleColumns.UpdatedAt && <TableHead>Updated At</TableHead>}
+                {showActionsColumn && (
                 <TableHead className="text-right">Actions</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -146,6 +153,7 @@ export default function StatusList() {
                   {visibleColumns.UpdatedAt && (
                     <TableCell>{status.updated_at}</TableCell>
                   )}
+                   {showActionsColumn && (
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -154,6 +162,7 @@ export default function StatusList() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                      {canEdit && (
                         <DropdownMenuItem
                           onClick={() => openEditDialog(status)}
                           className="text-blue-500"
@@ -161,6 +170,8 @@ export default function StatusList() {
                           <Edit className="w-4 h-4 mr-2" />
                           Update
                         </DropdownMenuItem>
+                      )}
+                       {canDelete && (
                         <DropdownMenuItem
                           onClick={() => confirmDeleteStatus(status.id)}
                           className="text-red-500"
@@ -168,9 +179,11 @@ export default function StatusList() {
                           <Trash className="w-4 h-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
+                       )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
+                   )}
                 </TableRow>
               ))}
             </TableBody>
