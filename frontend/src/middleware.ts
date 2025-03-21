@@ -42,7 +42,7 @@ export async function middleware(request: NextRequest) {
     }
   }
   if (pathname.startsWith("/activities/create/")) {
-    if (!userPermissionsArray.includes("create-actvity")) {
+    if (!userPermissionsArray.includes("create-activity")) {
       return NextResponse.redirect(new URL("/errors/403", request.url));
     }
   }
@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/errors/403", request.url));
     }
   }
-  if (pathname.includes("/Activitytasks/create/")) {
+  if (pathname.includes("/Activitytasks/create")) {
     if (
       !userPermissionsArray.includes("create-my-task") &&
       !userPermissionsArray.includes("create-task")

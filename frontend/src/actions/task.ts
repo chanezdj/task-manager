@@ -11,7 +11,7 @@ export async function listTaskAction(
     //console.log("📡 Appel API avec :", { filters, activityId });
 
     const response = await TaskApi.list(filters, activityId);
-   // console.log("tasks list ", response.data.data);
+    // console.log("tasks list ", response.data.data);
     return { success: true, data: response.data.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des tâches :", error);
@@ -44,14 +44,18 @@ export async function getTaskByIdAction(id: number | string) {
 
 export async function updateTaskAction(id: number | string, taskData: object) {
   try {
-    console.log(`✏️ Mise à jour de la tâche ${id}...`,taskData);
+    console.log(`✏️ Mise à jour de la tâche ${id}...`, taskData);
     const response = await TaskApi.update(id, taskData);
     console.log("✅ Tâche mise à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
+    console.error(
+      `❌ Erreur lors de la mise à jour de la tâche ${id} :`,
+      error
+    );
     if (error.response?.status === 403) {
-          redirect("/errors/403"); // 🚀 Redirection vers la page 403
-        }
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error(
       `❌ Erreur lors de la mise à jour de la tâche ${id} :`,
       error
@@ -73,8 +77,8 @@ export async function createTaskAction(taskData: object) {
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
-          redirect("/errors/403"); // 🚀 Redirection vers la page 403
-        }
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
     console.error("❌ Erreur lors de la création de la tâche :", error);
     return {
       success: false,
