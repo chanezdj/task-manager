@@ -127,7 +127,7 @@ public function index(Request $request)
      */
     public function update(TaskRequest $request, Task $task)
     {
-        $user = auth()->user();
+        $user =  Auth::user();
 
         if (!$user->hasPermission('edit-task')) {
             if (!$user->hasPermission('edit-my-task') || $task->user_id !== $user->id) {
@@ -178,7 +178,7 @@ public function index(Request $request)
      */
     public function destroy(Task $task)
     {
-        $user = auth()->user();
+        $user =  Auth::user();
 
     if (!$user->hasPermission('delete-task')) {
         if (!$user->hasPermission('delete-my-task') || $task->user_id !== $user->id) {
