@@ -28,6 +28,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useTasks } from "../view-model";
+import { useAuth } from "@/context/AuthContext";
 
 export default function DetailsTasks({ activityId }) {
   const {
@@ -51,7 +52,7 @@ export default function DetailsTasks({ activityId }) {
     canDelete,
     canEdit,
   } = useTasks(activityId);
-
+  const { user, loadingp } = useAuth();
   return (
     <div className="p-6">
       {canCreate && (
@@ -145,7 +146,7 @@ export default function DetailsTasks({ activityId }) {
                           details
                         </DropdownMenuItem>
 
-                        {canEdit && (
+                        {!loadingp && user.id == task.user.id && canEdit && (
                           <DropdownMenuItem
                             onClick={() => handleUpdateTask(task.id)}
                             className="text-blue-500"
@@ -154,7 +155,7 @@ export default function DetailsTasks({ activityId }) {
                           </DropdownMenuItem>
                         )}
 
-                        {canDelete && (
+                        {!loadingp && canDelete && user.id == task.user.id && (
                           <DropdownMenuItem
                             onClick={() => {
                               setTaskToDelete(task);
