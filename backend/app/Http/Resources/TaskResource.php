@@ -23,85 +23,92 @@ class TaskResource extends JsonResource
             'due_date' => $this->due_date,
             'end_date' => $this->end_date,
             'deadline' => $this->deadline,
-            'progress'=> $this->progress,
+            'progress' => $this->progress,
 
             // ✅ Utilisateur assigné actuellement
-            'user' => $this->whenLoaded('user', function () {
-                return [
-                    'id' => $this->user->id,
-                    'firstname' => $this->user->firstname,
-                    'lastname' => $this->user->lastname,
-                ];
-            }),
+            'user' => $this->whenLoaded('user', fn () => [
+                'id' => $this->user->id,
+                'firstname' => $this->user->firstname,
+                'lastname' => $this->user->lastname,
+            ]),
 
             // ✅ Statut actuel
-            'status' => $this->whenLoaded('status', function () {
-                return [
-                    'id' => $this->status->id,
-                    'name' => $this->status->name,
-                ];
-            }),
+            'status' => $this->whenLoaded('status', fn () => [
+                'id' => $this->status->id,
+                'name' => $this->status->name,
+            ]),
 
             // ✅ Priorité actuelle
-            'priority' => $this->whenLoaded('priority', function () {
-                return [
-                    'id' => $this->priority->id,
-                    'name' => $this->priority->name,
-                ];
-            }),
+            'priority' => $this->whenLoaded('priority', fn () => [
+                'id' => $this->priority->id,
+                'name' => $this->priority->name,
+            ]),
 
             // ✅ Activité associée
-            // 'activity' => new ActivityResource($this->whenLoaded('activity')),
-            'activity' => [
+            'activity' => $this->whenLoaded('activity', fn () => [
                 'id' => $this->activity->id,
                 'title' => $this->activity->title,
                 'description' => $this->activity->description,
                 'start_date' => $this->activity->start_date,
                 'due_date' => $this->activity->due_date,
-                'type_activity' => $this->activity->typeActivity ? [
+                'type_activity' => optional($this->activity->typeActivity, fn () => [
                     'id' => $this->activity->typeActivity->id,
                     'name' => $this->activity->typeActivity->name,
-                ] : null
-            ],
+                ]),
+            ]),
+
             // ✅ Channels (plusieurs à la fois)
-            'channels' => $this->whenLoaded('channels', function () {
-                return $this->channels->map(fn($channel) => [
+            'channels' => $this->whenLoaded('channels', fn () => 
+                $this->channels->map(fn ($channel) => [
                     'id' => $channel->id,
                     'name' => $channel->name,
-                ]);
+                ])
+            ),
+
+            // ✅ Dates formatées correctement
+            'created_at' => Carbon::parse($this->created_at)->format('Y-m-d H:i:s'),
+            'updated_at' => Carbon::parse($this->updated_at)->format('Y-m-d H:i:s'),
+
+            // ✅ Historique des utilisateurs (trié par date d'assignation descendante)
+            'users_history' => $this->whenLoaded('users', function () {
+                if ($this->users->isNotEmpty()) {
+                    return $this->users
+                        ->sortByDesc(fn ($user) => Carbon::parse($user->pivot->created_at))
+                        ->map(fn ($user) => [
+                            'id' => $user->id,
+                            'firstname' => $user->firstname,
+                            'lastname' => $user->lastname,
+                            'email' => $user->email,
+                            'assigned_at' => Carbon::parse($user->pivot->created_at)->format('Y-m-d H:i:s'),
+                        ])
+                        ->values();
+                }
+                return [];
             }),
 
-            'created_at' => Carbon::parse($this->created_at)->format('Y-m-d \T\i\m\e H:i:s'),
-            'updated_at' => Carbon::parse($this->updated_at)->format('Y-m-d \T\i\m\e H:i:s'),
-            // Historique des utilisateurs
-            'users_history' => $this->users->map(function ($user) {
-                return [
-                    'id' => $user->id,
-                    'firstname' => $user->firstname,
-                    'lastname' => $user->lastname,
-                    'email' => $user->email,
-                    'assigned_at' => Carbon::parse($user->pivot->created_at)->format('Y-m-d \T\i\m\e H:i:s'), // Date d'assignation
-                ];
-            }),
+            // ✅ Historique des statuts (trié par date de changement descendante)
+            'statuses_history' => $this->whenLoaded('statuses', fn () => 
+                $this->statuses
+                    ->sortByDesc(fn ($status) => Carbon::parse($status->pivot->created_at))
+                    ->map(fn ($status) => [
+                        'id' => $status->id,
+                        'name' => $status->name,
+                        'changed_at' => Carbon::parse($status->pivot->created_at)->format('Y-m-d H:i:s'),
+                    ])
+                    ->values()
+            ),
 
-            // Historique des statuts
-            'statuses_history' => $this->statuses->map(function ($status) {
-                return [
-                    'id' => $status->id,
-                    'name' => $status->name,
-                    'changed_at' =>Carbon::parse($status->pivot->created_at)->format('Y-m-d \T\i\m\e H:i:s'), // Date du changement
-                ];
-            }),
-
-            // Historique des priorités
-            'priorities_history' => $this->priorities->map(function ($priority) {
-                return [
-                    'id' => $priority->id,
-                    'name' => $priority->name,
-                    'changed_at' => Carbon::parse($priority->pivot->created_at)->format('Y-m-d \T\i\m\e H:i:s'), // Date du changement
-                ];
-            }),
-            
+            // ✅ Historique des priorités (trié par date de changement descendante)
+            'priorities_history' => $this->whenLoaded('priorities', fn () => 
+                $this->priorities
+                    ->sortByDesc(fn ($priority) => Carbon::parse($priority->pivot->created_at))
+                    ->map(fn ($priority) => [
+                        'id' => $priority->id,
+                        'name' => $priority->name,
+                        'changed_at' => Carbon::parse($priority->pivot->created_at)->format('Y-m-d H:i:s'),
+                    ])
+                    ->values()
+            ),
         ];
     }
 }

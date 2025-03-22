@@ -18,58 +18,57 @@ class TaskController extends Controller
      */
   
 
-public function index(Request $request)
-{
-    // Log des données reçues du frontend
-   // Log::info('🔍 Requête reçue pour lister les tâches', $request->all());
+    public function index(Request $request)
+    {
+   
 
-   $query = Task::with(['user', 'status', 'priority', 'activity', 'channels', 'users', 'statuses', 'priorities']);
+        $query = Task::with(['user', 'status', 'priority', 'activity', 'channels', 'users', 'statuses', 'priorities']);
 
-    if ($request->has('ActivityId')) {
-        $query->where('activity_id', $request->ActivityId);
-     }
+        if ($request->has('ActivityId')) {
+            $query->where('activity_id', $request->ActivityId);
+        }
 
-    if ($request->filled('activity_title')) {
-       // Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->activity_title]);
-        $query->whereHas('activity', function ($q) use ($request) {
-            $q->where('title', 'like', '%' . $request->activity_title . '%');
-        });
-    }
-    if ($request->filled('status')) {
-        //Log::info('📌 Filtrage par status', ['status' => $request->status]);
-         $query->whereHas('status', function ($q) use ($request) {
-             $q->where('name', 'like', '%' . $request->status . '%');
-         });
-     }
-     if ($request->filled('priority')) {
-        //Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->priority]);
-         $query->whereHas('priority', function ($q) use ($request) {
-             $q->where('name', 'like', '%' . $request->priority . '%');
-         });
-     }
-
-    if ($request->filled('type_activity')) {
-       // Log::info('📌 Filtrage par type_activity', ['type_activity' => $request->type_activity]);
-        $query->whereHas('activity', function ($q) use ($request) {
-            $q->whereHas('typeActivity', function ($q2) use ($request) {
-                $q2->where('name', 'like', '%' . $request->type_activity . '%');
+        if ($request->filled('activity_title')) {
+        // Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->activity_title]);
+            $query->whereHas('activity', function ($q) use ($request) {
+                $q->where('title', 'like', '%' . $request->activity_title . '%');
             });
-        });
+        }
+        if ($request->filled('status')) {
+            //Log::info('📌 Filtrage par status', ['status' => $request->status]);
+            $query->whereHas('status', function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->status . '%');
+            });
+        }
+        if ($request->filled('priority')) {
+            //Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->priority]);
+            $query->whereHas('priority', function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->priority . '%');
+            });
+        }
+
+        if ($request->filled('type_activity')) {
+        // Log::info('📌 Filtrage par type_activity', ['type_activity' => $request->type_activity]);
+            $query->whereHas('activity', function ($q) use ($request) {
+                $q->whereHas('typeActivity', function ($q2) use ($request) {
+                    $q2->where('name', 'like', '%' . $request->type_activity . '%');
+                });
+            });
+        }
+
+        if ($request->filled('user_name')) {
+        //  Log::info('📌 Filtrage par user_name', ['user_name' => $request->user_name]);
+            $query->whereHas('user', function ($q) use ($request) {
+                $q->where('lastname', 'like', '%' . $request->user_name . '%');
+            });
+        }
+
+        $tasks = $query->get();
+
+        //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
+
+        return TaskResource::collection($tasks);
     }
-
-    if ($request->filled('user_name')) {
-      //  Log::info('📌 Filtrage par user_name', ['user_name' => $request->user_name]);
-        $query->whereHas('user', function ($q) use ($request) {
-            $q->where('lastname', 'like', '%' . $request->user_name . '%');
-        });
-    }
-
-    $tasks = $query->get();
-
-    //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
-
-    return TaskResource::collection($tasks);
-}
 
 
     /**
@@ -77,43 +76,31 @@ public function index(Request $request)
      */
     public function store(TaskRequest $request)
     {
-       
-     
-        try {
-            $user = Auth::user();
-            
-            $hascreateTaskPermission = $user->hasPermission('create-task');
-            $hascreateMyTaskPermission = $user->hasPermission('create-my-task') && $request->user_id == $user->id;
-    
-            // Vérification des permissions
-            if (!$hascreateTaskPermission && !$hascreateMyTaskPermission) {
-                return response()->json([
-                    'error' => 'Unauthorized',
-                    'hascreateTaskPermission' => $hascreateTaskPermission,
-                    'hascreateMyTaskPermission' => $hascreateMyTaskPermission
-                ], 403);
-            }
-            $task = Task::create($request->validated());
-            DB::beginTransaction();
-            // Ajout dans les tables pivots
-            DB::table('task_user')->insert(['task_id' => $task->id, 'user_id' => $request->user_id,'created_at' => now(),
-            'updated_at' => now()]);
-            DB::table('task_status')->insert(['task_id' => $task->id, 'status_id' => $request->status_id,'created_at' => now(),
-            'updated_at' => now()]);
-            DB::table('task_priority')->insert(['task_id' => $task->id, 'priority_id' => $request->priority_id,'created_at' => now(),
-            'updated_at' => now()]);
+        $user = Auth::user();
 
-            // Ajout des channels si présents
+        if (!$user->hasPermission('create-task') && !($user->hasPermission('create-my-task') && $request->user_id == $user->id)) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        return DB::transaction(function () use ($request) {
+            $task = Task::create($request->validated());
+
+            // Historique des utilisateurs
+            $task->users()->attach($request->user_id, ['changed_at' => now()]);
+
+            // Historique des statuts
+            $task->statuses()->attach($request->status_id, ['changed_at' => now()]);
+
+            // Historique des priorités
+            $task->priorities()->attach($request->priority_id, ['changed_at' => now()]);
+
+            // Ajout des channels
             if ($request->has('channels')) {
                 $task->channels()->sync($request->channels);
             }
 
-            DB::commit();
-            return response()->json($task, 201);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['error' => 'Task creation failed', 'message' => $e->getMessage()], 500);
-        }
+            return response()->json(new TaskResource($task), 201);
+        });
     }
 
     /**

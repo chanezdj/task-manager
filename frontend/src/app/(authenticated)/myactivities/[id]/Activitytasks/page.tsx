@@ -9,9 +9,19 @@ export default function ActivityTasksPage() {
   const activityId = params?.id ? parseInt(params.id as string, 10) : undefined;
 
   return (
-    <>
-      <GanttChart activityId={activityId} />
-      <DetailsTasks activityId={activityId} />
-    </>
+    <div className="w-full h-screen flex flex-col items-center justify-center p-4">
+      {/* Conteneur du diagramme de Gantt */}
+      <div className="w-full max-w-[80vw] h-[70vh] bg-white shadow-lg rounded-lg p-4 overflow-x-auto">
+        <GanttChart activityId={activityId} />
+      </div>
+
+      {/* Titre + Tableau des tâches */}
+      <div className="mt-6 w-full max-w-[80vw]">
+        <h2 className="text-xl font-bold text-gray-700 mb-4 text-center">
+          Task Details
+        </h2>
+        <DetailsTasks activityId={activityId} />
+      </div>
+    </div>
   );
 }

@@ -5,16 +5,16 @@ const TaskTooltip = ({ task }) => {
   return (
     <div className="bg-white shadow-lg p-2 rounded border border-gray-300 text-sm">
       <p>
-        <strong>Durée:</strong> {task.duration} jours
+        <strong>Duration:</strong> {task.duration} days
       </p>
       <p>
-        <strong>Utilisateur:</strong> {task.userFirstname} {task.userLastname}
+        <strong>User:</strong> {task.userFirstname} {task.userLastname}
       </p>
       <p>
-        <strong>Canaux:</strong> {task.channels || "Aucun"}
+        <strong>Channels:</strong> {task.channels || "None"}
       </p>
       <p>
-        <strong>Progression:</strong> {task.progress}%
+        <strong>Progress:</strong> {task.progress}%
       </p>
     </div>
   );

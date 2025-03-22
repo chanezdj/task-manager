@@ -55,15 +55,19 @@ export default function DetailsTasks({ activityId }) {
   const { user, loadingp } = useAuth();
   return (
     <div className="p-6">
-      {canCreate && (
-        <Button
-          onClick={handleCreateTask}
-          className="bg-gray-700 text-white hover:bg-red-600 px-4 py-2 rounded-lg flex items-center"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Task
-        </Button>
-      )}
+      <div className="flex justify-between items-center mb-4 ">
+        <div className="ml-auto flex items-center gap-2">
+          {canCreate && (
+            <Button
+              onClick={handleCreateTask}
+              className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              New Task
+            </Button>
+          )}
+        </div>
+      </div>
 
       {loading && <p className="text-gray-500">Loading...</p>}
       {error && <p className="text-red-500">Error: {error}</p>}

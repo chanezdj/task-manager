@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { listActivitiesAction } from "@/actions/activities";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
+import tinycolor from "tinycolor2";
 
 export function useMyActivities() {
   const [activities, setActivities] = useState([]);
@@ -96,7 +97,9 @@ export const useTasks = (activityId) => {
           const duration = Math.ceil(
             (endDate - startDate) / (1000 * 60 * 60 * 24)
           );
+
           const taskColor = getRandomColor();
+          const darkerColor = tinycolor(taskColor).darken(20).toString();
           return {
             id: task.id || index,
             name: task.title || "Sans titre",
@@ -112,7 +115,7 @@ export const useTasks = (activityId) => {
               : "Non spécifié",
             styles: {
               backgroundColor: taskColor, // Couleur de la tâche
-              progressColor: "#4a5568", // Couleur foncée pour la progression
+              progressColor: darkerColor, // Couleur foncée pour la progression
               textColor: "#ffffff", // Texte en blanc pour contraste
             },
           };
