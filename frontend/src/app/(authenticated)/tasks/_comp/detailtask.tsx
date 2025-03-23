@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getTaskByIdAction } from "@/actions/task";
+import TableHistorique from "@/app/(authenticated)/tasks/_comp/tableHistorique";
+import DetailsCard from "@/components/DetailCard";
 import {
   Flag,
   User,
@@ -11,25 +14,48 @@ import {
   BadgeCheck,
   Activity,
   RadioTower,
-  LineChart,
+  Layers,
+  History,
 } from "lucide-react";
-import { getTaskByIdAction } from "@/actions/task";
-import DetailsCard from "@/components/DetailCard";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 interface TaskDetailsProps {
   taskId: number;
 }
 
+interface TaskHistoryItem {
+  id: number;
+  name: string;
+  changed_at: string;
+}
+
+interface UserHistoryItem {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  assigned_at: string;
+}
+
+interface Task {
+  title: string;
+  description: string;
+  start_date: string;
+  due_date: string;
+  end_date?: string;
+  deadline: string;
+  status: TaskHistoryItem | null;
+  priority: TaskHistoryItem | null;
+  user: { id: number; firstname: string; lastname: string } | null;
+  activity: { id: number; name: string } | null;
+  type_activity: { id: number; name: string } | null;
+  channels: { id: number; name: string }[];
+  users_history: UserHistoryItem[];
+  statuses_history: TaskHistoryItem[];
+  priorities_history: TaskHistoryItem[];
+}
+
 export default function DetailTask({ taskId }: TaskDetailsProps) {
-  const [task, setTask] = useState<any>(null);
+  const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -53,6 +79,24 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
 
   const details = [
     {
+      icon: Activity,
+      label: "Activity",
+      value: task.activity?.title ?? "Not defined",
+      color: "text-indigo-600",
+    },
+    {
+      icon: Layers,
+      label: "Activity Type",
+      value: task.activity?.type_activity?.name ?? "Not defined",
+      color: "text-indigo-600",
+    },
+    {
+      icon: BadgeCheck,
+      label: "Status",
+      value: task.status?.name ?? "Not defined",
+      color: "text-yellow-600",
+    },
+    {
       icon: Flag,
       label: "Priority",
       value: task.priority?.name ?? "Not defined",
@@ -65,6 +109,12 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
         ? `${task.user.firstname} ${task.user.lastname}`
         : "Not assigned",
       color: "text-green-600",
+    },
+    {
+      icon: RadioTower,
+      label: "Channels",
+      value: task.channels?.map((c) => c.name).join(", ") || "Not defined",
+      color: "text-pink-600",
     },
     {
       icon: CalendarDays,
@@ -90,104 +140,57 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
       value: task.deadline,
       color: "text-purple-600",
     },
-    {
-      icon: BadgeCheck,
-      label: "Status",
-      value: task.status?.name ?? "Not defined",
-      color: "text-yellow-600",
-    },
-    {
-      icon: Activity,
-      label: "Activity type",
-      value: task.activity?.type_activity?.name ?? "Not defined",
-      color: "text-indigo-600",
-    },
-    {
-      icon: RadioTower,
-      label: "Channels",
-      value: task.channels?.map((c) => c.name).join(", ") || "Not defined",
-      color: "text-pink-600",
-    },
-    {
-      icon: LineChart,
-      label: "Progress",
-      value: task.progress,
-      color: "text-purple-600",
-    },
-  ];
-
-  const historySections = [
-    {
-      title: "Assigned Users",
-      content: generateTable(
-        task.users_history,
-        ["Name", "Email", "Assignment date"],
-        ["firstname lastname", "email", "assigned_at"]
-      ),
-    },
-    {
-      title: "Priorities",
-      content: generateTable(
-        task.priorities_history,
-        ["Name", "Change date"],
-        ["name", "changed_at"]
-      ),
-    },
-    {
-      title: "Statuses",
-      content: generateTable(
-        task.statuses_history,
-        ["Name", "Change date"],
-        ["name", "changed_at"]
-      ),
-    },
   ];
 
   return (
-    <DetailsCard
-      title={task.title}
-      description={task.description}
-      details={details}
-      historySections={historySections}
-    />
-  );
-}
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-6">
+      <DetailsCard
+        title={task.title}
+        description={task.description}
+        details={details}
+      >
+        <div>
+          <hr className="my-6 border-t-2 border-gray-300 dark:border-gray-600 mt-4" />
+        </div>
 
-function generateTable(data: any[], headers: string[], fields: string[]) {
-  return (
-    <Table>
-      <TableHeader className="bg-gray-100">
-        <TableRow>
-          {headers.map((h, i) => (
-            <TableHead key={i}>{h}</TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.length > 0 ? (
-          data.map((item, i) => (
-            <TableRow key={i}>
-              {fields.map((f, j) => (
-                <TableCell key={j}>
-                  {f
-                    .split(" ")
-                    .map((k) => item[k])
-                    .join(" ")}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))
-        ) : (
-          <TableRow>
-            <TableCell
-              colSpan={headers.length}
-              className="text-center text-gray-500"
-            >
-              No data.
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
+        <div className="bg-gray-100 dark:bg-gray-800 p-6 rounded-lg shadow-lg mt-6">
+          <div className="flex items-center justify-center gap-2">
+            <History className="w-6 h-6 text-gray-800 dark:text-white" />
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white uppercase tracking-wide">
+              Task History
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 mt-6">
+            <TableHistorique
+              title="Assigned Users"
+              columns={["Name", "Assigned At"]}
+              data={task.users_history.map((user) => [
+                `${user.firstname} ${user.lastname}`,
+                user.assigned_at,
+              ])}
+            />
+
+            <TableHistorique
+              title="Priorities"
+              columns={["Name", "Changed At"]}
+              data={task.priorities_history.map((priority) => [
+                priority.name,
+                priority.changed_at,
+              ])}
+            />
+
+            <TableHistorique
+              title="Statuses"
+              columns={["Name", "Changed At"]}
+              data={task.statuses_history.map((status) => [
+                status.name,
+                status.changed_at,
+              ])}
+            />
+          </div>
+        </div>
+      </DetailsCard>
+    </div>
   );
 }

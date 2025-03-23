@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarDays, CalendarCheck, FileText, CalendarX, Tag, Briefcase, Clock, Layers } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarCheck,
+  CalendarX,
+  Tag,
+  Briefcase,
+  Clock,
+  Layers,
+} from "lucide-react";
 import { getActivityByIdAction } from "@/actions/activities";
 import DetailsCard from "@/components/DetailCard";
 
@@ -16,6 +24,7 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
   useEffect(() => {
     const fetchActivityDetails = async () => {
       try {
+        console.log(activityId);
         const response = await getActivityByIdAction(activityId);
         setActivity(response.data.data);
       } catch (error) {
@@ -28,19 +37,67 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
   }, [activityId]);
 
   if (loading) return <p className="text-center text-gray-500">Loading...</p>;
-  if (!activity) return <p className="text-center text-gray-500">Activity not found.</p>;
+  if (!activity)
+    return <p className="text-center text-gray-500">Activity not found.</p>;
   const details = [
-    { icon: FileText, label: "Type", value: activity.type_activity?.name ?? "N/A", color: "text-blue-600" },
-    { icon: Briefcase, label: "Service", value: activity.service?.name ?? "N/A", color: "text-green-600" },
-    { icon: CalendarDays, label: "Start date", value: activity.start_date, color: "text-blue-600" },
-    { icon: CalendarCheck, label: "Due date", value: activity.due_date, color: "text-red-600" },
-    { icon: CalendarX, label: "End date", value: activity.end_date || "Not defined", color: "text-purple-600" },
-    { icon: Tag, label: "Status", value: activity.status, color: "text-yellow-600" },
-    
-    { icon: Clock, label: "Created at", value: activity.created_at, color: "text-indigo-600", className: "col-span-2" },
-    { icon: Layers, label: "Last updated", value: activity.updated_at, color: "text-teal-600", className: "col-span-2" }
+    {
+      icon: Layers,
+      label: "Type",
+      value: activity.type_activity?.name ?? "N/A",
+      color: "text-blue-600",
+    },
+    {
+      icon: Briefcase,
+      label: "Service",
+      value: activity.service?.name ?? "N/A",
+      color: "text-green-600",
+    },
+    {
+      icon: CalendarDays,
+      label: "Start date",
+      value: activity.start_date,
+      color: "text-blue-600",
+    },
+    {
+      icon: CalendarCheck,
+      label: "Due date",
+      value: activity.due_date,
+      color: "text-red-600",
+    },
+    {
+      icon: CalendarX,
+      label: "End date",
+      value: activity.end_date || "Not defined",
+      color: "text-purple-600",
+    },
+    {
+      icon: Tag,
+      label: "Status",
+      value: activity.status,
+      color: "text-yellow-600",
+    },
+
+    {
+      icon: Clock,
+      label: "Created at",
+      value: activity.created_at,
+      color: "text-indigo-600",
+      className: "col-span-2",
+    },
+    {
+      icon: Layers,
+      label: "Last updated",
+      value: activity.updated_at,
+      color: "text-teal-600",
+      className: "col-span-2",
+    },
   ];
-  
-  
-  return <DetailsCard title={activity.title} description={activity.description} details={details} />;
+
+  return (
+    <DetailsCard
+      title={activity.title}
+      description={activity.description}
+      details={details}
+    />
+  );
 }

@@ -63,7 +63,7 @@ class TaskController extends Controller
             });
         }
 
-        $tasks = $query->get();
+        $tasks = $query->simplePaginate(10);
 
         //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
 
@@ -118,78 +118,45 @@ class TaskController extends Controller
      * Met à jour une tâche existante.
      */
     public function update(TaskRequest $request, Task $task)
-    {
-        try {
-            $user = Auth::user();
-            
-            $hasEditTaskPermission = $user->hasPermission('edit-task');
-            $hasEditMyTaskPermission = $user->hasPermission('edit-my-task') && $task->user_id == $user->id;
-    
-            // Vérification des permissions
-            if (!$hasEditTaskPermission && !$hasEditMyTaskPermission) {
-                return response()->json([
-                    'error' => 'Unauthorized',
-                    'hasEditTaskPermission' => $hasEditTaskPermission,
-                    'hasEditMyTaskPermission' => $hasEditMyTaskPermission
-                ], 403);
-            }
-    
-            DB::beginTransaction();
-            try {
-                $updates = [];
-    
-                // Mise à jour des relations pivots si nécessaire
-                if ($task->user_id !== $request->user_id) {
-                    $updates['user_id'] = $request->user_id;
-                    DB::table('task_user')->insert([
-                        'task_id' => $task->id,
-                        'user_id' => $request->user_id,
-                        'created_at' => now(),
-                        'updated_at' => now()
-                    ]);
-                }
-    
-                if ($task->status_id !== $request->status_id) {
-                    $updates['status_id'] = $request->status_id;
-                    DB::table('task_status')->insert([
-                        'task_id' => $task->id,
-                        'status_id' => $request->status_id,
-                        'created_at' => now(),
-                        'updated_at' => now()
-                    ]);
-                }
-    
-                if ($task->priority_id !== $request->priority_id) {
-                    $updates['priority_id'] = $request->priority_id;
-                    DB::table('task_priority')->insert([
-                        'task_id' => $task->id,
-                        'priority_id' => $request->priority_id,
-                        'created_at' => now(),
-                        'updated_at' => now()
-                    ]);
-                }
-    
-                // Mise à jour de la tâche
-                $task->update(array_merge($request->validated(), $updates));
-    
-                // Mise à jour des channels
-                if ($request->has('channels')) {
-                    $task->channels()->sync($request->channels);
-                }
-    
-                DB::commit();
-                return response()->json($task);
-            } catch (ModelNotFoundException $e) {
-                DB::rollBack();
-                return response()->json(['error' => 'Task not found'], 404);
-            } catch (\Exception $e) {
-                DB::rollBack();
-                return response()->json(['error' => 'Task update failed', 'message' => $e->getMessage()], 500);
-            }
-        } catch (\Throwable $e) {
-            return response()->json(['error' => 'Unexpected error', 'message' => $e->getMessage()], 500);
+{
+    try {
+        $user = Auth::user();
+        
+        if (!$user->hasPermission('edit-task') && !($user->hasPermission('edit-my-task') && $task->user_id == $user->id)) {
+            return response()->json(['error' => 'Unauthorized'], 403);
         }
+
+        DB::beginTransaction();
+
+        // Ajouter un nouvel historique à chaque modification (même si doublon)
+        if ($task->user_id !== $request->user_id) {
+            $task->users()->attach($request->user_id, ['changed_at' => now()]);
+        }
+
+        if ($task->status_id !== $request->status_id) {
+            $task->statuses()->attach($request->status_id, ['changed_at' => now()]);
+        }
+
+        if ($task->priority_id !== $request->priority_id) {
+            $task->priorities()->attach($request->priority_id, ['changed_at' => now()]);
+        }
+
+        // Mise à jour de la tâche
+        $task->update($request->validated());
+
+        // Mise à jour des channels
+        if ($request->has('channels')) {
+            $task->channels()->sync($request->channels);
+        }
+
+        DB::commit();
+        return response()->json(new TaskResource($task));
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return response()->json(['error' => 'Unexpected error', 'message' => $e->getMessage()], 500);
     }
+}
+
     
 
 
@@ -197,36 +164,23 @@ class TaskController extends Controller
      * Supprime une tâche.
      */
     public function destroy(Task $task)
-    {
-        try {
-            $user = Auth::user();
-            
-            $hasdeleteTaskPermission = $user->hasPermission('delete-task');
-            $hasdeleteMyTaskPermission = $user->hasPermission('delete-my-task') && $task->user_id == $user->id;
-    
-            // Vérification des permissions
-            if (!$hasdeleteTaskPermission && !$hasdeleteMyTaskPermission) {
-                return response()->json([
-                    'error' => 'Unauthorized',
-                    'hasdeleteTaskPermission' => $hasdeleteTaskPermission,
-                    'hasdeleteMyTaskPermission' => $hasdeleteMyTaskPermission
-                ], 403);
-            }
-            DB::beginTransaction();
-            // Suppression des relations pivots
-            $task->users()->detach();
-            $task->statuses()->detach();
-            $task->priorities()->detach();
-            $task->channels()->detach();
-
-            // Suppression de la tâche
-            $task->delete();
-
-            DB::commit();
-            return response()->json(['message' => 'Task deleted successfully']);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['error' => 'Task deletion failed', 'message' => $e->getMessage()], 500);
+{
+    try {
+        $user = Auth::user();
+        
+        if (!$user->hasPermission('edit-task') && !($user->hasPermission('edit-my-task') && $task->user_id == $user->id)) {
+            return response()->json(['error' => 'Unauthorized'], 403);
         }
+
+        DB::transaction(function () use ($task) {
+            // Suppression en cascade (si configurée dans la migration)
+            $task->delete(); // Utiliser forceDelete() si besoin
+        });
+
+        return response()->json(['message' => 'Task deleted successfully']);
+    } catch (\Exception $e) {
+        return response()->json(['error' => 'Task deletion failed', 'message' => $e->getMessage()], 500);
     }
+}
+
 }
