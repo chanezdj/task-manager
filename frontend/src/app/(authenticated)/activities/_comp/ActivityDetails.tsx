@@ -94,10 +94,12 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
   ];
 
   return (
+    <div className="flex justify-center items-center min-h-screen">
     <DetailsCard
       title={activity.title}
       description={activity.description}
       details={details}
     />
+  </div>
   );
 }

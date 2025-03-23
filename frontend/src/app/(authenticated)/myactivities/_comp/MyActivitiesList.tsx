@@ -41,10 +41,11 @@ export default function MyActivitiesList() {
               </Link>
             }
             description={
-              <p className="text-sm text-gray-600 dark:text-gray-300 truncate">
+              <span className="text-sm text-gray-600 dark:text-gray-300 truncate">
                 {activity.description}
-              </p>
+              </span>
             }
+            
           >
             <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 text-sm mt-0">
               <Layers className="w-4 h-4 text-blue-500" />

@@ -32,6 +32,9 @@ export const useComments = (activityId: string) => {
   const [commentToDelete, setCommentToDelete] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+     const { permissions, loadingp } = useAuth();
+     const canCreate = !loadingp && permissions.includes("create-comment");
+     const canDelete = !loadingp && permissions.includes("delete-comment");
   // Récupérer les commentaires
   useEffect(() => {
     if (!activityId) return;
@@ -170,5 +173,8 @@ export const useComments = (activityId: string) => {
     openSuccessDialog,
     setCommentToDelete,
     setOpenSuccessDialog,
+    canCreate,
+    canDelete,
+    
   };
 };

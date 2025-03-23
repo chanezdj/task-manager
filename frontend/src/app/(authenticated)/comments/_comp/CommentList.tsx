@@ -33,6 +33,8 @@ export default function CommentList({ activityId }) {
     setCommentToDelete,
     showDialog,
     setOpenSuccessDialog,
+    canCreate,
+    canDelete,
   } = useComments(activityId);
 
   const commentsEndRef = useRef(null);
@@ -111,7 +113,7 @@ export default function CommentList({ activityId }) {
                   </div>
 
                   <div className="flex flex-col items-end">
-                    {user && comment.user?.id === user.id && (
+                  {canDelete && user && comment.user?.id === user.id && (
                       <Button
                         variant="ghost"
                         className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-500 p-1"
@@ -146,33 +148,37 @@ export default function CommentList({ activityId }) {
                   {error}
                 </p>
               )}
+           {canCreate && (
+            <>
+  <label className="cursor-pointer">
+    <Paperclip className="w-6 h-6 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors" />
+    <input
+      type="file"
+      onChange={handleFileChange}
+      className="hidden"
+      multiple
+    />
+  </label>
 
-              <label className="cursor-pointer">
-                <Paperclip className="w-6 h-6 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors" />
-                <input
-                  type="file"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  multiple
-                />
-              </label>
+    <Input
+      type="text"
+      value={newComment}
+      onChange={(e) => setNewComment(e.target.value)}
+      placeholder="Write a comment..."
+      className="flex-grow bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600"
+      disabled={isSubmitting}
+    />
+    <Button
+      type="submit"
+      disabled={isSubmitting}
+      className="bg-gray-500 dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-600 text-white"
+    >
+      <Send className="w-5 h-5" />
+    </Button>
+  </>
+)}
 
-              <Input
-                type="text"
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                placeholder="Write a comment..."
-                className="flex-grow bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600"
-                disabled={isSubmitting}
-              />
 
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-gray-500 dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-600 text-white"
-              >
-                <Send className="w-5 h-5" />
-              </Button>
             </form>
           )}
 
