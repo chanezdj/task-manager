@@ -20,13 +20,16 @@ class TaskController extends Controller
 
     public function index(Request $request)
     {
-   
+        Log::info('🛠 Requête reçue : ', $request->all());
 
         $query = Task::with(['user', 'status', 'priority', 'activity', 'channels', 'users', 'statuses', 'priorities']);
+       
 
-        if ($request->has('ActivityId')) {
-            $query->where('activity_id', $request->ActivityId);
+        if ($request->filled('activity_id')) {
+           // Log::info('📌 Filtrage appliqué sur activity_id', ['activity_id' => $request->input('activity_id')]);
+            $query->where('activity_id', $request->input('activity_id'));
         }
+        
 
         if ($request->filled('activity_title')) {
         // Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->activity_title]);

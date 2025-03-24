@@ -113,7 +113,7 @@ export default function CommentList({ activityId }) {
                   </div>
 
                   <div className="flex flex-col items-end">
-                  {canDelete && user && comment.user?.id === user.id && (
+                    {canDelete && user && comment.user?.id === user.id && (
                       <Button
                         variant="ghost"
                         className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-500 p-1"
@@ -135,52 +135,48 @@ export default function CommentList({ activityId }) {
             <div ref={commentsEndRef} />
           </div>
 
-          {user && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleCreateComment();
-              }}
-              className="mt-2 border-t border-gray-200 dark:border-gray-700 pt-2 flex items-center gap-3"
-            >
-              {error && (
-                <p className="text-red-500 dark:text-red-400 font-semibold">
-                  {error}
-                </p>
-              )}
-           {canCreate && (
-            <>
-  <label className="cursor-pointer">
-    <Paperclip className="w-6 h-6 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors" />
-    <input
-      type="file"
-      onChange={handleFileChange}
-      className="hidden"
-      multiple
-    />
-  </label>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCreateComment();
+            }}
+            className="mt-2 border-t border-gray-200 dark:border-gray-700 pt-2 flex items-center gap-3"
+          >
+            {error && (
+              <p className="text-red-500 dark:text-red-400 font-semibold">
+                {error}
+              </p>
+            )}
+            {canCreate && (
+              <>
+                <label className="cursor-pointer">
+                  <Paperclip className="w-6 h-6 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors" />
+                  <input
+                    type="file"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    multiple
+                  />
+                </label>
 
-    <Input
-      type="text"
-      value={newComment}
-      onChange={(e) => setNewComment(e.target.value)}
-      placeholder="Write a comment..."
-      className="flex-grow bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600"
-      disabled={isSubmitting}
-    />
-    <Button
-      type="submit"
-      disabled={isSubmitting}
-      className="bg-gray-500 dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-600 text-white"
-    >
-      <Send className="w-5 h-5" />
-    </Button>
-  </>
-)}
-
-
-            </form>
-          )}
+                <Input
+                  type="text"
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  placeholder="Write a comment..."
+                  className="flex-grow bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600"
+                  disabled={isSubmitting}
+                />
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="bg-gray-500 dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-600 text-white"
+                >
+                  <Send className="w-5 h-5" />
+                </Button>
+              </>
+            )}
+          </form>
 
           <Dialog open={showDialog} onOpenChange={setShowDialog}>
             <DialogContent className="dark:bg-gray-900 dark:text-white">

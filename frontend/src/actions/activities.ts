@@ -25,7 +25,7 @@ export async function listActivitiesAction(serviceId?: number) {
 export async function getActivityByIdAction(id: number | string) {
   try {
     const response = await ActivityApi.show(id);
-    console.log("actvid :", id, "resonse", response.data.data);
+    //console.log("actvid :", id, "resonse", response.data.data);
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
@@ -49,7 +49,7 @@ export async function updateActivityAction(
   activityData: object
 ) {
   try {
-    console.log("data :", activityData);
+    //console.log("data :", activityData);
 
     const response = await ActivityApi.update(id, activityData);
     console.log("data :", activityData, "reposne", response);
@@ -68,9 +68,9 @@ export async function updateActivityAction(
 
 export async function deleteActivityAction(id: number | string) {
   try {
-    console.log(`🗑️ Suppression de l'activité ${id}...`);
+    //console.log(`🗑️ Suppression de l'activité ${id}...`);
     await ActivityApi.delete(id);
-    console.log("✅ Activité supprimée.");
+    //console.log("✅ Activité supprimée.");
     return { success: true };
   } catch (error) {
     if (error.response?.status === 403) {

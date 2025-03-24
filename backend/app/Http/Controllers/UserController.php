@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
+
+
 class UserController extends Controller
 {
     /**
@@ -98,7 +100,23 @@ class UserController extends Controller
         }
 
     }
-    
+    public function getUserNotifications()
+{
+    return response()->json(Auth::user()->notifications()->orderBy('created_at', 'desc')->get());
 }
 
+    
 
+public function markAsRead($id)
+{
+    $notification = Auth::user()->notifications()->find($id);
+
+    if (!$notification) {
+        return response()->json(['error' => 'Notification non trouvée'], 404);
+    }
+
+    $notification->markAsRead();
+    return response()->json(['message' => 'Notification marquée comme lue']);
+}
+
+}

@@ -51,6 +51,7 @@ export default function DetailsTasks({ activityId }) {
     canCreate,
     canDelete,
     canEdit,
+    dataFetched,
   } = useTasks(activityId);
   const { user, loadingp } = useAuth();
   return (
@@ -69,10 +70,14 @@ export default function DetailsTasks({ activityId }) {
         </div>
       </div>
 
-      {loading && <p className="text-gray-500">Loading...</p>}
-      {error && <p className="text-red-500">Error: {error}</p>}
+      {!loading && dataFetched && detailTask.length === 0 && (
+        <p className="p-4 text-center text-gray-600">
+          No tasks have been created yet. You can start by creating your first
+          task.
+        </p>
+      )}
 
-      {!loading && !error ? (
+      {!loading && dataFetched && detailTask.length > 0 && (
         <div className="rounded-md border">
           <Table>
             <TableHeader className="bg-gray-100">
@@ -178,8 +183,6 @@ export default function DetailsTasks({ activityId }) {
             </TableBody>
           </Table>
         </div>
-      ) : (
-        <p className="text-gray-500">No tasks found.</p>
       )}
 
       <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>

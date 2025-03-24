@@ -1,12 +1,13 @@
 "use server";
 
 import { CommentApi } from "@/api/endPoints/comments";
+import { redirect } from "next/navigation";
 
 // 📌 Récupérer tous les commentaires
 export async function listCommentAction(activityId: number | string) {
   try {
     const response = await CommentApi.list(activityId);
-    console.log("respone", response.data.data);
+    //console.log("respone", response.data.data);
     return { success: true, data: response.data.data };
   } catch (error) {
     return {
@@ -55,14 +56,22 @@ export async function createCommentAction(commentData: {
 // 📌 Supprimer un commentaire
 export async function deleteCommentAction(id: number | string) {
   try {
+    console.log(`🗑️ Suppression de l'activité ${id}...`);
     await CommentApi.delete(id);
     return { success: true };
   } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+    console.error(
+      `❌ Erreur lors de la suppression de l'activité ${id} :`,
+      error
+    );
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la suppression du commentaire.",
+        "Erreur lors de la suppression de l'activité.",
     };
   }
 }

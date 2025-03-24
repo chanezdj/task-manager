@@ -6,6 +6,7 @@ use App\Http\Requests\CommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\File;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Storage;
@@ -70,20 +71,30 @@ class CommentController extends Controller
     /**
      * Supprimer un commentaire avec ses fichiers.
      */
-    public function destroy($id)
+    public function destroy(Comment $comment)
     {
-        $comment = Comment::findOrFail($id);
+        try {
+            $user = Auth::user();
+            
+            if (!($user->hasPermission('delete-comment') && $comment->user_id == $user->id)) {
+                return response()->json(['error' => 'Unauthorized'], 403);
+            };
+          
 
-        // Supprimer les fichiers associés
-        foreach ($comment->files as $file) {
-            Storage::disk('public')->delete($file->file_path);
+            // Supprimer les fichiers associés
+            foreach ($comment->files as $file) {
+                Storage::disk('public')->delete($file->file_path);
 
-            $file->delete();
+                $file->delete();
+            }
+
+            // Supprimer le commentaire
+            $comment->delete();
+
+            return response()->json(['message' => 'Commentaire supprimé avec succès'], 200);
+        }catch (\Exception $e) {
+            return response()->json(['error' => 'Task deletion failed', 'message' => $e->getMessage()], 500);
         }
-
-        // Supprimer le commentaire
-        $comment->delete();
-
-        return response()->json(['message' => 'Commentaire supprimé avec succès'], 200);
     }
+
 }

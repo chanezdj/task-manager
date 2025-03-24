@@ -6,6 +6,8 @@ use App\Models\Activity;
 use App\Http\Requests\ActivityRequest;
 use App\Http\Resources\ActivityResource;
 use Illuminate\Http\Request;
+use App\Models\User;
+use App\Notifications\GenericNotification;
 
 class ActivityController extends Controller
 {
@@ -24,8 +26,30 @@ class ActivityController extends Controller
     public function store(ActivityRequest $request)
     {
         $activity = Activity::create($request->validated());
+        $users = User::where('service_id', $activity->service_id)->get();
+
+        foreach ($users as $user) {
+            $user->notify(new GenericNotification([
+                'title' => 'New Activity Announcement',
+                'recipient_name' => $user->firstname, // Correction ici
+                'activity_title' => $activity->title,
+                'activity_type' => $activity->typeActivity->name,
+                'start_date' => $activity->start_date,
+                'url' => url("/activities/{$activity->id}"),
+                'subject' => 'Important: New Activity Notification',
+                'message' => "Dear {$user->firstname},\n\n"
+                    . "We are pleased to inform you that a new activity has been scheduled in your service.\n\n"
+                    . "**Activity Title:** {$activity->title}\n"
+                    . "**Type:** {$activity->typeActivity->name}\n"
+                    . "**Start Date:** {$activity->start_date}\n\n"
+                    . "Please review the details and take the necessary actions.\n\n"
+                    . "For more details, click the button below.",
+            ]));
+        }
+        
+        
         return new ActivityResource($activity->load(['service', 'typeActivity']));
-    }
+    }        
 
     public function show($id)
     {
