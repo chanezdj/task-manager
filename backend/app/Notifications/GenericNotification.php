@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-
+use Illuminate\Support\Facades\Log;
 class GenericNotification extends Notification 
 {
     use Queueable;
@@ -33,12 +33,13 @@ class GenericNotification extends Notification
      * Contenu de l'email.
      */
     public function toMail($notifiable)
-    {
+    { Log::info("📧 Envoi de l'email à: {$notifiable->email}");
         return (new MailMessage)
-        ->subject($this->data['subject'])
-        ->greeting('Bonjour ' . $this->data['recipient_name']  ?? 'Utilisateur' . ',')
-        ->line($this->data['message']?? 'No message provided.')
-        ->action('Voir les détails', $this->data['url'] ?? url('/'))
+       
+        //->subject($this->data['subject'])
+        //->greeting('Bonjour ' . $this->data['recipient_name']  ?? 'Utilisateur' . ',')
+       // ->line($this->data['message']?? 'No message provided.')
+       // ->action('Voir les détails', $this->data['url'] ?? url('/'))
         ->markdown('emails.notifications.generic', ['data' => $this->data]);
     }
 

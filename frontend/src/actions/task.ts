@@ -11,7 +11,7 @@ export async function listTaskAction(
     //console.log("📡 Appel API avec :", { filters, activityId });
 
     const response = await TaskApi.list(filters, activityId);
-    console.log("tasks list ", response.data.data);
+    //console.log("tasks list ", response.data.data);
     return { success: true, data: response.data.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des tâches :", error);

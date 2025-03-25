@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import SelectComponent from "@/components/Selectcomponents";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
+import { Loader2 } from "lucide-react";
 
 interface TaskFormProps {
   activityId?: number;
@@ -39,10 +40,10 @@ export default function TaskFormPage({
     selectedStatus,
     selectedPriority,
     setValue,
+    isSubmitting,
   } = useUpdateTask();
 
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (activityId) {
@@ -53,15 +54,6 @@ export default function TaskFormPage({
     }
   }, [activityId, userId, setValue]);
 
-  const handleFormSubmit = async (data: any) => {
-    setIsSubmitting(true);
-    try {
-      await onSubmit(data);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
       <Card className="w-full h-[calc(150vh)] p-10 rounded-xl shadow-xl flex flex-col">
@@ -71,10 +63,12 @@ export default function TaskFormPage({
           </h1>
 
           {isLoading ? (
-            <p className="text-center text-gray-500">Loading...</p>
+            <div className="flex justify-center items-center h-full">
+              <Loader2 className="w-10 h-10 animate-spin text-gray-600 dark:text-gray-300" />
+            </div>
           ) : (
             <form
-              onSubmit={handleSubmit(handleFormSubmit)}
+              onSubmit={handleSubmit(onSubmit)}
               className="space-y-6 flex flex-col flex-grow"
             >
               {!disableActivitySelection && (
@@ -166,7 +160,7 @@ export default function TaskFormPage({
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col">
+                <div className="flex flex-col">
                   <label htmlFor="end_date" className="text-sm font-medium">
                     End Date
                   </label>
@@ -188,8 +182,7 @@ export default function TaskFormPage({
                     </p>
                   )}
                 </div>
-                </div>
-             
+              </div>
 
               <SelectComponent
                 options={allStatus.map((s) => ({ value: s.id, label: s.name }))}
@@ -256,8 +249,17 @@ export default function TaskFormPage({
                   className="bg-black text-white hover:bg-gray-800"
                   disabled={isSubmitting}
                 >
-                  {isUpdate ? "Save" : "Create"}
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    </span>
+                  ) : isUpdate ? (
+                    "Save"
+                  ) : (
+                    "Create"
+                  )}
                 </Button>
+
                 <Button
                   type="button"
                   variant="outline"

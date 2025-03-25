@@ -8,6 +8,7 @@ use App\Http\Resources\ActivityResource;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Notifications\GenericNotification;
+use Illuminate\Support\Facades\Log;
 
 class ActivityController extends Controller
 {
@@ -27,7 +28,10 @@ class ActivityController extends Controller
     {
         $activity = Activity::create($request->validated());
         $users = User::where('service_id', $activity->service_id)->get();
-
+        $activity->load(['typeActivity']);
+       
+        
+        
         foreach ($users as $user) {
             $user->notify(new GenericNotification([
                 'title' => 'New Activity Announcement',

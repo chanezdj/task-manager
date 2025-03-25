@@ -177,7 +177,7 @@ export function useUpdateTask() {
   const [allPriorities, setAllPriorities] = useState<Activity[]>([]);
   const [allChannels, setAllChannels] = useState<Role[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   // React Hook Form avec validation Zod
   const {
     setValue,
@@ -268,17 +268,20 @@ export function useUpdateTask() {
 
   async function onSubmit(data: TaskData) {
     console.log("Submitting data:", data);
+    setIsSubmitting(true);
     try {
       if (isUpdate) {
         await updateTaskAction(taskId, data);
       } else {
         await createTaskAction(data);
       }
+
       if (id) {
         router.push(`/myactivities/${id}/Activitytasks/`);
       } else {
         router.push("/tasks");
       }
+      setIsSubmitting(false);
     } catch (err) {
       console.error("Erreur lors de l'enregistrement :", err);
     }
@@ -303,6 +306,7 @@ export function useUpdateTask() {
     allUsers,
     isLoading,
     isUpdate,
+    isSubmitting,
 
     errors,
   };

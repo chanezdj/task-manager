@@ -130,6 +130,7 @@ export function useActivityForm() {
   const [allServices, setAllServices] = useState<Service[]>([]);
   const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     register,
@@ -192,6 +193,7 @@ export function useActivityForm() {
   }, [id, isUpdate, setValue]);
 
   async function onSubmit(data: ActivityData) {
+    setIsSubmitting(true);
     try {
       let res; // Déclare `res` avant le bloc conditionnel
 
@@ -212,6 +214,7 @@ export function useActivityForm() {
           res?.error || "Réponse invalide"
         );
       }
+      setIsSubmitting(false);
     } catch (err) {
       console.error("❌ Erreur dans onSubmit :", err);
     }
@@ -228,5 +231,6 @@ export function useActivityForm() {
     allServices,
     errors,
     isUpdate,
+    isSubmitting,
   };
 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use App\Models\User;
+use App\Notifications\GenericNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -20,7 +22,7 @@ class TaskController extends Controller
 
     public function index(Request $request)
     {
-        Log::info('🛠 Requête reçue : ', $request->all());
+       // Log::info('🛠 Requête reçue : ', $request->all());
 
         $query = Task::with(['user', 'status', 'priority', 'activity', 'channels', 'users', 'statuses', 'priorities']);
        
@@ -85,23 +87,48 @@ class TaskController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        return DB::transaction(function () use ($request) {
+        return DB::transaction(function () use ($request,$user) {
             $task = Task::create($request->validated());
 
             // Historique des utilisateurs
-            $task->users()->attach($request->user_id, ['changed_at' => now()]);
+            $task->users()->attach($request->user_id, ['created_at' => now()]);
 
             // Historique des statuts
-            $task->statuses()->attach($request->status_id, ['changed_at' => now()]);
+            $task->statuses()->attach($request->status_id, ['created_at' => now()]);
 
             // Historique des priorités
-            $task->priorities()->attach($request->priority_id, ['changed_at' => now()]);
+            $task->priorities()->attach($request->priority_id, ['created_at' => now()]);
 
             // Ajout des channels
             if ($request->has('channels')) {
                 $task->channels()->sync($request->channels);
             }
+           // **📢 Send notification if the creator is different from the assigned user**
+        if ($user->id !== $request->user_id) {
+            $assignedUser = User::find($request->user_id); // Retrieve assigned user
+            if ($assignedUser) {
+                $assignedUser->notify(new GenericNotification([
+                    'title' => 'New Task Assigned',
+                    'recipient_name' => $assignedUser->firstname ?? 'User',
+                    'task_title' => $task->title, // ✅ Added task title
+                    'activity_title' => $task->activity->title ?? 'N/A', // ✅ Check if activity exists
+                    'start_date' => $task->start_date ?? 'Not specified',
+                    'deadline' => $task->deadline ?? 'Not specified', // ✅ Added due date
+                    'url' => url('/tasks/' . $task->id),
+                    'subject' => 'New Task: ' . $task->title,
+                    'message' => "Dear {$assignedUser->firstname},\n\n"
+                    . "A new **task** has been assigned to you.\n\n"
+                    . "**Task Title:** {$task->title}\n"
+                    . "**Related Activity:** {$task->activity->title} Type : **{$task->activity->typeActivity->name}**\n"
+    
+                    . "**Start Date:** " . ($task->start_date ?? 'Not specified') . "\n\n"
+                    . "**Deadline:** " . ($task->deadline ?? 'Not specified') . "\n\n"
+                    . "Please review the details and complete the task within the deadline.\n\n"
+                    . "For more details, click the button below.",
 
+                ]));
+            }
+        }
             return response()->json(new TaskResource($task), 201);
         });
     }
@@ -130,18 +157,21 @@ class TaskController extends Controller
         }
 
         DB::beginTransaction();
+        $oldUser = $task->user_id ? User::find($task->user_id) : null;
+        $newUser = User::find($request->user_id);
+
 
         // Ajouter un nouvel historique à chaque modification (même si doublon)
         if ($task->user_id !== $request->user_id) {
-            $task->users()->attach($request->user_id, ['changed_at' => now()]);
+            $task->users()->attach($request->user_id, ['created_at' => now()]);
         }
 
         if ($task->status_id !== $request->status_id) {
-            $task->statuses()->attach($request->status_id, ['changed_at' => now()]);
+            $task->statuses()->attach($request->status_id, ['created_at' => now()]);
         }
 
         if ($task->priority_id !== $request->priority_id) {
-            $task->priorities()->attach($request->priority_id, ['changed_at' => now()]);
+            $task->priorities()->attach($request->priority_id, ['created_at' => now()]);
         }
 
         // Mise à jour de la tâche
@@ -153,9 +183,61 @@ class TaskController extends Controller
         }
 
         DB::commit();
+    
+        Log::info('Old and New User:', [
+            'oldUser' => $oldUser->id,
+            'newUser' => $newUser->id
+            
+        ]);
+        
+
+        if ($oldUser && $oldUser->id !== $newUser->id) {
+            Log::info("📢 Notification envoyée à l'ancien utilisateur: {$oldUser->email}");
+            $oldUser->notify(new GenericNotification([
+                'title' => 'Task Reassigned',
+                'recipient_name' => $oldUser->firstname,
+                'task_title' => $task->title,
+                'activity_title' => $task->activity->title ?? 'N/A',
+                'task_reassigned' => true,
+                'is_old_user' => true,
+                'is_new_user' => false,
+                'activity_type' => $task->activity->typeActivity->name ?? 'N/A',
+                'message' => "Dear {$oldUser->firstname},\n\n"
+                    . "The task **{$task->title}**  linked to Acitivty **{$task->activity->title}** Type**{$task->activity->typeActivity->name}** is no longer assigned to you. It has been reassigned to another user.\n\n"
+                    . "For any questions, please contact your manager.",
+                'url' => url('/tasks/' . $task->id),
+                'subject' => 'Task Reassignment Notice',
+            ]));
+        }
+        Log::info("📢 Notification a  envoe à le nouveau  utilisateur: {$newUser->id}");
+        // 🔔 Notification pour le new utilisateur
+        if ($newUser && $oldUser?->id !== $newUser->id) {
+            Log::info("📢 Notification envoyée à le nouveau  utilisateur: {$newUser->email}");
+            $newUser->notify(new GenericNotification([
+                'title' => 'New Task Assigned',
+                'recipient_name' => $newUser->firstname,
+                'task_title' => $task->title,
+                'task_reassigned' => true,
+                'is_new_user' => true,
+                'is_old_user'=>false,
+                'activity_title' => $task->activity->title ?? 'N/A',
+                'activity_type' => $task->activity->typeActivity->name ?? 'N/A',
+                'message' => "Dear {$newUser->firstname},\n\n"
+                    . "A task has been assigned to you.\n\n"
+                    . "**Task Title:** {$task->title} \n"
+                    . "**Activity Title:** {$task->activity->title} Type : **{$task->activity->typeActivity->name}**\n"
+                    . "**Start Date:** " . ($task->start_date ?? 'Not specified') . "\n\n"
+                    . "**Deadline:** " . ($task->deadline ?? 'Not specified') . "\n\n"
+                    . "Please review the details and complete the task within the deadline.\n\n"
+                    . "For more details, click the button below.",
+                'url' => url('/tasks/' . $task->id),
+                'subject' => 'New Task Assignment',
+            ]));}
         return response()->json(new TaskResource($task));
     } catch (\Throwable $e) {
         DB::rollBack();
+        Log::error("❌ Erreur lors de la mise à jour : " . $e->getMessage());
+
         return response()->json(['error' => 'Unexpected error', 'message' => $e->getMessage()], 500);
     }
 }
