@@ -114,7 +114,7 @@ class TaskController extends Controller
                     'activity_title' => $task->activity->title ?? 'N/A', // ✅ Check if activity exists
                     'start_date' => $task->start_date ?? 'Not specified',
                     'deadline' => $task->deadline ?? 'Not specified', // ✅ Added due date
-                    'url' => url('/tasks/' . $task->id),
+                    'url' => "http://localhost:3000/myactivities/{$task->activity->id}/Activitytasks/show/{$task->id}",
                     'subject' => 'New Task: ' . $task->title,
                     'message' => "Dear {$assignedUser->firstname},\n\n"
                     . "A new **task** has been assigned to you.\n\n"
@@ -205,7 +205,7 @@ class TaskController extends Controller
                 'message' => "Dear {$oldUser->firstname},\n\n"
                     . "The task **{$task->title}**  linked to Acitivty **{$task->activity->title}** Type**{$task->activity->typeActivity->name}** is no longer assigned to you. It has been reassigned to another user.\n\n"
                     . "For any questions, please contact your manager.",
-                'url' => url('/tasks/' . $task->id),
+                    'url' => "http://localhost:3000/myactivities/{$task->activity->id}/Activitytasks/show/{$task->id}",
                 'subject' => 'Task Reassignment Notice',
             ]));
         }
@@ -230,7 +230,7 @@ class TaskController extends Controller
                     . "**Deadline:** " . ($task->deadline ?? 'Not specified') . "\n\n"
                     . "Please review the details and complete the task within the deadline.\n\n"
                     . "For more details, click the button below.",
-                'url' => url('/tasks/' . $task->id),
+                    'url' => "http://localhost:3000/myactivities/{$task->activity->id}/Activitytasks/show/{$task->id}",
                 'subject' => 'New Task Assignment',
             ]));}
         return response()->json(new TaskResource($task));

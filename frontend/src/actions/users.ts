@@ -24,6 +24,27 @@ export async function listUsersAction() {
     };
   }
 }
+export async function listNotificationsAction() {
+  try {
+    const response = await UserApi.listNotif();
+
+    return { success: true, data: response.data };
+  } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+    }
+    console.error(
+      "❌ Erreur lors de la récupération des utilisateurs :",
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors du chargement des utilisateurs.",
+    };
+  }
+}
 
 // Récupérer un utilisateur par ID
 export async function getUserByIdAction(id: number | string) {
