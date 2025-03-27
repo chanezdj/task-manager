@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import avatar from "@/assets/images/avatar.png";
 import { Button } from "@/components/ui/Button";
@@ -28,6 +28,8 @@ import {
 import { logoutAction } from "@/actions/auth";
 import Link from "next/link";
 import { useTheme } from "next-themes";
+import NotificationList from "@/app/(authenticated)/notification/_comp/Notificationlist";
+import { useNotificationsViewModel } from "@/app/(authenticated)/notification/view-model";
 
 const getBreadcrumbs = (pathname: string) => {
   const pathSegments = pathname.split("/").filter((seg) => seg);
@@ -50,8 +52,10 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
   const pathname = usePathname();
   const breadcrumbs = getBreadcrumbs(pathname);
   const { theme, setTheme } = useTheme();
+  const [showNotifications, setShowNotifications] = useState(false);
 
-  // État pour stocker l'utilisateur
+  const { notifications } = useNotificationsViewModel();
+  const unreadCount = notifications.length; // Nombre de notifications non lues
 
   const handleLogout = async () => {
     await logoutAction();
@@ -59,8 +63,8 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
   };
 
   return (
-    <header className="w-full flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-900">
-      {/* Bouton Menu pour le Sidebar + Breadcrumb */}
+    <header className="w-full flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-900 relative">
+      {/* Sidebar + Breadcrumb */}
       <div className="flex items-center gap-4">
         <button
           onClick={() => setSidebarOpen(!isSidebarOpen)}
@@ -69,7 +73,6 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
           <PanelLeft className="w-6 h-6 text-gray-600 dark:text-gray-200" />
         </button>
 
-        {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white">
           <Link href="/dashboard" className="text-red-500 hover:underline">
             Home
@@ -90,8 +93,9 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
         </nav>
       </div>
 
-      {/* Icônes et profil */}
+      {/* Icons et Profil */}
       <div className="flex items-center gap-4">
+        {/* Mode Light/Dark */}
         <Button
           variant="ghost"
           size="icon"
@@ -105,11 +109,35 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
           )}
         </Button>
 
-        <Button variant="ghost" className="p-3 min-w-[50px] min-h-[50px]">
-          <Bell className="!w-6 !h-6 text-gray-600 dark:text-gray-200 hover:text-gray-800 dark:hover:text-white" />
-        </Button>
+        {/* Notifications avec badge rouge */}
+        {/* Notifications avec badge rouge */}
+        <div className="relative">
+  <Button
+    variant="ghost"
+    className="p-3 min-w-[50px] min-h-[50px]"
+    onClick={() => setShowNotifications(!showNotifications)}
+  >
+    <Bell className="!w-6 !h-6 text-gray-600 dark:text-gray-200 hover:text-gray-800 dark:hover:text-white" />
+    {unreadCount > 0 && (
+      <span className="absolute top-0 right-0 transform translate-x-2 -translate-y-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+        {unreadCount}
+      </span>
+    )}
+  </Button>
 
-        {/* Affichage du nom et prénom */}
+  {/* Boîte des notifications fixée en position */}
+  {showNotifications && (
+    <div className="absolute top-full right-0 mt-2 z-50 w-[36rem] bg-white shadow-lg rounded-lg border border-gray-200 
+        max-h-[700px] overflow-y-auto overflow-x-hidden">
+      <NotificationList />
+    </div>
+  )}
+</div>
+
+
+
+
+        {/* Menu Profil */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="cursor-pointer">
@@ -118,25 +146,14 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
             </Avatar>
           </DropdownMenuTrigger>
 
-          {/* Menu principal */}
-          <DropdownMenuContent
-            align="end"
-            side="bottom"
-            className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white"
-          >
-            {/* Sous-menu Settings */}
+          <DropdownMenuContent align="end" side="bottom" className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <User className="w-5 h-5 mr-2" />
                 My Profile
               </DropdownMenuSubTrigger>
 
-              {/* Ouverture VERS LE BAS */}
-              <DropdownMenuSubContent
-                className="w-48"
-                side="bottom"
-                align="start"
-              >
+              <DropdownMenuSubContent className="w-48" side="bottom" align="start">
                 <DropdownMenuItem asChild>
                   <Link href="/users/MyProfile">
                     <Eye className="w-5 h-5 mr-2" />
@@ -152,7 +169,6 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
               </DropdownMenuSubContent>
             </DropdownMenuSub>
 
-            {/* Logout */}
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="w-5 h-5 mr-2" /> Logout
             </DropdownMenuItem>

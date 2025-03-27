@@ -2,7 +2,7 @@ import axiosClient from "@/api/axiosClient";
 
 export const END_POINTS = {
   list: "/users",
-  listNotif: "/user/notification",
+  listNotif: "/user/notifications",
   update: (id: number | string) => `/users/${id}`,
 
   delete: (id: number | string) => `/users/${id}`,
