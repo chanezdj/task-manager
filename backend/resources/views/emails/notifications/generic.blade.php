@@ -10,11 +10,17 @@
 
 Dear **{{ $data['recipient_name'] }},**  
 
+@if($data['title'] === '📌 Task Deadline Reminder')
 
-@if(isset($data['task_reassigned']) && $data['task_reassigned'])
+
+The task **"{{ $data['task_title'] }}"** (linked to **{{ $data['activity_title'] ?? 'N/A' }}**, Type: **{{ $data['activity_type'] ?? 'N/A' }}**) is due **tomorrow** (**{{ $data['deadline'] }}**).  
+
+Please make sure to complete it on time.
+
+@elseif(isset($data['task_reassigned']) && $data['task_reassigned'])
 📌 **Task Update Notification** 📌  
 
-The task **"{{ $data['task_title'] }}"** (linked to **{{ $data['activity_title'] ?? 'N/A' }}** Type :  **{{ $data['activity_type'] ?? 'N/A' }}**)  has been reassigned.  
+The task **"{{ $data['task_title'] }}"** (linked to **{{ $data['activity_title'] ?? 'N/A' }}**, Type: **{{ $data['activity_type'] ?? 'N/A' }}**) has been reassigned.  
 
 @if($data['is_old_user'])
 Unfortunately, this task has been removed from your assignments.  
@@ -22,8 +28,7 @@ Unfortunately, this task has been removed from your assignments.
 It has now been assigned to you. Please check the details and take action.  
 @endif
 
-@else
-@if(isset($data['task_title']))
+@elseif(isset($data['task_title']))
 A new **task** has been assigned to you.  
 
 **Task Title:** {{ $data['task_title'] }}  
@@ -32,6 +37,7 @@ A new **task** has been assigned to you.
 **Deadline:** {{ $data['deadline'] ?? 'Not specified' }}  
 
 Please check the details and take action accordingly.  
+
 @elseif(isset($data['activity_title']))
 We are pleased to inform you that a new **activity** has been scheduled in your service.
 
@@ -40,7 +46,6 @@ We are pleased to inform you that a new **activity** has been scheduled in your 
 **Start Date:** {{ $data['start_date'] }}  
 
 Please review the details and take the necessary actions.  
-@endif
 @endif
 
 @component('mail::button', ['url' => $data['url'], 'color' => 'red'])
