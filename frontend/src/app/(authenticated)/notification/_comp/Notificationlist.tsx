@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useNotificationsViewModel } from "@/app/(authenticated)/notification/view-model";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button } from "@/components/ui/button";
 
 const NotificationList = () => {
   const { notifications, isLoading, error, handleMarkAsSeen } =
@@ -15,22 +14,7 @@ const NotificationList = () => {
       <div className="p-6 border rounded-lg bg-white shadow-md w-[38rem] max-h-[500px] overflow-y-auto">
         <div className="flex justify-between items-center border-b pb-3">
           <h2 className="text-xl font-semibold">Notifications</h2>
-          <div className="flex gap-2">
-            <Button
-              variant={filter === "all" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setFilter("all")}
-            >
-              Tous
-            </Button>
-            <Button
-              variant={filter === "unread" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setFilter("unread")}
-            >
-              Non lus
-            </Button>
-          </div>
+          <div className="flex gap-2"></div>
         </div>
         <div className="space-y-4 mt-4">
           {[...Array(5)].map((_, index) => (
