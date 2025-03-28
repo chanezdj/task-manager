@@ -45,7 +45,27 @@ export async function listNotificationsAction() {
     };
   }
 }
-
+export async function markAsSeenAction(id: number | string) {
+  try {
+    await UserApi.markAsSeen(id);
+    console.log(`✅ Notification ${id} marquée comme lue.`);
+    return { success: true };
+  } catch (error) {
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+    console.error(
+      `❌ Erreur lors du marquage de la notification ${id} comme lue :`,
+      error
+    );
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        "Erreur lors du marquage de la notification comme lue.",
+    };
+  }
+}
 // Récupérer un utilisateur par ID
 export async function getUserByIdAction(id: number | string) {
   try {

@@ -54,12 +54,18 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
   const { theme, setTheme } = useTheme();
   const [showNotifications, setShowNotifications] = useState(false);
 
-  const { notifications } = useNotificationsViewModel();
-  const unreadCount = notifications.length; // Nombre de notifications non lues
+  const { unreadCount, refreshNotifications } = useNotificationsViewModel();
+  // Nombre de notifications non lues
 
   const handleLogout = async () => {
     await logoutAction();
     router.push("/login");
+  };
+  const handleOpenNotifications = () => {
+    setShowNotifications(!showNotifications);
+    if (!showNotifications) {
+      refreshNotifications(); // Actualiser le nombre de notifications non lues
+    }
   };
 
   return (
@@ -112,30 +118,29 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
         {/* Notifications avec badge rouge */}
         {/* Notifications avec badge rouge */}
         <div className="relative">
-  <Button
-    variant="ghost"
-    className="p-3 min-w-[50px] min-h-[50px]"
-    onClick={() => setShowNotifications(!showNotifications)}
-  >
-    <Bell className="!w-6 !h-6 text-gray-600 dark:text-gray-200 hover:text-gray-800 dark:hover:text-white" />
-    {unreadCount > 0 && (
-      <span className="absolute top-0 right-0 transform translate-x-2 -translate-y-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-        {unreadCount}
-      </span>
-    )}
-  </Button>
+          <Button
+            variant="ghost"
+            className="p-3 min-w-[50px] min-h-[50px]"
+            onClick={handleOpenNotifications}
+          >
+            <Bell className="!w-6 !h-6 text-gray-600 dark:text-gray-200 hover:text-gray-800 dark:hover:text-white" />
+            {unreadCount > 0 && (
+              <span className="absolute top-2 right-1 transform translate-x-2 -translate-y-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
+          </Button>
 
-  {/* Boîte des notifications fixée en position */}
-  {showNotifications && (
-    <div className="absolute top-full right-0 mt-2 z-50 w-[36rem] bg-white shadow-lg rounded-lg border border-gray-200 
-        max-h-[700px] overflow-y-auto overflow-x-hidden">
-      <NotificationList />
-    </div>
-  )}
-</div>
-
-
-
+          {/* Boîte des notifications fixée en position */}
+          {showNotifications && (
+            <div
+              className="absolute top-full right-0 mt-2 z-50 w-[36rem] bg-white shadow-lg rounded-lg border border-gray-200 
+        max-h-[700px] overflow-y-auto overflow-x-hidden"
+            >
+              <NotificationList />
+            </div>
+          )}
+        </div>
 
         {/* Menu Profil */}
         <DropdownMenu>
@@ -146,14 +151,22 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
             </Avatar>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" side="bottom" className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
+          <DropdownMenuContent
+            align="end"
+            side="bottom"
+            className="w-52 bg-white dark:bg-gray-800 text-gray-800 dark:text-white"
+          >
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <User className="w-5 h-5 mr-2" />
                 My Profile
               </DropdownMenuSubTrigger>
 
-              <DropdownMenuSubContent className="w-48" side="bottom" align="start">
+              <DropdownMenuSubContent
+                className="w-48"
+                side="bottom"
+                align="start"
+              >
                 <DropdownMenuItem asChild>
                   <Link href="/users/MyProfile">
                     <Eye className="w-5 h-5 mr-2" />

@@ -116,15 +116,8 @@ class TaskController extends Controller
                     'deadline' => $task->deadline ?? 'Not specified', // ✅ Added due date
                     'url' => "http://localhost:3000/myactivities/{$task->activity->id}/Activitytasks/show/{$task->id}",
                     'subject' => 'New Task: ' . $task->title,
-                    'message' => "Dear {$assignedUser->firstname},\n\n"
-                    . "A new **task** has been assigned to you.\n\n"
-                    . "**Task Title:** {$task->title}\n"
-                    . "**Related Activity:** {$task->activity->title} Type : **{$task->activity->typeActivity->name}**\n"
-    
-                    . "**Start Date:** " . ($task->start_date ?? 'Not specified') . "\n\n"
-                    . "**Deadline:** " . ($task->deadline ?? 'Not specified') . "\n\n"
-                    . "Please review the details and complete the task within the deadline.\n\n"
-                    . "For more details, click the button below.",
+                   'message' => "the ctask (**{$task->title}**) has been assigned to you. Click to view details."
+
 
                 ]));
             }
@@ -202,9 +195,7 @@ class TaskController extends Controller
                 'is_old_user' => true,
                 'is_new_user' => false,
                 'activity_type' => $task->activity->typeActivity->name ?? 'N/A',
-                'message' => "Dear {$oldUser->firstname},\n\n"
-                    . "The task **{$task->title}**  linked to Acitivty **{$task->activity->title}** Type**{$task->activity->typeActivity->name}** is no longer assigned to you. It has been reassigned to another user.\n\n"
-                    . "For any questions, please contact your manager.",
+                'message' => "The task \"{$task->title}\" is no longer assigned to you. Click to check details.",  
                     'url' => "http://localhost:3000/myactivities/{$task->activity->id}/Activitytasks/show/{$task->id}",
                 'subject' => 'Task Reassignment Notice',
             ]));
@@ -214,7 +205,7 @@ class TaskController extends Controller
         if ($newUser && $oldUser?->id !== $newUser->id) {
             Log::info("📢 Notification envoyée à le nouveau  utilisateur: {$newUser->email}");
             $newUser->notify(new GenericNotification([
-                'title' => 'New Task Assigned',
+                'title' => 'Task Reassigned',
                 'recipient_name' => $newUser->firstname,
                 'task_title' => $task->title,
                 'task_reassigned' => true,
@@ -222,14 +213,7 @@ class TaskController extends Controller
                 'is_old_user'=>false,
                 'activity_title' => $task->activity->title ?? 'N/A',
                 'activity_type' => $task->activity->typeActivity->name ?? 'N/A',
-                'message' => "Dear {$newUser->firstname},\n\n"
-                    . "A task has been assigned to you.\n\n"
-                    . "**Task Title:** {$task->title} \n"
-                    . "**Activity Title:** {$task->activity->title} Type : **{$task->activity->typeActivity->name}**\n"
-                    . "**Start Date:** " . ($task->start_date ?? 'Not specified') . "\n\n"
-                    . "**Deadline:** " . ($task->deadline ?? 'Not specified') . "\n\n"
-                    . "Please review the details and complete the task within the deadline.\n\n"
-                    . "For more details, click the button below.",
+               'message' => "The task \"{$task->title}\" is now assigned to you. Click to check details",  
                     'url' => "http://localhost:3000/myactivities/{$task->activity->id}/Activitytasks/show/{$task->id}",
                 'subject' => 'New Task Assignment',
             ]));}

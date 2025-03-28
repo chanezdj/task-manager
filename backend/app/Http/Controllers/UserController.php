@@ -102,7 +102,14 @@ class UserController extends Controller
     }
     public function getUserNotifications()
 {
-    return response()->json(Auth::user()->notifications()->orderBy('created_at', 'desc')->get());
+    $user = auth()->user();
+    $notifications = $user->notifications()->orderBy('created_at', 'desc')->get();
+    $unreadCount = $user->unreadNotifications()->count();
+
+    return response()->json([
+        'notifications' => $notifications,
+        'unread_count' => $unreadCount,
+    ]);
 }
 
     

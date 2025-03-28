@@ -167,12 +167,6 @@ export default function ActivityFormPage() {
                 <Button
                   type="submit"
                   className="bg-black text-white hover:bg-gray-800"
-                >
-                  {isUpdate ? "Save" : "Create"}
-                </Button>
-                <Button
-                  type="submit"
-                  className="bg-black text-white hover:bg-gray-800"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (

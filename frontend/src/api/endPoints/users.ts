@@ -16,9 +16,12 @@ export const END_POINTS = {
   showrole: (id: number | string) => `/roles/${id}`,
   listPermissions: "/permissions",
   createrole: "/roles",
+  markAsSeen: (id: number | string) => `/notifications/seen/${id}`,
 };
 
 export const UserApi = {
+  markAsSeen: (id: number | string) =>
+    axiosClient.post(END_POINTS.markAsSeen(id)),
   listNotif: () => axiosClient.get(END_POINTS.listNotif),
   list: () => axiosClient.get(END_POINTS.list),
 

@@ -10,7 +10,7 @@ Route::middleware('auth:api')->group(function () {
 
     Route::get('/user/notifications', [UserController::class, 'getUserNotifications']);
 
-    Route::post('/notifications/Seen', [UserController::class, 'markAsRead']);
+    Route::post('/notifications/seen/{id}', [UserController::class, 'markAsRead']);
     // Voir un utilisateur
     Route::get('/users/{id}', [UserController::class, 'show']);
 

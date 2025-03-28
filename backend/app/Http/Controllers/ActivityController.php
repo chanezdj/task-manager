@@ -42,13 +42,8 @@ class ActivityController extends Controller
                 'url' => "http://localhost:3000/myactivities/{$activity->id}",
 
                 'subject' => 'Important: New Activity Notification',
-                'message' => "Dear {$user->firstname},\n\n"
-                    . "We are pleased to inform you that a new activity has been scheduled in your service.\n\n"
-                    . "**Activity Title:** {$activity->title}\n"
-                    . "**Type:** {$activity->typeActivity->name}\n"
-                    . "**Start Date:** {$activity->start_date}\n\n"
-                    . "Please review the details and take the necessary actions.\n\n"
-                    . "For more details, click the button below.",
+              'message' => "New activity (**{$activity->title}**) has been scheduled in your service. Click to view details."
+
             ]));
         }
         
