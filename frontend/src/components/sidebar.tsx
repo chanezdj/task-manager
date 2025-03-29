@@ -33,7 +33,6 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
         isOpen ? "w-52" : "w-16"
       )}
     >
-      {/* Logo + Task App sur une seule ligne */}
       <div className="h-16 flex items-center px-4 space-x-14">
         <DjezzyLogo className="w-8 h-8" />
         <span
@@ -42,13 +41,35 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
             !isOpen && "opacity-0 hidden"
           )}
         >
-          Task App
+          Planit Djezzy
         </span>
       </div>
 
       <nav className="flex flex-col gap-2 p-3 mt-4">
-        <SidebarItem href="/dashboard" icon={<LineChart />} label="Dashboard" isOpen={isOpen} />
-        <SidebarItem href="/myactivities" icon={<NotebookPen />} label="My Activities" isOpen={isOpen} />
+        <SidebarItem
+          href="/dashboard"
+          icon={
+            <LineChart
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="Dashboard"
+          isOpen={isOpen}
+        />
+        <SidebarItem
+          href="/myactivities"
+          icon={
+            <NotebookPen
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="My Activities"
+          isOpen={isOpen}
+        />
 
         {/* Menu déroulant Settings */}
         <div className="relative">
@@ -57,25 +78,138 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
             className={cn(
               "flex items-center font-bold gap-3 p-3 rounded-md w-full transition-all",
               "hover:bg-gray-200 dark:hover:bg-gray-700",
-              isSettingsOpen || pathname.startsWith("/settings") ? "bg-gray-200 dark:bg-gray-700" : ""
+              isSettingsOpen || pathname.startsWith("/settings")
+                ? "bg-gray-200 dark:bg-gray-700"
+                : ""
             )}
           >
-            <Settings />
+            <Settings
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
             {isOpen && <span>Settings</span>}
-            {isOpen && <ChevronDown className={`ml-auto transition-transform ${isSettingsOpen ? "rotate-180" : ""}`} />}
+            {isOpen && (
+              <ChevronDown
+                size={18}
+                strokeWidth={1.5}
+                className={`ml-auto transition-transform ${
+                  isSettingsOpen ? "rotate-180" : ""
+                }`}
+              />
+            )}
           </button>
 
           {isSettingsOpen && (
             <div className="mt-2 bg-gray-100 dark:bg-gray-800 rounded-md w-full p-2">
-              <SidebarItem href="/services" icon={<Layers />} label="Services" isOpen={isOpen} />
-              <SidebarItem href="/users" icon={<Users />} label="Users" isOpen={isOpen} />
-              <SidebarItem href="/roles" icon={<ShieldCheck />} label="Roles" isOpen={isOpen} />
-              <SidebarItem href="/activities" icon={<CalendarCheck />} label="Activities" isOpen={isOpen} />
-              <SidebarItem href="/typeActivities" icon={<ClipboardList />} label="Activity Types" isOpen={isOpen} />
-              <SidebarItem href="/tasks" icon={<ListTodo />} label="Tasks" isOpen={isOpen} />
-              <SidebarItem href="/status" icon={<CheckCircle />} label="Status" isOpen={isOpen} />
-              <SidebarItem href="/priority" icon={<ArrowUpCircle />} label="Priority" isOpen={isOpen} />
-              <SidebarItem href="/channel" icon={<GitBranch />} label="Channel" isOpen={isOpen} />
+              <SidebarItem
+                href="/services"
+                icon={
+                  <Layers
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Services"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/users"
+                icon={
+                  <Users
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Users"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/roles"
+                icon={
+                  <ShieldCheck
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Roles"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/activities"
+                icon={
+                  <CalendarCheck
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Activities"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/typeActivities"
+                icon={
+                  <ClipboardList
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Activity Types"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/tasks"
+                icon={
+                  <ListTodo
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Tasks"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/status"
+                icon={
+                  <CheckCircle
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Status"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/priority"
+                icon={
+                  <ArrowUpCircle
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Priority"
+                isOpen={isOpen}
+              />
+              <SidebarItem
+                href="/channel"
+                icon={
+                  <GitBranch
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-gray-600 dark:text-gray-300"
+                  />
+                }
+                label="Channel"
+                isOpen={isOpen}
+              />
             </div>
           )}
         </div>
@@ -84,7 +218,17 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
   );
 }
 
-function SidebarItem({ href, icon, label, isOpen }: { href: string; icon: JSX.Element; label: string; isOpen: boolean }) {
+function SidebarItem({
+  href,
+  icon,
+  label,
+  isOpen,
+}: {
+  href: string;
+  icon: JSX.Element;
+  label: string;
+  isOpen: boolean;
+}) {
   const pathname = usePathname();
   const isActive = pathname === href;
 
