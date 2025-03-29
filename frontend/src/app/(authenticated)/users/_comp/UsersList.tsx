@@ -35,6 +35,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import PaginationComponent from "@/components/Pagination";
 
 export default function UsersTable() {
   const {
@@ -58,6 +59,13 @@ export default function UsersTable() {
     canEdit,
     showActionsColumn,
     handleViewUser,
+    currentPage,
+
+    totalPages,
+
+    setCurrentPage,
+    nextPage,
+    prevPage,
   } = useUserAction();
 
   return (
@@ -107,120 +115,135 @@ export default function UsersTable() {
       {error && <p className="text-red-500">Error: {error}</p>}
 
       {!loading && !error && filteredUsers.length > 0 ? (
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader className="bg-gray-100">
-              <TableRow>
-                {visibleColumns.registration_number && (
-                  <TableHead className="font-bold text-gray-600">ID</TableHead>
-                )}
-                {visibleColumns.firstname && (
-                  <TableHead className="font-bold text-gray-600">
-                    First Name
-                  </TableHead>
-                )}
-                {visibleColumns.lastname && (
-                  <TableHead className="font-bold text-gray-600">
-                    Last Name
-                  </TableHead>
-                )}
-                {visibleColumns.email && (
-                  <TableHead className="font-bold text-gray-600">
-                    Email
-                  </TableHead>
-                )}
-                {visibleColumns.position && (
-                  <TableHead className="font-bold text-gray-600">
-                    Position
-                  </TableHead>
-                )}
-                {visibleColumns.service && (
-                  <TableHead className="font-bold text-gray-600">
-                    Service
-                  </TableHead>
-                )}
-                {visibleColumns.roles && (
-                  <TableHead className="font-bold text-gray-600">
-                    Roles
-                  </TableHead>
-                )}
-                {showActionsColumn && (
-                  <TableHead className="text-right font-bold text-gray-600">
-                    Actions
-                  </TableHead>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredUsers.map((user) => (
-                <TableRow key={user.id}>
+        <>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader className="bg-gray-100">
+                <TableRow>
                   {visibleColumns.registration_number && (
-                    <TableCell>{user.registration_number}</TableCell>
+                    <TableHead className="font-bold text-gray-600">
+                      ID
+                    </TableHead>
                   )}
                   {visibleColumns.firstname && (
-                    <TableCell>{user.firstname}</TableCell>
+                    <TableHead className="font-bold text-gray-600">
+                      First Name
+                    </TableHead>
                   )}
                   {visibleColumns.lastname && (
-                    <TableCell>{user.lastname}</TableCell>
+                    <TableHead className="font-bold text-gray-600">
+                      Last Name
+                    </TableHead>
                   )}
-                  {visibleColumns.email && <TableCell>{user.email}</TableCell>}
+                  {visibleColumns.email && (
+                    <TableHead className="font-bold text-gray-600">
+                      Email
+                    </TableHead>
+                  )}
                   {visibleColumns.position && (
-                    <TableCell>{user.position}</TableCell>
+                    <TableHead className="font-bold text-gray-600">
+                      Position
+                    </TableHead>
                   )}
                   {visibleColumns.service && (
-                    <TableCell>{user.service?.name ?? "Unassigned"}</TableCell>
+                    <TableHead className="font-bold text-gray-600">
+                      Service
+                    </TableHead>
                   )}
                   {visibleColumns.roles && (
-                    <TableCell>
-                      {user.roles.map((role) => role.name).join(", ")}
-                    </TableCell>
+                    <TableHead className="font-bold text-gray-600">
+                      Roles
+                    </TableHead>
                   )}
                   {showActionsColumn && (
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost">
-                            <MoreVertical className="w-5 h-5" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => handleViewUser(user.id)}
-                            className="text-gris-500"
-                          >
-                            <Eye className="w-4 h-4 mr-2" />
-                            details
-                          </DropdownMenuItem>
-                          {canEdit && (
-                            <DropdownMenuItem
-                              onClick={() => handleUpdateUser(user.id)}
-                              className="text-blue-500"
-                            >
-                              <Edit className="w-4 h-4 mr-2" />
-                              Update
-                            </DropdownMenuItem>
-                          )}
-                          {canDelete && (
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setUserToDelete(user);
-                                setOpenDeleteDialog(true);
-                              }}
-                              className="text-red-500"
-                            >
-                              <Trash className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+                    <TableHead className="text-right font-bold text-gray-600">
+                      Actions
+                    </TableHead>
                   )}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.map((user) => (
+                  <TableRow key={user.id}>
+                    {visibleColumns.registration_number && (
+                      <TableCell>{user.registration_number}</TableCell>
+                    )}
+                    {visibleColumns.firstname && (
+                      <TableCell>{user.firstname}</TableCell>
+                    )}
+                    {visibleColumns.lastname && (
+                      <TableCell>{user.lastname}</TableCell>
+                    )}
+                    {visibleColumns.email && (
+                      <TableCell>{user.email}</TableCell>
+                    )}
+                    {visibleColumns.position && (
+                      <TableCell>{user.position}</TableCell>
+                    )}
+                    {visibleColumns.service && (
+                      <TableCell>
+                        {user.service?.name ?? "Unassigned"}
+                      </TableCell>
+                    )}
+                    {visibleColumns.roles && (
+                      <TableCell>
+                        {user.roles.map((role) => role.name).join(", ")}
+                      </TableCell>
+                    )}
+                    {showActionsColumn && (
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost">
+                              <MoreVertical className="w-5 h-5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={() => handleViewUser(user.id)}
+                              className="text-gris-500"
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              details
+                            </DropdownMenuItem>
+                            {canEdit && (
+                              <DropdownMenuItem
+                                onClick={() => handleUpdateUser(user.id)}
+                                className="text-blue-500"
+                              >
+                                <Edit className="w-4 h-4 mr-2" />
+                                Update
+                              </DropdownMenuItem>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setUserToDelete(user);
+                                  setOpenDeleteDialog(true);
+                                }}
+                                className="text-red-500"
+                              >
+                                <Trash className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <PaginationComponent
+            currentPage={currentPage}
+            totalPages={totalPages}
+            prevPage={prevPage}
+            nextPage={nextPage}
+            setCurrentPage={setCurrentPage}
+          />
+        </>
       ) : (
         !loading && !error && <p className="text-gray-500">No users found.</p>
       )}

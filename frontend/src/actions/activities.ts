@@ -6,10 +6,12 @@ import { redirect } from "next/navigation";
 export async function listActivitiesAction(
   page = 1,
   perPage = 10,
-  serviceId?: number
+  serviceId?: number,
+  filters = {}
 ) {
   try {
-    const response = await ActivityApi.list(page, perPage, serviceId);
+    console.log(page, perPage, serviceId, filters);
+    const response = await ActivityApi.list(page, perPage, serviceId, filters);
 
     return { success: true, data: response.data };
   } catch (error) {

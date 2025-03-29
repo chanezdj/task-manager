@@ -3,9 +3,9 @@
 import { UserApi } from "@/api/endPoints/users";
 import { redirect } from "next/navigation";
 
-export async function listUsersAction() {
+export async function listUsersAction(page = 1, perPage = 10) {
   try {
-    const response = await UserApi.list();
+    const response = await UserApi.list(page, perPage);
 
     return { success: true, data: response.data };
   } catch (error) {

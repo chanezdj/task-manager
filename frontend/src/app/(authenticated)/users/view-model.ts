@@ -25,7 +25,9 @@ export function useUserAction() {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletedUser, setDeletedUser] = useState<User | null>(null);
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [visibleColumns, setVisibleColumns] = useState({
@@ -60,17 +62,18 @@ export function useUserAction() {
   useEffect(() => {
     async function fetchUsers() {
       setLoading(true);
-      const result = await listUsersAction();
+      const result = await listUsersAction(currentPage, perPage);
       if (result.success && Array.isArray(result.data.data)) {
         setUsers(result.data.data);
         setFilteredUsers(result.data.data);
+        setTotalPages(result.data.meta.last_page);
       } else {
         setError(result.error || "Invalid data received.");
       }
       setLoading(false);
     }
     fetchUsers();
-  }, []);
+  }, [currentPage]);
 
   // Filter users based on search
   useEffect(() => {
@@ -89,6 +92,17 @@ export function useUserAction() {
       );
     }
   }, [search, users]);
+  const nextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
   const handleDeleteUser = async (userId: string) => {
     setLoading(true);
     const result = await deleteUserAction(userId);
@@ -128,6 +142,13 @@ export function useUserAction() {
     canDelete,
     showActionsColumn,
     handleViewUser,
+    currentPage,
+
+    totalPages,
+
+    setCurrentPage,
+    nextPage,
+    prevPage,
   };
 }
 

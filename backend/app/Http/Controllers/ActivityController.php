@@ -15,10 +15,44 @@ class ActivityController extends Controller
     public function index(Request $request)
     {
         $query = Activity::with(['service', 'typeActivity']);
+     
+    
+        // Filtrer par serviceId si fourni
+        if ($request->filled('serviceId')) {
+            $query->where('service_id', $request->serviceId);
+        }
+    
+        // 🔍 Recherche par titre (partiel)
+        if ($request->filled('title')) {
+            $query->where('title', 'LIKE', "%{$request->title}%");
+        }
 
-         // Vérifier si un serviceId est passé en paramètre
-         if ($request->has('serviceId')) {
-        $query->where('service_id', $request->serviceId);
+        // 🔍 Recherche par nom du service (partiel)
+        if ($request->filled('service')) {
+            $query->whereHas('service', function ($q) use ($request) {
+                $q->where('name', 'LIKE', "%{$request->service}%");
+            });
+        }
+
+        // 🔍 Recherche par type d'activité (partiel)
+        if ($request->filled('typeActivity')) {
+            $query->whereHas('typeActivity', function ($q) use ($request) {
+                $q->where('name', 'LIKE', "%{$request->typeActivity}%");
+            });
+        }
+
+        // 🔍 Recherche par statut (partiel)
+        if ($request->filled('status')) {
+            $query->where('status', 'LIKE', "%{$request->status}%");
+        }
+
+        // 🔍 Recherche par mois et année
+        if ($request->filled('month') ) {
+            $query->whereMonth('start_date', $request->month);}
+
+        
+        if ($request->filled('year') ) {
+            $query->whereYear('start_date', $request->year);
         }
 
         return ActivityResource::collection($query->paginate(10));

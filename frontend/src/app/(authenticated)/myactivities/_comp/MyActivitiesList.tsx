@@ -1,25 +1,31 @@
 "use client";
 
-import { useMyActivities } from "../view-model";
+// import { useMyActivities } from "../view-model";
 import Link from "next/link";
 import { format } from "date-fns";
 import fr from "date-fns/locale/fr";
-import { CalendarDays, AlarmClock, Layers } from "lucide-react";
+import { CalendarDays, AlarmClock, Layers, LoaderIcon } from "lucide-react";
 import DetailsCard from "@/components/DetailCard";
+import { useActivityList } from "../../activities/view-model";
+import PaginationComponent from "@/components/Pagination";
 
 export default function MyActivitiesList() {
-  const { activities, loading, error } = useMyActivities();
+  const {
+    activities,
+    loading,
+    error,
+    currentPage,
+    nextPage,
+    totalPages,
+    setCurrentPage,
+    prevPage,
+  } = useActivityList();
 
-  if (loading)
-    return (
-      <p className="text-gray-700 dark:text-gray-300 text-lg">Loading...</p>
-    );
-  if (error)
-    return (
-      <p className="text-red-500 dark:text-red-400 text-lg font-bold">
-        Error : {error}
-      </p>
-    );
+  <div className="flex justify-center items-center">
+    {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}
+
+    {error && <p className="text-red-500 text-center">Error: {error}</p>}
+  </div>;
 
   return (
     <div className="p-6 bg-gray-100 dark:bg-gray-900 min-h-screen">
@@ -45,7 +51,6 @@ export default function MyActivitiesList() {
                 {activity.description}
               </span>
             }
-            
           >
             <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 text-sm mt-0">
               <Layers className="w-4 h-4 text-blue-500" />
@@ -60,6 +65,13 @@ export default function MyActivitiesList() {
           </DetailsCard>
         ))}
       </div>
+      <PaginationComponent
+        currentPage={currentPage}
+        totalPages={totalPages}
+        prevPage={prevPage}
+        nextPage={nextPage}
+        setCurrentPage={setCurrentPage}
+      />
     </div>
   );
 }

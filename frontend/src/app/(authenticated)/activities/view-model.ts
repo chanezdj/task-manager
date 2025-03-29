@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   listActivitiesAction,
   deleteActivityAction,
@@ -17,6 +17,8 @@ import { useAuth } from "@/context/AuthContext";
 
 export function useActivityList() {
   const router = useRouter();
+  const pathname = usePathname();
+
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +26,15 @@ export function useActivityList() {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
-  const { permissions, loadingp } = useAuth();
+  const { permissions, loadingp, user } = useAuth();
+  const [filters, setFilters] = useState({
+    title: "",
+    service: "",
+    typeActivity: "",
+    status: "",
+    month: "",
+    year: "",
+  });
 
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
@@ -48,8 +58,18 @@ export function useActivityList() {
   useEffect(() => {
     async function fetchActivities() {
       setLoading(true);
+      let serviceId = undefined;
+
+      if (pathname === "/myactivities" && user?.service?.id) {
+        serviceId = user.service.id;
+      }
       try {
-        const result = await listActivitiesAction(currentPage, perPage);
+        const result = await listActivitiesAction(
+          currentPage,
+          perPage,
+          serviceId,
+          filters
+        );
 
         if (result.success && Array.isArray(result.data.data)) {
           setActivities(result.data.data);
@@ -65,7 +85,7 @@ export function useActivityList() {
       setLoading(false);
     }
     fetchActivities();
-  }, [currentPage, perPage]);
+  }, [currentPage, perPage, filters]);
   const nextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
@@ -76,6 +96,19 @@ export function useActivityList() {
     if (currentPage > 1) {
       setCurrentPage(currentPage - 1);
     }
+  };
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => {
+      if (key === "date") {
+        const date = new Date(value);
+        return {
+          ...prev,
+          month: date.getMonth() + 1,
+          year: date.getFullYear(),
+        };
+      }
+      return { ...prev, [key]: value };
+    });
   };
 
   const filteredActivities = activities.filter((activity) =>
@@ -123,6 +156,7 @@ export function useActivityList() {
     handleCreateActivity,
     handleDeleteActivity,
     handleViewActivity,
+    handleFilterChange,
     activityToDelete,
     setActivityToDelete,
     filteredActivities,
@@ -138,6 +172,7 @@ export function useActivityList() {
     canCreate,
     canDelete,
     currentPage,
+    filters,
     totalPages,
     perPage,
     setPerPage,

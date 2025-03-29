@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/dialog";
 import ActivityPagination from "@/components/Pagination";
 import PaginationComponent from "@/components/Pagination";
+import SelectMonth from "@/components/SelectMonth";
 
 export default function ActivityList() {
   const {
@@ -68,43 +69,65 @@ export default function ActivityList() {
     canEdit,
     currentPage,
     totalPages,
-    perPage,
-    setPerPage,
+    handleFilterChange,
     setCurrentPage,
     nextPage,
     prevPage,
-  } = useActivityList(); // Correction de la faute de frappe
-
+    filters,
+  } = useActivityList();
   return (
     <div className="p-6 w-full">
-      <h1 className="text-2xl font-bold mb-4">Activities</h1>
-
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2 w-full max-w-md">
-          <Search className="w-5 h-5 text-gray-500" />
-          <Input
-            type="text"
-            placeholder="Search Activity..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full"
-          />
+        <h1 className="text-2xl font-bold">Activities</h1>
+        <div className="flex gap-4 ml-auto">
+          {canCreate && (
+            <Button
+              onClick={handleCreateActivity}
+              variant="outline"
+              className="bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              New Activity
+            </Button>
+          )}
         </div>
+      </div>
 
-        {canCreate && (
-          <Button
-            onClick={handleCreateActivity}
-            variant="outline"
-            className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            New Activity
-          </Button>
-        )}
-
+      {/* Barre de filtres en une seule ligne */}
+      <div className="flex flex-nowrap overflow-x-auto items-center gap-2 mb-4">
+        <Input
+          placeholder="By Title"
+          value={filters.title || ""}
+          onChange={(e) => handleFilterChange("title", e.target.value)}
+        />
+        <Input
+          placeholder="By Service"
+          value={filters.service || ""}
+          onChange={(e) => handleFilterChange("service", e.target.value)}
+        />
+        <Input
+          placeholder="By Type"
+          value={filters.typeActivity || ""}
+          onChange={(e) => handleFilterChange("typeActivity", e.target.value)}
+        />
+        <Input
+          placeholder="Status"
+          value={filters.status || ""}
+          onChange={(e) => handleFilterChange("status", e.target.value)}
+        />
+        <SelectMonth
+          value={filters.month || ""}
+          onSelect={(month) => handleFilterChange("month", month)}
+        />
+        <Input
+          type="number"
+          placeholder="By Year"
+          value={filters.year || ""}
+          onChange={(e) => handleFilterChange("year", e.target.value)}
+        />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-4">
+            <Button variant="outline">
               Columns <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
