@@ -13,6 +13,10 @@ import {
   Trash,
   Plus,
   Eye,
+  LoaderCircleIcon,
+  LoaderPinwheelIcon,
+  LoaderPinwheel,
+  LoaderIcon,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -37,6 +41,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import ActivityPagination from "@/components/Pagination";
+import PaginationComponent from "@/components/Pagination";
 
 export default function ActivityList() {
   const {
@@ -60,6 +66,13 @@ export default function ActivityList() {
     canCreate,
     canDelete,
     canEdit,
+    currentPage,
+    totalPages,
+    perPage,
+    setPerPage,
+    setCurrentPage,
+    nextPage,
+    prevPage,
   } = useActivityList(); // Correction de la faute de frappe
 
   return (
@@ -114,117 +127,129 @@ export default function ActivityList() {
         </DropdownMenu>
       </div>
 
-      {loading && <p className="text-gray-500 text-center">Loading...</p>}
-      {error && <p className="text-red-500 text-center">Error: {error}</p>}
+      <div className="flex justify-center items-center">
+        {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}
 
+        {error && <p className="text-red-500 text-center">Error: {error}</p>}
+      </div>
       {!loading && !error && filteredActivities.length > 0 ? (
-        <div className="overflow-x-auto rounded-md border w-full">
-          <Table className="table-auto w-full">
-            <TableHeader className="bg-gray-100">
-              <TableRow>
-                {visibleColumns.ID && (
-                  <TableHead className="text-left">ID</TableHead>
-                )}
-                {visibleColumns.Title && (
-                  <TableHead className="text-left">Title</TableHead>
-                )}
-                {visibleColumns.Description && (
-                  <TableHead className="text-left">Description</TableHead>
-                )}
-                {visibleColumns.StartDate && (
-                  <TableHead className="text-left">Start Date</TableHead>
-                )}
-                {visibleColumns.DueDate && (
-                  <TableHead className="text-left">Due Date</TableHead>
-                )}
-                {visibleColumns.EndDate && (
-                  <TableHead className="text-left">End Date</TableHead>
-                )}
-                {visibleColumns.Status && (
-                  <TableHead className="text-left">Status</TableHead>
-                )}
-                {visibleColumns.ServiceId && (
-                  <TableHead className="text-left">Service</TableHead>
-                )}
-                {visibleColumns.TypeActivityId && (
-                  <TableHead className="text-left">Type Activity</TableHead>
-                )}
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredActivities.map((activity) => (
-                <TableRow key={activity.id}>
-                  {visibleColumns.ID && <TableCell>{activity.id}</TableCell>}
+        <>
+          <div className="overflow-x-auto rounded-md border w-full">
+            <Table className="table-auto w-full">
+              <TableHeader className="bg-gray-100">
+                <TableRow>
+                  {visibleColumns.ID && (
+                    <TableHead className="text-left">ID</TableHead>
+                  )}
                   {visibleColumns.Title && (
-                    <TableCell>{activity.title}</TableCell>
+                    <TableHead className="text-left">Title</TableHead>
                   )}
                   {visibleColumns.Description && (
-                    <TableCell>{activity.description}</TableCell>
+                    <TableHead className="text-left">Description</TableHead>
                   )}
                   {visibleColumns.StartDate && (
-                    <TableCell>{activity.start_date}</TableCell>
+                    <TableHead className="text-left">Start Date</TableHead>
                   )}
                   {visibleColumns.DueDate && (
-                    <TableCell>{activity.due_date}</TableCell>
+                    <TableHead className="text-left">Due Date</TableHead>
                   )}
                   {visibleColumns.EndDate && (
-                    <TableCell>{activity.end_date || "-"}</TableCell>
+                    <TableHead className="text-left">End Date</TableHead>
                   )}
                   {visibleColumns.Status && (
-                    <TableCell>{activity.status}</TableCell>
+                    <TableHead className="text-left">Status</TableHead>
                   )}
                   {visibleColumns.ServiceId && (
-                    <TableCell>{activity.service.name}</TableCell>
+                    <TableHead className="text-left">Service</TableHead>
                   )}
                   {visibleColumns.TypeActivityId && (
-                    <TableCell>{activity.type_activity.name}</TableCell>
+                    <TableHead className="text-left">Type Activity</TableHead>
                   )}
-
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-5 h-5 text-gray-600" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleViewActivity(activity.id)}
-                          className="text-gray-500"
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          details
-                        </DropdownMenuItem>
-                        {canEdit && (
-                          <DropdownMenuItem
-                            onClick={() => handleUpdateActivity(activity.id)}
-                            className="text-blue-500"
-                          >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Update
-                          </DropdownMenuItem>
-                        )}
-                        {canDelete && (
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setActivityToDelete(activity);
-                              setOpenDeleteDialog(true);
-                            }}
-                            className="text-red-500"
-                          >
-                            <Trash className="w-4 h-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {filteredActivities.map((activity) => (
+                  <TableRow key={activity.id}>
+                    {visibleColumns.ID && <TableCell>{activity.id}</TableCell>}
+                    {visibleColumns.Title && (
+                      <TableCell>{activity.title}</TableCell>
+                    )}
+                    {visibleColumns.Description && (
+                      <TableCell>{activity.description}</TableCell>
+                    )}
+                    {visibleColumns.StartDate && (
+                      <TableCell>{activity.start_date}</TableCell>
+                    )}
+                    {visibleColumns.DueDate && (
+                      <TableCell>{activity.due_date}</TableCell>
+                    )}
+                    {visibleColumns.EndDate && (
+                      <TableCell>{activity.end_date || "-"}</TableCell>
+                    )}
+                    {visibleColumns.Status && (
+                      <TableCell>{activity.status}</TableCell>
+                    )}
+                    {visibleColumns.ServiceId && (
+                      <TableCell>{activity.service.name}</TableCell>
+                    )}
+                    {visibleColumns.TypeActivityId && (
+                      <TableCell>{activity.type_activity.name}</TableCell>
+                    )}
+
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="w-5 h-5 text-gray-600" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => handleViewActivity(activity.id)}
+                            className="text-gray-500"
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            details
+                          </DropdownMenuItem>
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => handleUpdateActivity(activity.id)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Update
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setActivityToDelete(activity);
+                                setOpenDeleteDialog(true);
+                              }}
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          {/* Pagination */}
+          <PaginationComponent
+            currentPage={currentPage}
+            totalPages={totalPages}
+            prevPage={prevPage}
+            nextPage={nextPage}
+            setCurrentPage={setCurrentPage}
+          />
+        </>
       ) : (
         !loading &&
         !error && (

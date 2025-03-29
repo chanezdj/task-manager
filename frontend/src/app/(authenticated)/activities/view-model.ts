@@ -25,6 +25,10 @@ export function useActivityList() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
   const { permissions, loadingp } = useAuth();
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
   const canEdit = !loadingp && permissions.includes("edit-activity");
   const canDelete = !loadingp && permissions.includes("delete-activity");
   const canCreate = !loadingp && permissions.includes("create-activity");
@@ -45,10 +49,12 @@ export function useActivityList() {
     async function fetchActivities() {
       setLoading(true);
       try {
-        const result = await listActivitiesAction();
+        const result = await listActivitiesAction(currentPage, perPage);
 
-        if (result.success && Array.isArray(result.data)) {
-          setActivities(result.data);
+        if (result.success && Array.isArray(result.data.data)) {
+          setActivities(result.data.data);
+
+          setTotalPages(result.data.meta.last_page);
         } else {
           setError(result.error || "Données invalides reçues.");
         }
@@ -59,7 +65,18 @@ export function useActivityList() {
       setLoading(false);
     }
     fetchActivities();
-  }, []);
+  }, [currentPage, perPage]);
+  const nextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
 
   const filteredActivities = activities.filter((activity) =>
     activity.title.toLowerCase().includes(search.toLowerCase())
@@ -120,6 +137,13 @@ export function useActivityList() {
     canEdit,
     canCreate,
     canDelete,
+    currentPage,
+    totalPages,
+    perPage,
+    setPerPage,
+    setCurrentPage,
+    nextPage,
+    prevPage,
   };
 }
 

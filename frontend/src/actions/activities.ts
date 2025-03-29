@@ -3,11 +3,15 @@
 import { ActivityApi } from "@/api/endPoints/activities";
 import { redirect } from "next/navigation";
 
-export async function listActivitiesAction(serviceId?: number) {
+export async function listActivitiesAction(
+  page = 1,
+  perPage = 10,
+  serviceId?: number
+) {
   try {
-    const response = await ActivityApi.list(serviceId);
+    const response = await ActivityApi.list(page, perPage, serviceId);
 
-    return { success: true, data: response.data.data };
+    return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
       redirect("/errors/403");

@@ -21,7 +21,7 @@ class ActivityController extends Controller
         $query->where('service_id', $request->serviceId);
         }
 
-        return ActivityResource::collection($query->get());
+        return ActivityResource::collection($query->paginate(10));
     }
 
     public function store(ActivityRequest $request)
