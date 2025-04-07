@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/dialog";
 import { useTasks } from "../view-model";
 import { useAuth } from "@/context/AuthContext";
+import PaginationComponent from "@/components/Pagination";
+import { Input } from "@/components/ui/input";
 
 export default function DetailsTasks({ activityId }) {
   const {
@@ -52,12 +54,27 @@ export default function DetailsTasks({ activityId }) {
     canDelete,
     canEdit,
     dataFetched,
+    perPage,
+    setPerPage,
+    currentPage,
+    prevPage,
+    nextPage,
+    setCurrentPage,
+    totalPages,
   } = useTasks(activityId);
   const { user, loadingp } = useAuth();
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-4 ">
         <div className="ml-auto flex items-center gap-2">
+          <Input
+            type="number"
+            min={1}
+            value={perPage}
+            onChange={(e) => setPerPage(Number(e.target.value))}
+            className="w-24"
+            placeholder="Per page"
+          />
           {canCreate && (
             <Button
               onClick={handleCreateTask}
@@ -184,6 +201,13 @@ export default function DetailsTasks({ activityId }) {
           </Table>
         </div>
       )}
+      <PaginationComponent
+        currentPage={currentPage}
+        totalPages={totalPages}
+        prevPage={prevPage}
+        nextPage={nextPage}
+        setCurrentPage={setCurrentPage}
+      />
 
       <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
         <DialogContent>

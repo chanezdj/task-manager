@@ -73,8 +73,9 @@ class TaskController extends Controller
             });
         }
         
-
-        $tasks = $query->simplePaginate(5);
+    $perPage = $request->input('per_page', 5); 
+        $tasks = $query->paginate($perPage);
+       
 
         //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
 

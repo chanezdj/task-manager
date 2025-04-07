@@ -21,6 +21,7 @@ import { listActivitiesAction } from "@/actions/activities";
 
 import { TaskData, taskSchema } from "./model";
 import { useAuth } from "@/context/AuthContext";
+import next from "next";
 
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -31,6 +32,9 @@ export function useTaskAction() {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletedTask, setDeletedTask] = useState<Task | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
 
   const [error, setError] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
@@ -86,19 +90,37 @@ export function useTaskAction() {
     async function fetchTasks() {
       setLoading(true);
       // console.log("filtre par ", filters);
-      const result = await listTaskAction(filters);
-      console.log("result ", result.data);
+      const result = await listTaskAction(
+        filters,
+        undefined,
+        currentPage,
+        perPage
+      );
+      //console.log("result ", result.data);
 
-      if (result.success && Array.isArray(result.data)) {
-        setTasks(result.data);
-        setFilteredTasks(result.data);
+      if (result.success) {
+        setTasks(result.data.data);
+        setFilteredTasks(result.data.data);
+        setTotalPages(result.data.meta.last_page);
       } else {
         setError(result.error || "Invalid data received.");
       }
       setLoading(false);
     }
     fetchTasks();
-  }, [JSON.stringify(filters)]);
+  }, [currentPage, perPage]);
+
+  const nextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
 
   // Filter users based on search
   useEffect(() => {
@@ -164,6 +186,13 @@ export function useTaskAction() {
     canCreate,
     handleViewTask,
     handleCreateTask,
+    perPage,
+    setPerPage,
+    currentPage,
+    prevPage,
+    nextPage,
+    setCurrentPage,
+    totalPages,
   };
 }
 

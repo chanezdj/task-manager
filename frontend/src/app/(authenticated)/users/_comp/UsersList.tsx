@@ -60,9 +60,9 @@ export default function UsersTable() {
     showActionsColumn,
     handleViewUser,
     currentPage,
-
+    perPage,
     totalPages,
-
+    setPerPage,
     setCurrentPage,
     nextPage,
     prevPage,
@@ -84,8 +84,17 @@ export default function UsersTable() {
             className="w-full max-w-md"
           />
         </div>
+        <Input
+          type="number"
+          min={1}
+          value={perPage}
+          onChange={(e) => setPerPage(Number(e.target.value))}
+          className="w-24"
+          placeholder="Per page"
+        />
 
         {/* Column settings button */}
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
@@ -164,9 +173,11 @@ export default function UsersTable() {
               </TableHeader>
               <TableBody>
                 {filteredUsers.map((user) => (
-                  <TableRow key={user.id}
-                   onClick={() => handleViewUser(user.id)}
-                  className="cursor-pointer hover:bg-gray-100">
+                  <TableRow
+                    key={user.id}
+                    onClick={() => handleViewUser(user.id)}
+                    className="cursor-pointer hover:bg-gray-100"
+                  >
                     {visibleColumns.registration_number && (
                       <TableCell>{user.registration_number}</TableCell>
                     )}
@@ -194,41 +205,39 @@ export default function UsersTable() {
                     )}
                     {showActionsColumn && (
                       <TableCell className="text-right">
-                          <DropdownMenu>
+                        <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost">
                               <MoreVertical className="w-5 h-5" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-  {canEdit && (
-    <DropdownMenuItem
-      onClick={(e) => {
-        e.stopPropagation(); // Empêche la propagation du clic
-        handleUpdateUser(user.id);
-      }}
-      className="text-blue-500"
-    >
-      <Edit className="w-4 h-4 mr-2" />
-      Update
-    </DropdownMenuItem>
-  )}
-  {canDelete && (
-    <DropdownMenuItem
-      onClick={(e) => {
-        e.stopPropagation(); // Empêche la propagation du clic
-        setUserToDelete(user);
-        setOpenDeleteDialog(true);
-      }}
-      className="text-red-500"
-    >
-      <Trash className="w-4 h-4 mr-2" />
-      Delete
-    </DropdownMenuItem>
-  )}
-</DropdownMenuContent>
-
-                         
+                            {canEdit && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Empêche la propagation du clic
+                                  handleUpdateUser(user.id);
+                                }}
+                                className="text-blue-500"
+                              >
+                                <Edit className="w-4 h-4 mr-2" />
+                                Update
+                              </DropdownMenuItem>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Empêche la propagation du clic
+                                  setUserToDelete(user);
+                                  setOpenDeleteDialog(true);
+                                }}
+                                className="text-red-500"
+                              >
+                                <Trash className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
                     )}

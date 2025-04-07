@@ -17,16 +17,17 @@ class UserController extends Controller
     /**
      * Lister les utilisateurs selon les permissions.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
-
+        
+        $perPage = $request->input('per_page', 5); 
         if ($user->hasPermission('view-user')) {
             // L'utilisateur peut voir tous les utilisateurs
-            $users = User::with('service', 'roles')->paginate(5);
+            $users = User::with('service', 'roles')->paginate($perPage);
         } elseif ($user->hasPermission('view-my-users')) {
             // L'utilisateur ne peut voir que les utilisateurs de son service
-            $users = User::where('service_id', $user->service_id)->with('service', 'roles')->paginate(5);
+            $users = User::where('service_id', $user->service_id)->with('service', 'roles')->paginate($perPage);
         } else {
             return response()->json(['error' => 'Unauthorized'], 403);
         }

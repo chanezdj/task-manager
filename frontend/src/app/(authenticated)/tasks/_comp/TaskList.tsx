@@ -36,6 +36,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import PaginationComponent from "@/components/Pagination";
 
 export default function TasksTable() {
   const {
@@ -63,6 +64,13 @@ export default function TasksTable() {
     // showActionsColumn,
     handleViewTask,
     filters,
+    perPage,
+    setPerPage,
+    currentPage,
+    totalPages,
+    prevPage,
+    nextPage,
+    setCurrentPage,
   } = useTaskAction();
 
   return (
@@ -79,6 +87,14 @@ export default function TasksTable() {
               New Task
             </Button>
           )}
+          <Input
+            type="number"
+            min={1}
+            value={perPage}
+            onChange={(e) => setPerPage(Number(e.target.value))}
+            className="w-24"
+            placeholder="Per page"
+          />
           {/* <Search className="w-5 h-5 text-red-600" />
           <Input
             type="text"
@@ -216,7 +232,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.priority && (
                   <TableHead className="font-bold text-gray-600">
-                    priority
+                    Wieght
                   </TableHead>
                 )}
 
@@ -342,6 +358,13 @@ export default function TasksTable() {
       ) : (
         !loading && !error && <p className="text-gray-500">No tasks found.</p>
       )}
+      <PaginationComponent
+        currentPage={currentPage}
+        totalPages={totalPages}
+        prevPage={prevPage}
+        nextPage={nextPage}
+        setCurrentPage={setCurrentPage}
+      />
       {/* Boîte de dialogue de suppression */}
       <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
         <DialogContent>

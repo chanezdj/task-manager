@@ -73,7 +73,7 @@ export function useUserAction() {
       setLoading(false);
     }
     fetchUsers();
-  }, [currentPage]);
+  }, [currentPage, perPage]);
 
   // Filter users based on search
   useEffect(() => {
@@ -143,9 +143,9 @@ export function useUserAction() {
     showActionsColumn,
     handleViewUser,
     currentPage,
-
+    setPerPage,
     totalPages,
-
+    perPage,
     setCurrentPage,
     nextPage,
     prevPage,
@@ -187,7 +187,6 @@ export function useUpdateUser() {
       try {
         const [userRes, rolesRes, servicesRes] = await Promise.all([
           getUserByIdAction(id),
-
           listRolesAction(),
           listServiceAction(),
         ]);

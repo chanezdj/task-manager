@@ -60,6 +60,9 @@ export const useTasks = (activityId) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [dataFetched, setDataFetched] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(3);
+  const [totalPages, setTotalPages] = useState(1);
   const router = useRouter();
   const { permissions, loadingp } = useAuth();
   const canEdit =
@@ -80,12 +83,18 @@ export const useTasks = (activityId) => {
     const fetchTasks = async () => {
       setLoading(true);
       try {
-        const result = await listTaskAction(undefined, activityId);
+        const result = await listTaskAction(
+          undefined,
+          activityId,
+          currentPage,
+          perPage
+        );
 
-        if (!result?.data || !Array.isArray(result.data)) {
+        if (!result?.data.data || !Array.isArray(result.data.data)) {
           throw new Error("Les données de l'API sont invalides ou vides.");
         }
-        setDetailTask(result.data);
+        setDetailTask(result.data.data);
+        setTotalPages(result.data.meta.last_page);
 
         const formattedTasks = result.data.map((task, index) => {
           const startDate = task.start_date
@@ -136,7 +145,7 @@ export const useTasks = (activityId) => {
     };
 
     fetchTasks();
-  }, [activityId]);
+  }, [activityId, currentPage, perPage]);
 
   const id = activityId;
   const handleUpdateTask = (taskId: string) => {
@@ -147,6 +156,17 @@ export const useTasks = (activityId) => {
   };
   const handleCreateTask = () => {
     router.push(`/myactivities/${id}/Activitytasks/create`);
+  };
+  const nextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
   };
 
   return {
@@ -161,5 +181,12 @@ export const useTasks = (activityId) => {
     canCreate,
     canEdit,
     canDelete,
+    perPage,
+    setPerPage,
+    currentPage,
+    prevPage,
+    nextPage,
+    setCurrentPage,
+    totalPages,
   };
 };

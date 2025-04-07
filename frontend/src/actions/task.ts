@@ -5,14 +5,16 @@ import { redirect } from "next/navigation";
 
 export async function listTaskAction(
   filters?: Record<string, string>,
-  activityId?: number | string
+  activityId?: number | string,
+  page = 1,
+  perPage = 10
 ) {
   try {
-    //console.log("📡 Appel API avec :", { filters, activityId });
+    console.log("📡 Appel API avec :", { filters, activityId, page, perPage });
 
-    const response = await TaskApi.list(filters, activityId);
-    //console.log("tasks list ", response.data.data);
-    return { success: true, data: response.data.data };
+    const response = await TaskApi.list(filters, activityId, page, perPage);
+    //console.log("tasks list ", response.data);
+    return { success: true, data: response.data };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des tâches :", error);
     return {
