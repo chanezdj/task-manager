@@ -113,13 +113,15 @@ export default function DetailsTasks({ activityId }) {
                   Progress
                 </TableHead>
                 <TableHead className="text-right font-bold text-gray-600">
-                  Actions
+                 
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {detailTask.map((task) => (
-                <TableRow key={task.id}>
+                <TableRow key={task.id}
+                  onClick={() => handleViewTask(task.id)}
+                  className="cursor-pointer hover:bg-gray-100">
                   <TableCell>{task.title}</TableCell>
                   <TableCell>{task.description}</TableCell>
                   <TableCell>{task.start_date}</TableCell>
@@ -140,6 +142,8 @@ export default function DetailsTasks({ activityId }) {
 
                   <TableCell>{task.progress}</TableCell>
                   <TableCell className="text-right">
+                    
+                  {!loadingp && user.id == task.user.id && canEdit && canDelete  &&(
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost">
@@ -147,36 +151,38 @@ export default function DetailsTasks({ activityId }) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleViewTask(task.id)}
-                          className="text-gris-500"
+                       
+                      {!loadingp && user.id == task.user.id && canEdit && (
+                           <DropdownMenuItem
+                           onClick={(e) => {
+                             e.stopPropagation(); // Empêche la propagation du clic
+                             handleUpdateTask(task.id);
+                           }}
+                           className="text-blue-500"
+                         >
+                           <Edit className="w-4 h-4 mr-2" />
+                           Update
+                         </DropdownMenuItem>
+                       
+                          )}
+                           {!loadingp && canDelete && user.id == task.user.id && (
+                       
+                          <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation(); // Empêche la propagation du clic
+                            setTaskToDelete(task);
+                            setOpenDeleteDialog(true);
+                          }}
+                          className="text-red-500"
                         >
-                          <Eye className="w-4 h-4 mr-2" />
-                          details
+                          <Trash className="w-4 h-4 mr-2" />
+                          Delete
                         </DropdownMenuItem>
-
-                        {!loadingp && user.id == task.user.id && canEdit && (
-                          <DropdownMenuItem
-                            onClick={() => handleUpdateTask(task.id)}
-                            className="text-blue-500"
-                          >
-                            <Edit className="w-4 h-4 mr-2" /> Update
-                          </DropdownMenuItem>
-                        )}
-
-                        {!loadingp && canDelete && user.id == task.user.id && (
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setTaskToDelete(task);
-                              setOpenDeleteDialog(true);
-                            }}
-                            className="text-red-500"
-                          >
-                            <Trash className="w-4 h-4 mr-2" /> Delete
-                          </DropdownMenuItem>
-                        )}
+                           )}
+                        
                       </DropdownMenuContent>
                     </DropdownMenu>
+                        )}
                   </TableCell>
                 </TableRow>
               ))}

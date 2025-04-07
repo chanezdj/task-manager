@@ -42,6 +42,7 @@ export function useActivityList(typeFilter?: string) {
   const canEdit = !loadingp && permissions.includes("edit-activity");
   const canDelete = !loadingp && permissions.includes("delete-activity");
   const canCreate = !loadingp && permissions.includes("create-activity");
+  const showActionsColumn = canDelete || canEdit;
 
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
@@ -187,6 +188,7 @@ export function useActivityList(typeFilter?: string) {
     canEdit,
     canCreate,
     canDelete,
+    showActionsColumn,
     currentPage,
     filters,
     totalPages,

@@ -201,7 +201,7 @@ export default function UsersTable() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-  {canEdit && (
+                      {canEdit && (
     <DropdownMenuItem
       onClick={(e) => {
         e.stopPropagation(); // Empêche la propagation du clic
