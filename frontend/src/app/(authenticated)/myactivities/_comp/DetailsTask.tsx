@@ -106,15 +106,13 @@ export default function DetailsTasks({ activityId }) {
                 <TableHead className="font-bold text-gray-600">
                   Start Date
                 </TableHead>
-                <TableHead className="font-bold text-gray-600">
-                  Due Date
-                </TableHead>
+                <TableHead className="font-bold text-gray-600">RFA</TableHead>
                 <TableHead className="font-bold text-gray-600">
                   End Date
                 </TableHead>
-                <TableHead className="font-bold text-gray-600">
+                {/* <TableHead className="font-bold text-gray-600">
                   Deadline
-                </TableHead>
+                </TableHead> */}
                 <TableHead className="font-bold text-gray-600">
                   Status
                 </TableHead>
@@ -125,26 +123,24 @@ export default function DetailsTasks({ activityId }) {
                   Channels
                 </TableHead>
 
-                <TableHead className="font-bold text-gray-600">User</TableHead>
-                <TableHead className="font-bold text-gray-600">
-                  Progress
-                </TableHead>
-                <TableHead className="text-right font-bold text-gray-600">
-                 
-                </TableHead>
+                <TableHead className="font-bold text-gray-600">Actor</TableHead>
+                <TableHead className="font-bold text-gray-600">Prg %</TableHead>
+                <TableHead className="text-right font-bold text-gray-600"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {detailTask.map((task) => (
-                <TableRow key={task.id}
+                <TableRow
+                  key={task.id}
                   onClick={() => handleViewTask(task.id)}
-                  className="cursor-pointer hover:bg-gray-100">
-                  <TableCell>{task.title}</TableCell>
+                  className="cursor-pointer hover:bg-gray-100"
+                >
+                  <TableCell>{task.title} </TableCell>
                   <TableCell>{task.description}</TableCell>
                   <TableCell>{task.start_date}</TableCell>
                   <TableCell>{task.due_date}</TableCell>
                   <TableCell>{task.end_date || "Not finished"}</TableCell>
-                  <TableCell>{task.deadline || "Not limited"}</TableCell>
+                  {/* <TableCell>{task.deadline || "Not limited"}</TableCell> */}
                   <TableCell>{task.status.name}</TableCell>
                   <TableCell>{task.priority.name}</TableCell>
 
@@ -157,49 +153,51 @@ export default function DetailsTasks({ activityId }) {
                       : "Unassigned"}
                   </TableCell>
 
-                  <TableCell>{task.progress}</TableCell>
+                  <TableCell>{task.progress}%</TableCell>
                   <TableCell className="text-right">
-                    
-                  {!loadingp && user.id == task.user.id && canEdit && canDelete  &&(
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost">
-                          <MoreVertical className="w-5 h-5" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                       
-                      {!loadingp && user.id == task.user.id && canEdit && (
-                           <DropdownMenuItem
-                           onClick={(e) => {
-                             e.stopPropagation(); // Empêche la propagation du clic
-                             handleUpdateTask(task.id);
-                           }}
-                           className="text-blue-500"
-                         >
-                           <Edit className="w-4 h-4 mr-2" />
-                           Update
-                         </DropdownMenuItem>
-                       
-                          )}
-                           {!loadingp && canDelete && user.id == task.user.id && (
-                       
-                          <DropdownMenuItem
-                          onClick={(e) => {
-                            e.stopPropagation(); // Empêche la propagation du clic
-                            setTaskToDelete(task);
-                            setOpenDeleteDialog(true);
-                          }}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                           )}
-                        
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                        )}
+                    {!loadingp &&
+                      user.id == task.user.id &&
+                      canEdit &&
+                      canDelete && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost">
+                              <MoreVertical className="w-5 h-5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {!loadingp &&
+                              user.id == task.user.id &&
+                              canEdit && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Empêche la propagation du clic
+                                    handleUpdateTask(task.id);
+                                  }}
+                                  className="text-blue-500"
+                                >
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Update
+                                </DropdownMenuItem>
+                              )}
+                            {!loadingp &&
+                              canDelete &&
+                              user.id == task.user.id && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Empêche la propagation du clic
+                                    setTaskToDelete(task);
+                                    setOpenDeleteDialog(true);
+                                  }}
+                                  className="text-red-500"
+                                >
+                                  <Trash className="w-4 h-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
                   </TableCell>
                 </TableRow>
               ))}
