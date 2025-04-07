@@ -106,13 +106,13 @@ export default function RoleFormPage() {
 
                 {/* Liste des permissions */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
-  {allPermissions
-    .sort((a, b) => a.name.localeCompare(b.name)) // Trie les permissions par nom
-    .map((permission) => (
-      <div
-        key={permission.id}
-        className="flex items-center space-x-2 p-4 border border-gray-300 rounded-lg shadow-sm hover:shadow-md bg-white dark:bg-gray-800 dark:border-gray-600"
-      >
+  {allPermissions.map((permission) => (
+    <div
+      key={permission.id}
+      className="relative flex items-center space-x-2  bg-gray-100 p-2 rounded-md shadow-md w-40"
+    >
+      {/* Case à cocher positionnée à l'extérieur du rectangle gris */}
+      <div className="absolute -left-6 top-1/2 transform -translate-y-1/2">
         <Checkbox
           id={`permission-${permission.id}`}
           checked={selectedPermissions.includes(permission.id)}
@@ -120,28 +120,25 @@ export default function RoleFormPage() {
             togglePermission(permission.id, Boolean(checked))
           }
         />
-        <label
-          htmlFor={`permission-${permission.id}`}
-          className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer"
-        >
-          {permission.name}
-        </label>
       </div>
-    ))}
-    {errors.permissions?.message && (
-  <p className="text-sm text-red-500 mt-2">
-    {errors.permissions.message}
-  </p>
-)}
+      
+      <label
+        htmlFor={`permission-${permission.id}`}
+        className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer font-bold "
+      >
+        {permission.name}
+      </label>
+    </div>
+  ))}
+  {errors.permissions?.message && (
+    <p className="text-sm text-red-500 mt-2">
+      {errors.permissions.message}
+    </p>
+  )}
+</div>
 </div>
 
-{/* Affichage des erreurs */}
-{errors.permissions?.message && (
-  <p className="text-sm text-red-500 mt-2">
-    {errors.permissions.message}
-  </p>
-)}
-</div>
+
 
               {/* Boutons */}
               <div className="flex justify-end space-x-3 !mt-10">
@@ -164,6 +161,7 @@ export default function RoleFormPage() {
             </form>
           )}
         </CardContent>
+
       </Card>
     </div>
   );

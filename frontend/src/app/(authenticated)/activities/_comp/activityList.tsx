@@ -67,6 +67,7 @@ export default function ActivityList() {
     canCreate,
     canDelete,
     canEdit,
+    showActionsColumn,
     currentPage,
     totalPages,
     handleFilterChange,
@@ -188,7 +189,9 @@ export default function ActivityList() {
                   {visibleColumns.TypeActivityId && (
                     <TableHead className="text-left">Type Activity</TableHead>
                   )}
-                  <TableHead className="text-right">Actions</TableHead>
+                  {showActionsColumn && (
+                   <TableHead className="text-right">Actions</TableHead>
+                                 )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -221,7 +224,7 @@ export default function ActivityList() {
                     {visibleColumns.TypeActivityId && (
                       <TableCell>{activity.type_activity.name}</TableCell>
                     )}
-
+                     {showActionsColumn && (
                     <TableCell className="text-right">
                     <DropdownMenu>
   <DropdownMenuTrigger asChild>
@@ -259,7 +262,9 @@ export default function ActivityList() {
 </DropdownMenu>
 
                     </TableCell>
+                      )}
                   </TableRow>
+
                 ))}
               </TableBody>
             </Table>

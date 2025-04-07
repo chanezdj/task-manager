@@ -6,7 +6,7 @@ import { useTasks } from "../view-model";
 import TaskTooltip from "./TaskTooltip";
 
 const GanttChart = ({ activityId }) => {
-  const { ganttasks, loading, error, dataFetched } = useTasks(activityId);
+  const { ganttasks, loading, error, dataFetched , handleViewTask,} = useTasks(activityId);
 
   return (
     <div className="w-full h-full flex flex-col bg-white">
@@ -28,6 +28,10 @@ const GanttChart = ({ activityId }) => {
               tasks={ganttasks}
               TooltipContent={TaskTooltip}
               listCellWidth=""
+              onClick={(task) => handleViewTask(task.id)}
+
+                 className="cursor-pointer hover:bg-gray-100"
+              
             />
           </div>
         </div>
