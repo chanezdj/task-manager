@@ -65,7 +65,7 @@ class ActivityController extends Controller
             $query->whereYear('start_date', $request->year);
         }
 
-        return ActivityResource::collection($query->paginate(10));
+        return ActivityResource::collection($query->paginate(5));
     }
 
     public function store(ActivityRequest $request)

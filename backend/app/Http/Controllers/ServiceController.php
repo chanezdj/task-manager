@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 class ServiceController extends Controller
 {
     public function index(){
-        $services= Service::with('users')->paginate(20);
+        $services= Service::with('users')->paginate(5);
         return ServiceResource::collection($services);
     }
     public function store(ServiceRequest $request)

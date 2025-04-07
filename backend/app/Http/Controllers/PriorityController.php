@@ -9,7 +9,7 @@ class PriorityController extends Controller
 {
     public function index()
     {
-        return response()->json(Priority::all());
+        return response()->json(Priority::all()->paginate(5));
     }
 
     public function store(Request $request)

@@ -44,10 +44,10 @@ export function useTaskAction() {
     status: true,
     priority: true,
     user: true,
-    activity: true,
+    activity: false,
     channels: true,
-    type_activity: true,
-    progress: true,
+    type_activity: false,
+    progress: false,
   });
   const [filters, setFilters] = useState({
     activity_title: "",
@@ -55,7 +55,7 @@ export function useTaskAction() {
     user_name: "",
     status: "",
     priority: "",
-    channels: "",
+    channel: "",
   });
 
   const { permissions, loadingp } = useAuth();

@@ -23,10 +23,10 @@ class UserController extends Controller
 
         if ($user->hasPermission('view-user')) {
             // L'utilisateur peut voir tous les utilisateurs
-            $users = User::with('service', 'roles')->paginate(2);
+            $users = User::with('service', 'roles')->paginate(5);
         } elseif ($user->hasPermission('view-my-users')) {
             // L'utilisateur ne peut voir que les utilisateurs de son service
-            $users = User::where('service_id', $user->service_id)->with('service', 'roles')->paginate(20);
+            $users = User::where('service_id', $user->service_id)->with('service', 'roles')->paginate(5);
         } else {
             return response()->json(['error' => 'Unauthorized'], 403);
         }

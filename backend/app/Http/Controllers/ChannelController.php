@@ -9,7 +9,7 @@ class ChannelController extends Controller
 {
     public function index()
     {
-        return response()->json(Channel::all());
+        return response()->json(Channel::all()->paginate(5));
     }
 
     public function store(Request $request)

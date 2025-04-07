@@ -18,7 +18,7 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = Role::with('permissions')->paginate(20);
+        $roles = Role::with('permissions')->paginate(5);
         return RoleResource::collection($roles);
     }
 

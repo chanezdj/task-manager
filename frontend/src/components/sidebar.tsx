@@ -102,7 +102,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           isOpen={isOpen}
         />
 
-        <SidebarItem
+        {/* <SidebarItem
           href="/myactivities"
           icon={
             <ClipboardCheck
@@ -113,7 +113,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           }
           label="Service Activities"
           isOpen={isOpen}
-        />
+        /> */}
 
         <SidebarItem
           href="/activities"

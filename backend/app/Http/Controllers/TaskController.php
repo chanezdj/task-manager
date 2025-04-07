@@ -67,8 +67,14 @@ class TaskController extends Controller
                 $q->where('lastname', 'like', '%' . $request->user_name . '%');
             });
         }
+        if ($request->filled('channel')) {
+            $query->whereHas('channels', function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->channel . '%');
+            });
+        }
+        
 
-        $tasks = $query->simplePaginate(10);
+        $tasks = $query->simplePaginate(5);
 
         //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
 

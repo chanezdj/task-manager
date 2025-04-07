@@ -70,14 +70,23 @@ export default function TasksTable() {
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-800">Tasks List</h1>
         <div className="flex items-center space-x-2">
-          <Search className="w-5 h-5 text-red-600" />
+          {canCreate && (
+            <Button
+              onClick={handleCreateTask}
+              className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              New Task
+            </Button>
+          )}
+          {/* <Search className="w-5 h-5 text-red-600" />
           <Input
             type="text"
             placeholder="Fast Search ..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-64 e border border-gray-300 rounded-lg px-3 py-2 shadow-sm"
-          />
+          /> */}
         </div>
       </div>
       {/* Filtres et actions */}
@@ -99,7 +108,7 @@ export default function TasksTable() {
           />
 
           <Input
-            placeholder="User"
+            placeholder="Actor"
             value={filters.user_name || ""}
             onChange={(e) => handleFilterChange("user_name", e.target.value)}
           />
@@ -109,24 +118,18 @@ export default function TasksTable() {
             onChange={(e) => handleFilterChange("status", e.target.value)}
           />
           <Input
-            placeholder="Priority"
+            placeholder="Channel"
+            value={filters.channel || ""}
+            onChange={(e) => handleFilterChange("channel", e.target.value)}
+          />
+          <Input
+            placeholder="Weight"
             value={filters.priority || ""}
             onChange={(e) => handleFilterChange("priority", e.target.value)}
           />
-        
-
         </div>
 
         <div className="flex items-center gap-2">
-          {canCreate && (
-            <Button
-              onClick={handleCreateTask}
-              className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              New Task
-            </Button>
-          )}
           {/* Column settings button */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -236,9 +239,11 @@ export default function TasksTable() {
             </TableHeader>
             <TableBody>
               {filteredTasks.map((task) => (
-                <TableRow key={task.id}
-                onClick={() => handleViewTask(task.id)}  // Ajouter l'événement onClick ici pour rediriger
-                className="cursor-pointer hover:bg-gray-100">
+                <TableRow
+                  key={task.id}
+                  onClick={() => handleViewTask(task.id)} // Ajouter l'événement onClick ici pour rediriger
+                  className="cursor-pointer hover:bg-gray-200"
+                >
                   {visibleColumns.type_activity && (
                     <TableCell>
                       {task.activity?.type_activity.name ?? "Unassigned"}
@@ -293,41 +298,40 @@ export default function TasksTable() {
                   )}
                   {/* {showActionsColumn && ( */}
                   <TableCell className="text-right">
-                  <DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="ghost">
-      <MoreVertical className="w-5 h-5" />
-    </Button>
-  </DropdownMenuTrigger>
-  <DropdownMenuContent align="end">
-    {canEdit && (
-        <DropdownMenuItem
-        onClick={(e) => {
-          e.stopPropagation(); // Empêche la propagation du clic
-          handleUpdateTask(task.id);
-        }}
-        className="text-blue-500"
-      >
-        <Edit className="w-4 h-4 mr-2" />
-        Update
-      </DropdownMenuItem>
-    )}
-    {canDelete && (
-        <DropdownMenuItem
-        onClick={(e) => {
-          e.stopPropagation(); // Empêche la propagation du clic
-          setTaskToDelete(task);
-          setOpenDeleteDialog(true);
-        }}
-        className="text-red-500"
-      >
-        <Trash className="w-4 h-4 mr-2" />
-        Delete
-      </DropdownMenuItem>
-    )}
-  </DropdownMenuContent>
-</DropdownMenu>
-
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost">
+                          <MoreVertical className="w-5 h-5" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {canEdit && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation(); // Empêche la propagation du clic
+                              handleUpdateTask(task.id);
+                            }}
+                            className="text-blue-500"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Update
+                          </DropdownMenuItem>
+                        )}
+                        {canDelete && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation(); // Empêche la propagation du clic
+                              setTaskToDelete(task);
+                              setOpenDeleteDialog(true);
+                            }}
+                            className="text-red-500"
+                          >
+                            <Trash className="w-4 h-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                   {/* )} */}
                 </TableRow>
