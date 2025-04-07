@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 export async function listServiceAction() {
   try {
     const response = await ServiceApi.list();
+    console.log("service list", response.data);
 
     return { success: true, data: response.data };
   } catch (error) {
-  //  console.error("❌ Erreur lors de la récupération des services :", error);
+    //  console.error("❌ Erreur lors de la récupération des services :", error);
     return {
       success: false,
       error:
@@ -48,7 +49,7 @@ export async function updateServiceAction(
   try {
     console.log(`✏️ Mise à jour de l'service ${id}...`);
     const response = await ServiceApi.update(id, ServiceData);
-   // console.log("✅ service mis à jour :", response.data);
+    // console.log("✅ service mis à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
@@ -71,9 +72,9 @@ export async function createServiceAction(serviceData: {
   users?: number[];
 }) {
   try {
-   // console.log("🆕 Création d'un service...");
+    // console.log("🆕 Création d'un service...");
     const response = await ServiceApi.create(serviceData);
-   // console.log("✅ Service créé :", response.data);
+    // console.log("✅ Service créé :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {

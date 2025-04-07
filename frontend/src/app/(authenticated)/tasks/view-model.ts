@@ -221,7 +221,8 @@ export function useUpdateTask() {
           ]);
 
         const channelData = channelsRes.data;
-        const activitiesData = actvityRes.data;
+        const activitiesData = actvityRes.data.data;
+
         const statusData = statusRes.data;
         const prioritiesData = priorityRes.data;
         const userData = usersRes.data.data;

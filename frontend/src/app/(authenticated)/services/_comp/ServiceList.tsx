@@ -138,7 +138,6 @@ export default function ServiceList() {
                 {showActionsColumn && (
                   <TableHead className="text-right">Actions</TableHead>
                 )}
-                ;
               </TableRow>
             </TableHeader>
             <TableBody>
