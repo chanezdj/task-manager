@@ -96,7 +96,7 @@ export const useTasks = (activityId) => {
         setDetailTask(result.data.data);
         setTotalPages(result.data.meta.last_page);
 
-        const formattedTasks = result.data.map((task, index) => {
+        const formattedTasks = result.data.data.map((task, index) => {
           const startDate = task.start_date
             ? new Date(task.start_date)
             : new Date();
@@ -134,7 +134,7 @@ export const useTasks = (activityId) => {
         });
 
         setGantTasks(formattedTasks);
-        console.log("formatted", formattedTasks);
+        //console.log("formatted", formattedTasks);
         setDataFetched(true);
       } catch (err) {
         console.error("❌ Erreur lors du chargement des tâches :", err);
