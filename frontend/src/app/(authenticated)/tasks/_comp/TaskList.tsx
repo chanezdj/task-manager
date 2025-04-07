@@ -192,7 +192,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.user && (
                   <TableHead className="font-bold text-gray-600">
-                    user
+                   Actor
                   </TableHead>
                 )}
                 {visibleColumns.title && (
@@ -212,7 +212,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.due_date && (
                   <TableHead className="font-bold text-gray-600">
-                    due_date
+                   RFA
                   </TableHead>
                 )}
                 {visibleColumns.end_date && (
@@ -220,11 +220,11 @@ export default function TasksTable() {
                     end_date
                   </TableHead>
                 )}
-                {visibleColumns.deadline && (
+                {/*visibleColumns.deadline && (
                   <TableHead className="font-bold text-gray-600">
                     deadline
                   </TableHead>
-                )}
+                )*/}
                 {visibleColumns.status && (
                   <TableHead className="font-bold text-gray-600">
                     status
@@ -232,7 +232,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.priority && (
                   <TableHead className="font-bold text-gray-600">
-                    Wieght
+                    Weight
                   </TableHead>
                 )}
 
@@ -243,7 +243,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.progress && (
                   <TableHead className="font-bold text-gray-600">
-                    Progress
+                    Prg%
                   </TableHead>
                 )}
                 {/* {showActionsColumn && ( */}
@@ -292,11 +292,11 @@ export default function TasksTable() {
                       {task.end_date ? task.end_date : "Not finished"}
                     </TableCell>
                   )}
-                  {visibleColumns.deadline && (
+                  {/*visibleColumns.deadline && (
                     <TableCell>
                       {task.deadline ? task.deadline : "Not limited"}
                     </TableCell>
-                  )}
+                  )*/}
 
                   {visibleColumns.status && (
                     <TableCell>{task.status.name}</TableCell>
@@ -310,7 +310,7 @@ export default function TasksTable() {
                     </TableCell>
                   )}
                   {visibleColumns.progress && (
-                    <TableCell>{task.progress}</TableCell>
+                    <TableCell>{task.progress} %</TableCell>
                   )}
                   {/* {showActionsColumn && ( */}
                   <TableCell className="text-right">
