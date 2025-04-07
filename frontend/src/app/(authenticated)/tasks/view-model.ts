@@ -55,6 +55,7 @@ export function useTaskAction() {
     user_name: "",
     status: "",
     priority: "",
+    channels: "",
   });
 
   const { permissions, loadingp } = useAuth();

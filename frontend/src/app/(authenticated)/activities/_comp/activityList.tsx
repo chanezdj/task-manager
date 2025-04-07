@@ -193,7 +193,9 @@ export default function ActivityList() {
               </TableHeader>
               <TableBody>
                 {filteredActivities.map((activity) => (
-                  <TableRow key={activity.id}>
+                  <TableRow key={activity.id}
+                  onClick={() => handleViewActivity(activity.id)}  // Ajouter l'événement onClick ici pour rediriger
+                  className="cursor-pointer hover:bg-gray-100">
                     {visibleColumns.ID && <TableCell>{activity.id}</TableCell>}
                     {visibleColumns.Title && (
                       <TableCell>{activity.title}</TableCell>
@@ -221,43 +223,41 @@ export default function ActivityList() {
                     )}
 
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="w-5 h-5 text-gray-600" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => handleViewActivity(activity.id)}
-                            className="text-gray-500"
-                          >
-                            <Eye className="w-4 h-4 mr-2" />
-                            details
-                          </DropdownMenuItem>
-                          {canEdit && (
-                            <DropdownMenuItem
-                              onClick={() => handleUpdateActivity(activity.id)}
-                              className="text-blue-500"
-                            >
-                              <Edit className="w-4 h-4 mr-2" />
-                              Update
-                            </DropdownMenuItem>
-                          )}
-                          {canDelete && (
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setActivityToDelete(activity);
-                                setOpenDeleteDialog(true);
-                              }}
-                              className="text-red-500"
-                            >
-                              <Trash className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    <DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" size="icon">
+      <MoreVertical className="w-5 h-5 text-gray-600" />
+    </Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    {canEdit && (
+      <DropdownMenuItem
+        onClick={(e) => {
+          e.stopPropagation(); // Empêche la propagation du clic
+          handleUpdateActivity(activity.id);
+        }}
+        className="text-blue-500"
+      >
+        <Edit className="w-4 h-4 mr-2" />
+        Update
+      </DropdownMenuItem>
+    )}
+    {canDelete && (
+      <DropdownMenuItem
+        onClick={(e) => {
+          e.stopPropagation(); // Empêche la propagation du clic
+          setActivityToDelete(activity);
+          setOpenDeleteDialog(true);
+        }}
+        className="text-red-500"
+      >
+        <Trash className="w-4 h-4 mr-2" />
+        Delete
+      </DropdownMenuItem>
+    )}
+  </DropdownMenuContent>
+</DropdownMenu>
+
                     </TableCell>
                   </TableRow>
                 ))}

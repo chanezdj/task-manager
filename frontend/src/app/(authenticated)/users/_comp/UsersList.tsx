@@ -164,7 +164,9 @@ export default function UsersTable() {
               </TableHeader>
               <TableBody>
                 {filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
+                  <TableRow key={user.id}
+                   onClick={() => handleViewUser(user.id)}
+                  className="cursor-pointer hover:bg-gray-100">
                     {visibleColumns.registration_number && (
                       <TableCell>{user.registration_number}</TableCell>
                     )}
@@ -192,42 +194,41 @@ export default function UsersTable() {
                     )}
                     {showActionsColumn && (
                       <TableCell className="text-right">
-                        <DropdownMenu>
+                          <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost">
                               <MoreVertical className="w-5 h-5" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() => handleViewUser(user.id)}
-                              className="text-gris-500"
-                            >
-                              <Eye className="w-4 h-4 mr-2" />
-                              details
-                            </DropdownMenuItem>
-                            {canEdit && (
-                              <DropdownMenuItem
-                                onClick={() => handleUpdateUser(user.id)}
-                                className="text-blue-500"
-                              >
-                                <Edit className="w-4 h-4 mr-2" />
-                                Update
-                              </DropdownMenuItem>
-                            )}
-                            {canDelete && (
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setUserToDelete(user);
-                                  setOpenDeleteDialog(true);
-                                }}
-                                className="text-red-500"
-                              >
-                                <Trash className="w-4 h-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
+  {canEdit && (
+    <DropdownMenuItem
+      onClick={(e) => {
+        e.stopPropagation(); // Empêche la propagation du clic
+        handleUpdateUser(user.id);
+      }}
+      className="text-blue-500"
+    >
+      <Edit className="w-4 h-4 mr-2" />
+      Update
+    </DropdownMenuItem>
+  )}
+  {canDelete && (
+    <DropdownMenuItem
+      onClick={(e) => {
+        e.stopPropagation(); // Empêche la propagation du clic
+        setUserToDelete(user);
+        setOpenDeleteDialog(true);
+      }}
+      className="text-red-500"
+    >
+      <Trash className="w-4 h-4 mr-2" />
+      Delete
+    </DropdownMenuItem>
+  )}
+</DropdownMenuContent>
+
+                         
                         </DropdownMenu>
                       </TableCell>
                     )}

@@ -140,9 +140,20 @@ export default function RoleList() {
                   {visibleColumns.ID && <TableCell>{role.id}</TableCell>}
                   {visibleColumns.Name && <TableCell>{role.name}</TableCell>}
                   {visibleColumns.Permissions && (
-                    <TableCell>
-                      {role.permissions.map((p) => p.name).join(", ")}
-                    </TableCell>
+                  <TableCell>
+                  {/* Pour chaque permission, afficher côte à côte dans des rectangles blancs */}
+                  <div className="flex flex-wrap gap-2">
+                    {role.permissions.map((p) => (
+                      <div
+                        key={p.id}
+                        className="bg-gray-100 p-2 rounded-md shadow-md"
+                      >
+                        {p.name}
+                      </div>
+                    ))}
+                  </div>
+                </TableCell>
+                
                   )}
                   <TableCell className="text-right">
                     <DropdownMenu>
