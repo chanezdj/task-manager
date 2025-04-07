@@ -35,10 +35,20 @@ class ActivityController extends Controller
         }
 
         // 🔍 Recherche par type d'activité (partiel)
+     
+      
+        // Controller Laravel
         if ($request->filled('typeActivity')) {
-            $query->whereHas('typeActivity', function ($q) use ($request) {
-                $q->where('name', 'LIKE', "%{$request->typeActivity}%");
-            });
+            if ($request->typeActivity === 'qtd') {
+                $query->whereHas('typeActivity', function ($q) {
+                    $q->whereNotIn('name', ['project', 'SR']);
+                });
+            } else {
+                $query->whereHas('typeActivity', function ($q) use ($request) {
+                    $q->where('name', 'LIKE', "%{$request->typeActivity}%");
+                });
+            }
+
         }
 
         // 🔍 Recherche par statut (partiel)

@@ -9,7 +9,11 @@ import DetailsCard from "@/components/DetailCard";
 import { useActivityList } from "../../activities/view-model";
 import PaginationComponent from "@/components/Pagination";
 
-export default function MyActivitiesList() {
+export default function MyActivitiesList({
+  typeFilter,
+}: {
+  typeFilter?: string;
+}) {
   const {
     activities,
     loading,
@@ -19,8 +23,17 @@ export default function MyActivitiesList() {
     totalPages,
     setCurrentPage,
     prevPage,
-  } = useActivityList();
+  } = useActivityList(typeFilter);
+  // Dynamically set the title based on the typeFilter
+  const typeMap: Record<string, string> = {
+    project: "My Projects",
+    SR: "My SRs",
+    qtd: "My QTD Activities",
+  };
 
+  const title = typeFilter
+    ? typeMap[typeFilter] || "My Activities"
+    : "My Activities";
   <div className="flex justify-center items-center">
     {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}
 
@@ -30,7 +43,7 @@ export default function MyActivitiesList() {
   return (
     <div className="p-6 bg-gray-100 dark:bg-gray-900 min-h-screen">
       <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">
-        My Activities
+        {title}
       </h1>
 
       {/* Grille ajustable pour afficher les cartes */}

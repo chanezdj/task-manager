@@ -15,7 +15,7 @@ import { listServiceAction } from "@/actions/services";
 import { listTypeActivities } from "@/actions/typeActivities";
 import { useAuth } from "@/context/AuthContext";
 
-export function useActivityList() {
+export function useActivityList(typeFilter?: string) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -60,15 +60,31 @@ export function useActivityList() {
       setLoading(true);
       let serviceId = undefined;
 
-      if (pathname === "/myactivities" && user?.service?.id) {
-        serviceId = user.service.id;
+      if (
+        typeof pathname === "string" &&
+        pathname.startsWith("/myactivities")
+      ) {
+        if (user?.service?.id) {
+          serviceId = user.service.id;
+        }
+
+        // if (pathname.includes("/myactivities/myprojects")) {
+        //   console.log("Display My Projects", serviceId);
+        // } else if (pathname.includes("/myactivities/mysrs")) {
+        //   console.log("Display My SRs", serviceId);
+        // } else if (pathname.includes("/myactivities/myqtd")) {
+        //   console.log("Display My QTD Activities", serviceId);
+        // } else {
+        //   console.log("Display General My Activities", serviceId);
+        // }
       }
+
       try {
         const result = await listActivitiesAction(
           currentPage,
           perPage,
           serviceId,
-          filters
+          typeFilter ? { typeActivity: typeFilter } : filters
         );
 
         if (result.success && Array.isArray(result.data.data)) {

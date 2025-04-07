@@ -15,6 +15,10 @@ import {
   ArrowUpCircle,
   GitBranch,
   ListTodo,
+  ClipboardCheck,
+  Workflow,
+  FileCheck2,
+  FolderKanban,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -58,16 +62,82 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
           label="Dashboard"
           isOpen={isOpen}
         />
+
         <SidebarItem
-          href="/myactivities"
+          href="/myactivities/myprojects"
           icon={
-            <NotebookPen
+            <FolderKanban
               size={20}
               strokeWidth={1.5}
               className="text-gray-600 dark:text-gray-300"
             />
           }
-          label="My Activities"
+          label="Projects"
+          isOpen={isOpen}
+        />
+
+        <SidebarItem
+          href="/myactivities/mysrs"
+          icon={
+            <FileCheck2
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="SRs"
+          isOpen={isOpen}
+        />
+
+        <SidebarItem
+          href="/myactivities/myqtd"
+          icon={
+            <Workflow
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="Daily Activities "
+          isOpen={isOpen}
+        />
+
+        <SidebarItem
+          href="/myactivities"
+          icon={
+            <ClipboardCheck
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="Service Activities"
+          isOpen={isOpen}
+        />
+
+        <SidebarItem
+          href="/activities"
+          icon={
+            <CalendarCheck
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="All Activities"
+          isOpen={isOpen}
+        />
+
+        <SidebarItem
+          href="/users"
+          icon={
+            <Users
+              size={20}
+              strokeWidth={1.5}
+              className="text-gray-600 dark:text-gray-300"
+            />
+          }
+          label="Actors"
           isOpen={isOpen}
         />
 
@@ -114,18 +184,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                 label="Services"
                 isOpen={isOpen}
               />
-              <SidebarItem
-                href="/users"
-                icon={
-                  <Users
-                    size={20}
-                    strokeWidth={1.5}
-                    className="text-gray-600 dark:text-gray-300"
-                  />
-                }
-                label="Users"
-                isOpen={isOpen}
-              />
+
               <SidebarItem
                 href="/roles"
                 icon={
@@ -138,18 +197,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                 label="Roles"
                 isOpen={isOpen}
               />
-              <SidebarItem
-                href="/activities"
-                icon={
-                  <CalendarCheck
-                    size={20}
-                    strokeWidth={1.5}
-                    className="text-gray-600 dark:text-gray-300"
-                  />
-                }
-                label="Activities"
-                isOpen={isOpen}
-              />
+
               <SidebarItem
                 href="/typeActivities"
                 icon={
@@ -195,7 +243,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                     className="text-gray-600 dark:text-gray-300"
                   />
                 }
-                label="Priority"
+                label="Wieght"
                 isOpen={isOpen}
               />
               <SidebarItem
@@ -207,7 +255,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                     className="text-gray-600 dark:text-gray-300"
                   />
                 }
-                label="Channel"
+                label="Channels"
                 isOpen={isOpen}
               />
             </div>
