@@ -80,7 +80,7 @@ export default function UserCard({ userId = null }: UserDetailsProps) {
           <hr className="my-6 border-t-2 border-gray-300 dark:border-gray-600 mt-4" />
         </div>
         {/* Permissions */}
-        <div className="w-full border-t border-gray-300 dark:border-gray-700 pt-4 mt-4">
+        <div className="w-full  border-gray-300 dark:border-gray-700 pt-4 mt-4">
           <p className="flex items-center gap-3 text-lg font-bold text-gray-900 dark:text-gray-100">
             <Lock className="text-gray-600 dark:text-gray-400" size={22} />{" "}
             Permissions

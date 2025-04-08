@@ -162,32 +162,41 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
           </div>
 
           <div className="grid grid-cols-3 gap-4 mt-6">
-            <TableHistorique
-              title="Assigned Users"
-              columns={["Name", "Assigned At"]}
-              data={task.users_history.map((user) => [
-                `${user.firstname} ${user.lastname}`,
-                user.assigned_at,
-              ])}
-            />
+          <TableHistorique
+          title="Assigned Users"
+           columns={["Name", "Assigned At"]}
+       data={task.users_history.map((user) => [
+       <span className="font-semibold" key={user.id}>
+      {user.firstname} {user.lastname}
+    </span>,
+    user.assigned_at,
+  ])}
+/>
 
-            <TableHistorique
-              title="Priorities"
-              columns={["Name", "Changed At"]}
-              data={task.priorities_history.map((priority) => [
-                priority.name,
-                priority.changed_at,
-              ])}
-            />
 
-            <TableHistorique
-              title="Statuses"
-              columns={["Name", "Changed At"]}
-              data={task.statuses_history.map((status) => [
-                status.name,
-                status.changed_at,
-              ])}
-            />
+<TableHistorique
+  title="Priorities"
+  columns={["Name", "Changed At"]}
+  data={task.priorities_history.map((priority) => [
+    <span className="font-semibold" key={priority.id}>
+      {priority.name}
+    </span>,
+    priority.changed_at,
+  ])}
+/>
+
+
+<TableHistorique
+  title="Statuses"
+  columns={["Name", "Changed At"]}
+  data={task.statuses_history.map((status) => [
+    <span className="font-semibold" key={status.id}>
+      {status.name}
+    </span>,
+    status.changed_at,
+  ])}
+/>
+
           </div>
         </div>
       </DetailsCard>

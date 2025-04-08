@@ -134,7 +134,7 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
           {/* Boîte des notifications fixée en position */}
           {showNotifications && (
             <div
-              className="absolute top-full right-0 mt-2 z-50 w-[36rem] bg-white shadow-lg rounded-lg border border-gray-200 
+              className="absolute top-full right-0 mt-2 z-50 w-[38rem] bg-white shadow-lg rounded-lg border border-gray-200 
         max-h-[700px] overflow-y-auto overflow-x-hidden"
             >
               <NotificationList />
