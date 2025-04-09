@@ -15,7 +15,7 @@ class TypeActivityController extends Controller
      */
     public function index()
     {
-        return TypeActivityResource::collection(TypeActivity::all()->paginate(5));
+        return TypeActivityResource::collection(TypeActivity::all());
     }
 
     /**

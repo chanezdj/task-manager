@@ -9,7 +9,7 @@ class StatusController extends Controller
 {
     public function index()
     {
-        return response()->json(Status::all()->paginate(5));
+        return response()->json(Status::all());
     }
 
     public function store(Request $request)

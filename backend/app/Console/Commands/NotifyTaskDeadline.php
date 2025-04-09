@@ -34,7 +34,7 @@ class NotifyTaskDeadline extends Command
         Log::info('⏰ Commande app:notify-task-deadline exécutée automatiquement !');
         $tomorrow = Carbon::now()->addDay()->toDateString(); // Date de demain
 
-        $tasks = Task::whereDate('deadline', $tomorrow)->whereNotNull('user_id')->get();
+        $tasks = Task::whereDate('due_date', $tomorrow)->whereNotNull('user_id')->get();
         if ($tasks->isEmpty()) {
             $this->info('Aucune tâche à notifier.');
             Log::info('Aucune tâche trouvée.');
@@ -52,7 +52,7 @@ class NotifyTaskDeadline extends Command
                     'task_title' => $task->title,
                     'activity_title' => $task->activity->title ?? 'N/A',
                     'activity_type' => $task->activity->typeActivity->name ?? 'N/A',
-                    'deadline' => $task->deadline,
+                    'due_date' => $task->due_date,
                     'url' => url('/tasks/' . $task->id),
                     'message' => "The task **\"{$task->title}\"** is due tomorrow. Please ensure it is completed on time.",
                 ];

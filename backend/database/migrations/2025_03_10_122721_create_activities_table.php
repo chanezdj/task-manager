@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->date('start_date');
-            $table->date('due_date');
+            $table->date('due_date');//RFA
             $table->date('end_date')->nullable();
             $table->string('status');
             $table->foreignId('service_id')->constrained()->onDelete('cascade');

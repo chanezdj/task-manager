@@ -25,6 +25,11 @@ class Activity extends Model
     {
         return $this->belongsTo(TypeActivity::class, 'type_activity_id');
     }
+    public function weight()
+{
+    return $this->belongsTo(Weight::class);
+}
+
 
     // Une activité possède plusieurs tâches
     // public function tasks()
