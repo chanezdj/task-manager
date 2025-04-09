@@ -230,6 +230,7 @@ export function useUpdateTask() {
       activity_id: undefined,
       channels: [],
       progress: undefined,
+      mandays: undefined,
     },
   });
 
@@ -263,11 +264,11 @@ export function useUpdateTask() {
         setAllUsers(userData);
 
         if (isUpdate) {
-          console.log("is update yes ", isUpdate);
+          //console.log("is update yes ", isUpdate);
           const taskRes = await getTaskByIdAction(taskId);
 
           const taskData = taskRes.data;
-          console.log("data update", taskData);
+          //console.log("data update", taskData);
           // Récupérer les anciennes valeurs
           setValue("activity_id", taskData.activity.id);
           setValue("user_id", taskData.user.id);
@@ -281,6 +282,7 @@ export function useUpdateTask() {
           console.log("priority :", taskData.priority.id);
           setValue("deadline", taskData.deadline);
           setValue("progress", taskData.progress);
+          setValue("mandays", taskData.mandays);
           //console.log("task service_id récupéré :", taskData.service_id);
           setValue(
             "channels",
@@ -298,7 +300,7 @@ export function useUpdateTask() {
   }, [taskId, setValue]);
 
   async function onSubmit(data: TaskData) {
-    console.log("Submitting data:", data);
+    //console.log("Submitting data:", data);
     setIsSubmitting(true);
     try {
       if (isUpdate) {

@@ -171,7 +171,7 @@ export default function TaskFormPage({
                     </p>
                   )}
                 </div>
-                <div className="flex flex-col">
+                {/* <div className="flex flex-col">
                   <label htmlFor="end_date" className="text-sm font-medium">
                     Deadline
                   </label>
@@ -181,7 +181,7 @@ export default function TaskFormPage({
                       {errors.end_date.message}
                     </p>
                   )}
-                </div>
+                </div> */}
               </div>
 
               <SelectComponent
@@ -215,32 +215,51 @@ export default function TaskFormPage({
                 error={errors.channels?.message}
               />
 
-              <div className="flex flex-col">
-                <label htmlFor="progress" className="text-sm font-medium">
-                  Progress
-                </label>
-                <Input
-                  {...register("progress", {
-                    required: "Progress is required",
-                    min: {
-                      value: 0,
-                      message: "Progress cannot be less than 0",
-                    },
-                    max: {
-                      value: 100,
-                      message: "Progress cannot be more than 100",
-                    },
-                    valueAsNumber: true, // Convertit l'entrée en nombre
-                  })}
-                  id="progress"
-                  type="number"
-                  placeholder="Enter task progress"
-                />
-                {errors.progress && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.progress.message}
-                  </p>
-                )}
+              <div className="flex flex-wrap gap-4">
+                {/* Progress */}
+                <div className="flex-1 min-w-[120px]">
+                  <label
+                    htmlFor="progress"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Progress (%)
+                  </label>
+                  <Input
+                    type="number"
+                    id="progress"
+                    {...register("progress")}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    min={0}
+                    max={100}
+                  />
+                  {errors.progress && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.progress.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Mandays */}
+                <div className="flex-1 min-w-[120px]">
+                  <label
+                    htmlFor="mandays"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Mandays
+                  </label>
+                  <Input
+                    type="number"
+                    id="mandays"
+                    {...register("mandays")}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    min={0}
+                  />
+                  {errors.mandays && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.mandays.message}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="flex justify-end space-x-3 !mt-10">

@@ -1,111 +1,118 @@
 "use server";
 
-import { weightsApi } from "@/api/endPoints/weights";
+import { typeActivityApi } from "@/api/endPoints/typeActivites";
 import { redirect } from "next/navigation";
 
-// 📋 Liste des poids
-export async function listWeightsAction() {
+export async function listTypeActivities() {
   try {
-    const response = await weightsApi.list();
-    return { success: true, data: response.data };
+    const response = await typeActivityApi.list();
+
+    return { success: true, data: response.data.data };
   } catch (error) {
     if (error.response?.status === 403) {
-      redirect("/errors/403");
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
-    console.error("❌ Erreur lors de la récupération des poids :", error);
+    if (error.response) {
+      // Correction ici
+      console.log("err typeActivites", error.response.data);
+    }
     return {
       success: false,
-      error:
-        error.response?.data?.message ||
-        "Erreur lors de la récupération des poids.",
+      error: "Erreur lors de la récupération des types d'activités.",
     };
   }
 }
 
-// 🔍 Récupérer un poids par ID
-export async function getWeightByIdAction(id: number | string) {
+// Récupérer un utilisateur par ID
+export async function getTypeActivityByIdAction(id: number | string) {
   try {
-    const response = await weightsApi.show(id);
+    const response = await typeActivityApi.show(id);
+    console.log("activity id :", id, "response", response.data.data);
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
-      redirect("/errors/403");
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
-    console.error(`❌ Erreur lors de la récupération du poids ${id} :`, error);
+    console.error(
+      `❌ Erreur lors de la récupération de l'TypeActivity ${id} :`,
+      error
+    );
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la récupération du poids.",
+        "Erreur lors de la récupération de l'TypeActivity.",
     };
   }
 }
 
-// ✏️ Mettre à jour un poids
-export async function updateWeightAction(
+export async function updateTypeActivityAction(
   id: number | string,
-  weightData: {
-    name: string;
-    color: string;
-    from: number;
-    to: number;
-  }
+  userData: object
 ) {
   try {
-    const response = await weightsApi.update(id, weightData);
+    // console.log(`✏️ Mise à jour de l'TypeActivity ${id}...`);
+    // console.log("data", userData);
+    const response = await typeActivityApi.update(id, userData);
+    //console.log("✅ TypeActivity mis à jour :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
-      redirect("/errors/403");
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
-    console.error(`❌ Erreur lors de la mise à jour du poids ${id} :`, error);
+    console.error(
+      `❌ Erreur lors de la mise à jour de l'TypeActivity ${id} :`,
+      error
+    );
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la mise à jour du poids.",
+        "Erreur lors de la mise à jour de l'TypeActivity.",
     };
   }
 }
-
-// 🆕 Créer un nouveau poids
-export async function createWeightAction(weightData: {
+export async function createTypeActivityAction(TypeActivityData: {
   name: string;
-  color: string;
-  from: number;
-  to: number;
 }) {
   try {
-    const response = await weightsApi.create(weightData);
+    // console.log("🆕 Création d'un TypeActivity...", TypeActivityData);
+    const response = await typeActivityApi.create(TypeActivityData);
+    // console.log("✅ TypeActivity créé :", response.data);
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
-      redirect("/errors/403");
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
-    console.error("❌ Erreur lors de la création du poids :", error);
+    console.error("❌ Erreur lors de la création du TypeActivity :", error);
     return {
       success: false,
       error:
-        error.response?.data?.message || "Erreur lors de la création du poids.",
+        error.response?.data?.message ||
+        "Erreur lors de la création du TypeActivity.",
     };
   }
 }
 
-// 🗑️ Supprimer un poids
-export async function deleteWeightAction(id: number | string) {
+export async function deleteTypeActivityAction(id: number | string) {
   try {
-    await weightsApi.delete(id);
+    console.log(`🗑️ Suppression de l'TypeActivity ${id}...`);
+    await typeActivityApi.delete(id);
+    console.log("✅ TypeActivity supprimé.");
     return { success: true };
   } catch (error) {
     if (error.response?.status === 403) {
-      redirect("/errors/403");
+      redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
-    console.error(`❌ Erreur lors de la suppression du poids ${id} :`, error);
+    console.error(
+      `❌ Erreur lors de la suppression de l'TypeActivity ${id} :`,
+      error
+    );
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la suppression du poids.",
+        "Erreur lors de la suppression de l'TypeActivity.",
     };
   }
 }
