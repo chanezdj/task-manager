@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import error from "@/assets/images/404.jpg";
+import error from "@/assets/images/404.jpeg";
 import Image from "next/image";
 
 export default function ForbiddenPage() {
@@ -17,11 +17,9 @@ export default function ForbiddenPage() {
         height={1100}
         className="mb-4"
       />
-      <p className="text-lg font-semibold text-gray-700 mb-6">
-          Oops! The page you are looking for doesn’t exist or has been moved.
-        </p>
+      
     
-      <Button className="mt-4 bg-red-600" onClick={() => router.push("/dashboard")}>
+      <Button className="mt-4 bg-blue-600" onClick={() => router.push("/dashboard")}>
         Back to dashboard
       </Button>
     </div>
