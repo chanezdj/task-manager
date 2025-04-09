@@ -11,7 +11,7 @@ export default function ForbiddenPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-white">
       <Image
-        src={error} // Assurez-vous que l'image est bien dans "public/assets/images/"
+        src={error} 
         alt="403 Forbidden"
         width={1100}
         height={1100}
