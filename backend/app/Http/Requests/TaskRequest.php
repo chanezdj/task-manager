@@ -27,7 +27,7 @@ class TaskRequest extends FormRequest
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
             'end_date' => 'nullable|date',
-            'deadline' => 'nullable|date',
+            'mandays' => 'nullable|numeric|min:0', 
             'status_id' => 'required|exists:statuses,id',
             'priority_id' => 'required|exists:priorities,id',
             'user_id' => 'required|exists:users,id',

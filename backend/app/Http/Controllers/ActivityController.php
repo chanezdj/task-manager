@@ -14,7 +14,7 @@ class ActivityController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Activity::with(['service', 'typeActivity']);
+        $query = Activity::with(['service', 'typeActivity','weight']);
      
     
         // Filtrer par serviceId si fourni
@@ -65,7 +65,12 @@ class ActivityController extends Controller
             $query->whereYear('start_date', $request->year);
         }
 
-        return ActivityResource::collection($query->paginate(5));
+        if ($request->filled('page') && $request->filled('per_page')) {
+            return ActivityResource::collection($query->paginate($request->per_page));
+        } else {
+            // Sinon, retourner toutes les activités sans pagination
+            return ActivityResource::collection($query->get());
+        }
     }
 
     public function store(ActivityRequest $request)
