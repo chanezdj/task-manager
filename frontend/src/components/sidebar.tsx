@@ -235,7 +235,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                 isOpen={isOpen}
               />
               <SidebarItem
-                href="/priority"
+                href="/weight"
                 icon={
                   <ArrowUpCircle
                     size={20}
@@ -243,7 +243,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                     className="text-gray-600 dark:text-gray-300"
                   />
                 }
-                label="Wieght"
+                label="Weight"
                 isOpen={isOpen}
               />
               <SidebarItem
