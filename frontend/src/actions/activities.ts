@@ -4,8 +4,8 @@ import { ActivityApi } from "@/api/endPoints/activities";
 import { redirect } from "next/navigation";
 
 export async function listActivitiesAction(
-  page = 1,
-  perPage = 10,
+  page = null,
+  perPage = null,
   serviceId?: number,
   filters = {}
 ) {

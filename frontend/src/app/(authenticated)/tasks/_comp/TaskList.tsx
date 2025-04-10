@@ -139,7 +139,7 @@ export default function TasksTable() {
             onChange={(e) => handleFilterChange("channel", e.target.value)}
           />
           <Input
-            placeholder="Weight"
+            placeholder="Priority"
             value={filters.priority || ""}
             onChange={(e) => handleFilterChange("priority", e.target.value)}
           />
@@ -192,7 +192,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.user && (
                   <TableHead className="font-bold text-gray-600">
-                   Actor
+                    Actor
                   </TableHead>
                 )}
                 {visibleColumns.title && (
@@ -211,9 +211,7 @@ export default function TasksTable() {
                   </TableHead>
                 )}
                 {visibleColumns.due_date && (
-                  <TableHead className="font-bold text-gray-600">
-                   RFA
-                  </TableHead>
+                  <TableHead className="font-bold text-gray-600">RFA</TableHead>
                 )}
                 {visibleColumns.end_date && (
                   <TableHead className="font-bold text-gray-600">
@@ -232,7 +230,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.priority && (
                   <TableHead className="font-bold text-gray-600">
-                    Weight
+                    Priority
                   </TableHead>
                 )}
 
@@ -244,6 +242,11 @@ export default function TasksTable() {
                 {visibleColumns.progress && (
                   <TableHead className="font-bold text-gray-600">
                     Prg%
+                  </TableHead>
+                )}
+                {visibleColumns.mandays && (
+                  <TableHead className="font-bold text-gray-600">
+                    Mandays
                   </TableHead>
                 )}
                 {/* {showActionsColumn && ( */}
@@ -311,6 +314,9 @@ export default function TasksTable() {
                   )}
                   {visibleColumns.progress && (
                     <TableCell>{task.progress} %</TableCell>
+                  )}
+                  {visibleColumns.mandays && (
+                    <TableCell>{task.mandays ?? 0} </TableCell>
                   )}
                   {/* {showActionsColumn && ( */}
                   <TableCell className="text-right">

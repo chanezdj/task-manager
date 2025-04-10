@@ -53,6 +53,11 @@ export default function TaskFormPage({
       setValue("user_id", userId);
     }
   }, [activityId, userId, setValue]);
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log("Form validation errors:", errors);
+    }
+  }, [errors]); // Affi
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
@@ -227,7 +232,7 @@ export default function TaskFormPage({
                   <Input
                     type="number"
                     id="progress"
-                    {...register("progress")}
+                    {...register("progress", { valueAsNumber: true })}
                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     min={0}
                     max={100}
@@ -250,7 +255,7 @@ export default function TaskFormPage({
                   <Input
                     type="number"
                     id="mandays"
-                    {...register("mandays")}
+                    {...register("mandays", { valueAsNumber: true })}
                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     min={0}
                   />

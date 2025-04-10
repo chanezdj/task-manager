@@ -62,6 +62,7 @@ export default function ActivityList() {
     activityToDelete,
     setActivityToDelete,
     visibleColumns,
+    setVisibleColumns,
     search,
     setSearch,
     canCreate,
@@ -189,16 +190,24 @@ export default function ActivityList() {
                   {visibleColumns.TypeActivityId && (
                     <TableHead className="text-left">Type Activity</TableHead>
                   )}
+                  {visibleColumns.mandays && (
+                    <TableHead className="text-left">Mandays</TableHead>
+                  )}
+                  {visibleColumns.weight && (
+                    <TableHead className="text-left">Weight</TableHead>
+                  )}
                   {showActionsColumn && (
-                   <TableHead className="text-right">Actions</TableHead>
-                                 )}
+                    <TableHead className="text-right">Actions</TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredActivities.map((activity) => (
-                  <TableRow key={activity.id}
-                  onClick={() => handleViewActivity(activity.id)}  // Ajouter l'événement onClick ici pour rediriger
-                  className="cursor-pointer hover:bg-gray-100">
+                  <TableRow
+                    key={activity.id}
+                    onClick={() => handleViewActivity(activity.id)} // Ajouter l'événement onClick ici pour rediriger
+                    className="cursor-pointer hover:bg-gray-100"
+                  >
                     {visibleColumns.ID && <TableCell>{activity.id}</TableCell>}
                     {visibleColumns.Title && (
                       <TableCell>{activity.title}</TableCell>
@@ -224,47 +233,51 @@ export default function ActivityList() {
                     {visibleColumns.TypeActivityId && (
                       <TableCell>{activity.type_activity.name}</TableCell>
                     )}
-                     {showActionsColumn && (
-                    <TableCell className="text-right">
-                    <DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="ghost" size="icon">
-      <MoreVertical className="w-5 h-5 text-gray-600" />
-    </Button>
-  </DropdownMenuTrigger>
-  <DropdownMenuContent align="end">
-    {canEdit && (
-      <DropdownMenuItem
-        onClick={(e) => {
-          e.stopPropagation(); // Empêche la propagation du clic
-          handleUpdateActivity(activity.id);
-        }}
-        className="text-blue-500"
-      >
-        <Edit className="w-4 h-4 mr-2" />
-        Update
-      </DropdownMenuItem>
-    )}
-    {canDelete && (
-      <DropdownMenuItem
-        onClick={(e) => {
-          e.stopPropagation(); // Empêche la propagation du clic
-          setActivityToDelete(activity);
-          setOpenDeleteDialog(true);
-        }}
-        className="text-red-500"
-      >
-        <Trash className="w-4 h-4 mr-2" />
-        Delete
-      </DropdownMenuItem>
-    )}
-  </DropdownMenuContent>
-</DropdownMenu>
-
-                    </TableCell>
-                      )}
+                    {visibleColumns.mandays && (
+                      <TableCell>{activity.mandays}</TableCell>
+                    )}
+                    {visibleColumns.weight && (
+                      <TableCell>{activity.weight?.name ?? " -"}</TableCell>
+                    )}
+                    {showActionsColumn && (
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreVertical className="w-5 h-5 text-gray-600" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canEdit && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Empêche la propagation du clic
+                                  handleUpdateActivity(activity.id);
+                                }}
+                                className="text-blue-500"
+                              >
+                                <Edit className="w-4 h-4 mr-2" />
+                                Update
+                              </DropdownMenuItem>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Empêche la propagation du clic
+                                  setActivityToDelete(activity);
+                                  setOpenDeleteDialog(true);
+                                }}
+                                className="text-red-500"
+                              >
+                                <Trash className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    )}
                   </TableRow>
-
                 ))}
               </TableBody>
             </Table>
