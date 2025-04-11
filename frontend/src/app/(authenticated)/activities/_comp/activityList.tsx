@@ -17,6 +17,7 @@ import {
   LoaderPinwheelIcon,
   LoaderPinwheel,
   LoaderIcon,
+  Gauge,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -76,17 +77,46 @@ export default function ActivityList() {
     nextPage,
     prevPage,
     filters,
+    perPage,
+    setPerPage,
   } = useActivityList();
   return (
     <div className="p-6 w-full">
+      {/* Première ligne : Titre + Boutons */}
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Activities</h1>
-        <div className="flex gap-4 ml-auto">
+        <h1 className="text-2xl font-bold text-gray-700">All Activities</h1>
+
+        <div className="flex items-center gap-4">
+          {/* Input "Items per page" déplacé ici à droite */}
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="perPage"
+              className="text-sm text-muted-foreground whitespace-nowrap"
+            >
+              Items per page:
+            </label>
+            <Input
+              id="perPage"
+              type="number"
+              min={1}
+              max={100}
+              value={perPage}
+              onChange={(e) => {
+                const value = Math.min(
+                  100,
+                  Math.max(1, Number(e.target.value))
+                );
+                setPerPage(value);
+              }}
+              className="w-20 text-center"
+            />
+          </div>
+
           {canCreate && (
             <Button
               onClick={handleCreateActivity}
               variant="outline"
-              className="bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+              className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
             >
               <Plus className="w-5 h-5 mr-2" />
               New Activity
@@ -103,19 +133,20 @@ export default function ActivityList() {
           onChange={(e) => handleFilterChange("title", e.target.value)}
         />
         <Input
-          placeholder="By Service"
-          value={filters.service || ""}
-          onChange={(e) => handleFilterChange("service", e.target.value)}
-        />
-        <Input
           placeholder="By Type"
           value={filters.typeActivity || ""}
           onChange={(e) => handleFilterChange("typeActivity", e.target.value)}
         />
+
         <Input
           placeholder="Status"
           value={filters.status || ""}
           onChange={(e) => handleFilterChange("status", e.target.value)}
+        />
+        <Input
+          placeholder="By Service"
+          value={filters.service || ""}
+          onChange={(e) => handleFilterChange("service", e.target.value)}
         />
         <SelectMonth
           value={filters.month || ""}
@@ -161,41 +192,66 @@ export default function ActivityList() {
         <>
           <div className="overflow-x-auto rounded-md border w-full">
             <Table className="table-auto w-full">
-              <TableHeader className="bg-gray-100">
+              <TableHeader className="bg-gray-100 dark:bg-gray-900  text-sm">
                 <TableRow>
                   {visibleColumns.ID && (
-                    <TableHead className="text-left">ID</TableHead>
+                    <TableHead className=" text-left text-black  ">
+                      ID
+                    </TableHead>
                   )}
                   {visibleColumns.Title && (
-                    <TableHead className="text-left">Title</TableHead>
-                  )}
-                  {visibleColumns.Description && (
-                    <TableHead className="text-left">Description</TableHead>
-                  )}
-                  {visibleColumns.StartDate && (
-                    <TableHead className="text-left">Start Date</TableHead>
-                  )}
-                  {visibleColumns.DueDate && (
-                    <TableHead className="text-left">Due Date</TableHead>
-                  )}
-                  {visibleColumns.EndDate && (
-                    <TableHead className="text-left">End Date</TableHead>
-                  )}
-                  {visibleColumns.Status && (
-                    <TableHead className="text-left">Status</TableHead>
-                  )}
-                  {visibleColumns.ServiceId && (
-                    <TableHead className="text-left">Service</TableHead>
+                    <TableHead className=" text-left text-black  ">
+                      Title
+                    </TableHead>
                   )}
                   {visibleColumns.TypeActivityId && (
-                    <TableHead className="text-left">Type Activity</TableHead>
+                    <TableHead className=" text-left text-black">
+                      Type Activity
+                    </TableHead>
                   )}
+
+                  {visibleColumns.Description && (
+                    <TableHead className=" text-left text-black ">
+                      Description
+                    </TableHead>
+                  )}
+                  {visibleColumns.StartDate && (
+                    <TableHead className=" text-left text-black">
+                      Start Date
+                    </TableHead>
+                  )}
+                  {visibleColumns.DueDate && (
+                    <TableHead className=" text-left text-black">
+                      Due Date
+                    </TableHead>
+                  )}
+                  {visibleColumns.EndDate && (
+                    <TableHead className=" text-left text-black">
+                      End Date
+                    </TableHead>
+                  )}
+                  {visibleColumns.Status && (
+                    <TableHead className=" text-left text-black">
+                      Status
+                    </TableHead>
+                  )}
+
                   {visibleColumns.mandays && (
-                    <TableHead className="text-left">Mandays</TableHead>
+                    <TableHead className=" text-left text-black">
+                      Mandays
+                    </TableHead>
                   )}
                   {visibleColumns.weight && (
-                    <TableHead className="text-left">Weight</TableHead>
+                    <TableHead className=" text-left text-black">
+                      Weight
+                    </TableHead>
                   )}
+                  {visibleColumns.ServiceId && (
+                    <TableHead className=" text-left text-black">
+                      Service
+                    </TableHead>
+                  )}
+
                   {showActionsColumn && (
                     <TableHead className="text-right">Actions</TableHead>
                   )}
@@ -210,8 +266,14 @@ export default function ActivityList() {
                   >
                     {visibleColumns.ID && <TableCell>{activity.id}</TableCell>}
                     {visibleColumns.Title && (
-                      <TableCell>{activity.title}</TableCell>
+                      <TableCell className="font-semibold text-gray-900">
+                        {activity.title}
+                      </TableCell>
                     )}
+                    {visibleColumns.TypeActivityId && (
+                      <TableCell>{activity.type_activity.name}</TableCell>
+                    )}
+
                     {visibleColumns.Description && (
                       <TableCell>{activity.description}</TableCell>
                     )}
@@ -222,22 +284,69 @@ export default function ActivityList() {
                       <TableCell>{activity.due_date}</TableCell>
                     )}
                     {visibleColumns.EndDate && (
-                      <TableCell>{activity.end_date || "-"}</TableCell>
+                      <TableCell>
+                        {activity.end_date || "Not finished"}
+                      </TableCell>
                     )}
                     {visibleColumns.Status && (
-                      <TableCell>{activity.status}</TableCell>
+                      <TableCell align="left" style={{ minWidth: "120px" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "4px 12px",
+                            backgroundColor: activity.status?.color
+                              ? `${activity.status.color}20`
+                              : "#f5f5f5",
+                            color: activity.status?.color
+                              ? activity.status.color
+                              : "#555",
+                            border: activity.status?.color
+                              ? `1px solid ${activity.status.color}30`
+                              : "1px solid #ddd",
+                            borderRadius: "16px",
+                            fontWeight: "600",
+                            fontSize: "0.75rem",
+                            lineHeight: 1,
+                            textTransform: "capitalize",
+                            letterSpacing: "0.5px",
+                            whiteSpace: "nowrap",
+                            boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                          }}
+                        >
+                          {activity.status?.name ?? "-"}
+                        </span>
+                      </TableCell>
+                    )}
+
+                    {visibleColumns.mandays && (
+                      <TableCell>{activity.mandays} day</TableCell>
+                    )}
+
+                    {visibleColumns.weight && (
+                      <TableCell>
+                        <span
+                          style={{
+                            display: "inline-block",
+                            padding: "6px 14px",
+                            borderRadius: "8px",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {/* Icône colorée dynamiquement */}
+                          <Gauge
+                            style={{
+                              color: activity.weight?.color ?? "#cccccc",
+                              fontSize: "20px",
+                            }}
+                          />
+                          {activity.weight?.name ?? ""}
+                        </span>
+                      </TableCell>
                     )}
                     {visibleColumns.ServiceId && (
                       <TableCell>{activity.service.name}</TableCell>
-                    )}
-                    {visibleColumns.TypeActivityId && (
-                      <TableCell>{activity.type_activity.name}</TableCell>
-                    )}
-                    {visibleColumns.mandays && (
-                      <TableCell>{activity.mandays}</TableCell>
-                    )}
-                    {visibleColumns.weight && (
-                      <TableCell>{activity.weight?.name ?? " -"}</TableCell>
                     )}
                     {showActionsColumn && (
                       <TableCell className="text-right">

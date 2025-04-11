@@ -14,8 +14,8 @@ class StatusController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['name' => 'required|string|unique:statuses']);
-        $status = Status::create($request->only('name'));
+        $request->validate(['name' => 'required|string|unique:statuses','color'=>'string']);
+        $status = Status::create($request->only('name','color'));
         return response()->json($status, 201);
     }
 
@@ -26,8 +26,8 @@ class StatusController extends Controller
 
     public function update(Request $request, Status $status)
     {
-        $request->validate(['name' => 'required|string|unique:statuses,name,' . $status->id]);
-        $status->update($request->only('name'));
+        $request->validate(['name' => 'required|string|unique:statuses,name,' . $status->id,'color'=>'string']);
+        $status->update($request->only('name','color'));
         return response()->json($status);
     }
 

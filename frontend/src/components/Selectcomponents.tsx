@@ -1,14 +1,18 @@
 import React from "react";
 import Select from "react-select";
-import { useTheme } from "next-themes"; // Mode sombre
+import { useTheme } from "next-themes";
 
 type SelectComponentProps = {
-  options: { value: number; label: string }[]; // Liste des options
-  value: number | number[] | null; // Valeur sélectionnée (simple ou multiple)
-  onChange: (value: number | number[] | null) => void; // Callback au changement
-  isMulti?: boolean; // Mode multi-sélection
-  label: string; // Nom du champ (ex: "Activity", "User")
-  error?: string; // Message d'erreur
+  options: { value: number; label: string }[];
+  value: number | number[] | null;
+  onChange: (value: number | number[] | null) => void;
+  isMulti?: boolean;
+  label?: string;
+  error?: string;
+  className?: string;
+  menuPlacement?: "auto" | "bottom" | "top";
+  menuPosition?: "fixed" | "absolute";
+  menuPortalTarget?: HTMLElement | null;
 };
 
 const SelectComponent: React.FC<SelectComponentProps> = ({
@@ -18,23 +22,28 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
   isMulti = false,
   label,
   error,
+  className = "",
+  menuPlacement = "auto",
+  menuPosition = "absolute",
+  menuPortalTarget,
 }) => {
-  const { theme } = useTheme(); // Détecte le mode sombre
+  const { theme } = useTheme();
   const isDarkMode = theme === "dark";
 
-  // Trouver l'option sélectionnée
   const selectedOption = isMulti
     ? options.filter((option) => (value as number[])?.includes(option.value))
     : options.find((option) => option.value === value);
 
   return (
-    <div>
-      <label className="block font-medium text-gray-800 dark:text-gray-200">
-        {label}
-      </label>
+    <div className={`space-y-2 ${className}`}>
+      {label && (
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          {label}
+        </label>
+      )}
       <Select
         options={options}
-        isMulti={isMulti} // Activer/désactiver la multi-sélection
+        isMulti={isMulti}
         value={selectedOption || null}
         onChange={(selected) =>
           onChange(
@@ -45,38 +54,91 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
               : (selected as { value: number; label: string })?.value || null
           )
         }
-        placeholder={label ? `Select a ${label}...` : "select a service..."}
-        className="w-full"
+        placeholder={`Select ${label || "option"}...`}
+        className="react-select-container"
+        classNamePrefix="react-select"
+        menuPlacement={menuPlacement}
+        menuPosition={menuPosition}
+        menuPortalTarget={menuPortalTarget}
         styles={{
           control: (provided, state) => ({
             ...provided,
-            backgroundColor: isDarkMode ? "#000000" : "#ffffff",
-            borderColor: isDarkMode ? "#4B5563" : "#d1d5db",
-            color: isDarkMode ? "#E5E7EB" : "#111827",
-            boxShadow: state.isFocused ? "0 0 0 2px #6B7280" : "none",
-            "&:hover": { borderColor: isDarkMode ? "#9CA3AF" : "#6b7280" },
+            backgroundColor: isDarkMode ? "#1f2937" : "#ffffff",
+            borderColor: error ? "#ef4444" : isDarkMode ? "#4b5563" : "#d1d5db",
+            minHeight: "44px",
+            boxShadow: state.isFocused
+              ? `0 0 0 2px ${isDarkMode ? "#3b82f6" : "#60a5fa"}`
+              : "none",
+            "&:hover": {
+              borderColor: error
+                ? "#ef4444"
+                : isDarkMode
+                ? "#9ca3af"
+                : "#9ca3af",
+            },
           }),
           menu: (provided) => ({
             ...provided,
-            backgroundColor: isDarkMode ? "#000000" : "#ffffff",
+            backgroundColor: isDarkMode ? "#1f2937" : "#ffffff",
+            zIndex: 9999,
           }),
-          singleValue: (provided) => ({
+          menuPortal: (provided) => ({
             ...provided,
-            color: isDarkMode ? "#E5E7EB" : "#111827",
+            zIndex: 9999,
           }),
           option: (provided, state) => ({
             ...provided,
             backgroundColor: state.isSelected
               ? isDarkMode
-                ? "#1F2937"
-                : "#E5E7EB"
+                ? "#3b82f6"
+                : "#3b82f6"
+              : state.isFocused
+              ? isDarkMode
+                ? "#374151"
+                : "#f3f4f6"
               : "transparent",
-            color: isDarkMode ? "#E5E7EB" : "#111827",
-            "&:hover": { backgroundColor: isDarkMode ? "#374151" : "#F3F4F6" },
+            color: state.isSelected
+              ? "#ffffff"
+              : isDarkMode
+              ? "#e5e7eb"
+              : "#111827",
+            "&:active": {
+              backgroundColor: isDarkMode ? "#4b5563" : "#e5e7eb",
+            },
+          }),
+          singleValue: (provided) => ({
+            ...provided,
+            color: isDarkMode ? "#e5e7eb" : "#111827",
+          }),
+          multiValue: (provided) => ({
+            ...provided,
+            backgroundColor: isDarkMode ? "#374151" : "#e5e7eb",
+          }),
+          multiValueLabel: (provided) => ({
+            ...provided,
+            color: isDarkMode ? "#ffffff" : "#111827",
+          }),
+          multiValueRemove: (provided) => ({
+            ...provided,
+            color: isDarkMode ? "#9ca3af" : "#6b7280",
+            ":hover": {
+              backgroundColor: isDarkMode ? "#ef4444" : "#ef4444",
+              color: "#ffffff",
+            },
+          }),
+          input: (provided) => ({
+            ...provided,
+            color: isDarkMode ? "#e5e7eb" : "#111827",
+          }),
+          placeholder: (provided) => ({
+            ...provided,
+            color: isDarkMode ? "#9ca3af" : "#9ca3af",
           }),
         }}
       />
-      {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
+      {error && (
+        <p className="text-sm font-medium text-destructive mt-1">{error}</p>
+      )}
     </div>
   );
 };

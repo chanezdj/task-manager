@@ -9,6 +9,11 @@ import {
   Briefcase,
   Clock,
   Layers,
+  Gauge,
+  GaugeCircle,
+  GaugeCircleIcon,
+  Hourglass,
+  HourglassIcon,
 } from "lucide-react";
 import { getActivityByIdAction } from "@/actions/activities";
 import DetailsCard from "@/components/DetailCard";
@@ -73,10 +78,39 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
     {
       icon: Tag,
       label: "Status",
-      value: activity.status,
+      value: (
+        <span
+          className="inline-block px-2 py-1 text-xs font-semibold rounded-full text-white"
+          style={{
+            backgroundColor: activity.status?.color || "#f0ad4e", // Couleur dynamique
+          }}
+        >
+          {activity.status?.name ?? "N/A"}
+        </span>
+      ),
       color: "text-yellow-600",
     },
-
+    {
+      icon: HourglassIcon,
+      label: "Mandays",
+      value: activity.mandays,
+      color: "text-yellow-600",
+    },
+    {
+      icon: Gauge,
+      label: "Weight",
+      value: (
+        <span
+          className="inline-block px-2 py-1 text-xs font-semibold rounded-full text-white"
+          style={{
+            backgroundColor: activity.weight?.color || "#6B7280", // Couleur dynamique
+          }}
+        >
+          {activity.weight?.name ?? "N/A"}
+        </span>
+      ),
+      className: "col-span-1",
+    },
     {
       icon: Clock,
       label: "Created at",
@@ -95,11 +129,11 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
 
   return (
     <div className="flex justify-center items-center min-h-screen">
-    <DetailsCard
-      title={activity.title}
-      description={activity.description}
-      details={details}
-    />
-  </div>
+      <DetailsCard
+        title={activity.title}
+        description={activity.description}
+        details={details}
+      />
+    </div>
   );
 }

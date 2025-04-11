@@ -141,7 +141,7 @@ export default function DetailsTasks({ activityId }) {
                   <TableCell>{task.due_date}</TableCell>
                   <TableCell>{task.end_date || "Not finished"}</TableCell>
                   {/* <TableCell>{task.deadline || "Not limited"}</TableCell> */}
-                  <TableCell>{task.status.name}</TableCell>
+                  <TableCell>{task.status.name ?? "-"}</TableCell>
                   <TableCell>{task.priority.name}</TableCell>
 
                   <TableCell>

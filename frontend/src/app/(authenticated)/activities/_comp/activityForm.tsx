@@ -2,10 +2,10 @@ import { useRouter } from "next/navigation";
 import { useActivityForm } from "@/app/(authenticated)/activities/view-model";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/card";
-
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import SelectComponent from "@/components/Selectcomponents";
-import { Loader2 } from "lucide-react";
+import { Loader2, LoaderIcon } from "lucide-react";
 
 export default function ActivityFormPage() {
   const {
@@ -21,171 +21,213 @@ export default function ActivityFormPage() {
     allActivitiesTypes,
     selectedActivityType,
     isSubmitting,
+    allStatus,
+    selectedStatus,
   } = useActivityForm();
-  // const handleServiceChange = (value: number | null) => {
-  //   setValue("service_id", value);
-  // };
 
   const router = useRouter();
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
-      <Card className="w-full h-[calc(100vh-30px)] p-10 rounded-xl shadow-xl flex flex-col">
-        <CardContent className="p-10 h-full flex flex-col">
-          <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
-            {isUpdate ? "Update Activity" : "Create a New Activity"}
+    <div className="flex justify-center items-start min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 md:p-8 overflow-y-auto">
+      <Card className="w-full max-w-5xl rounded-xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700 my-8">
+        <CardHeader className="bg-gray-50 dark:bg-gray-800 px-8 py-6 border-b border-gray-200 dark:border-gray-700">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+            {isUpdate ? "Update Activity" : "Create New Activity"}
           </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            {isUpdate
+              ? "Update the activity details"
+              : "Fill in the form to create a new activity"}
+          </p>
+        </CardHeader>
 
+        <CardContent className="p-8 space-y-8">
           {isLoading ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <div className="flex justify-center items-center h-64">
+              <LoaderIcon className="w-8 h-8 animate-spin text-gray-400" />
+            </div>
           ) : (
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="space-y-6 flex flex-col flex-grow"
-            >
-              {/* Type Activity Selector */}
-              <SelectComponent
-                options={allActivitiesTypes.map((type) => ({
-                  value: type.id,
-                  label: type.name,
-                }))}
-                value={selectedActivityType}
-                onChange={(value) => setValue("type_activity_id", value)}
-                label="Type Activity"
-                error={errors.type_activity_id?.message}
-              />
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Colonne de gauche */}
+                <div className="space-y-6">
+                  {/* Type Activity Selector */}
+                  <div className="space-y-2">
+                    <Label htmlFor="type_activity_id">Activity Type*</Label>
+                    <SelectComponent
+                      options={allActivitiesTypes.map((type) => ({
+                        value: type.id,
+                        label: type.name,
+                      }))}
+                      value={selectedActivityType}
+                      onChange={(value) => setValue("type_activity_id", value)}
+                      placeholder="Select activity type"
+                      menuPortalTarget={
+                        typeof document !== "undefined" ? document.body : null
+                      }
+                      menuPosition="fixed"
+                      menuPlacement="bottom"
+                      className="w-full text-base"
+                      error={errors.type_activity_id?.message}
+                    />
+                  </div>
 
-              <SelectComponent
-                options={allServices.map((service) => ({
-                  value: service.id,
-                  label: service.name,
-                }))}
-                value={selectedService}
-                onChange={(value) => setValue("service_id", value)}
-                label="Service"
-                error={errors.service_id?.message}
-              />
+                  {/* Title */}
+                  <div className="space-y-2">
+                    <Label htmlFor="title">Title*</Label>
+                    <Input
+                      {...register("title")}
+                      id="title"
+                      type="text"
+                      placeholder="Enter activity title"
+                      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                    />
+                    {errors.title && (
+                      <p className="text-sm font-medium text-destructive mt-1">
+                        {errors.title.message}
+                      </p>
+                    )}
+                  </div>
 
-              {/* Title */}
-              <div className="flex flex-col">
-                <label htmlFor="title" className="text-sm font-medium">
-                  Title
-                </label>
-                <Input
-                  {...register("title")}
-                  id="title"
-                  type="text"
-                  placeholder="Enter activity title"
-                />
-                {errors.title && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.title.message}
-                  </p>
-                )}
-              </div>
+                  {/* Dates */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="start_date">Start Date*</Label>
+                      <Input
+                        {...register("start_date")}
+                        id="start_date"
+                        type="date"
+                        className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                      />
+                      {errors.start_date && (
+                        <p className="text-sm font-medium text-destructive mt-1">
+                          {errors.start_date.message}
+                        </p>
+                      )}
+                    </div>
 
-              {/* Description */}
-              <div className="flex flex-col">
-                <label htmlFor="description" className="text-sm font-medium">
-                  Description
-                </label>
-                <Input
-                  {...register("description")}
-                  id="description"
-                  placeholder="Enter activity description"
-                />
-                {errors.description && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.description.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Dates */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex flex-col">
-                  <label htmlFor="startDate" className="text-sm font-medium">
-                    Start Date
-                  </label>
-                  <Input
-                    {...register("start_date")}
-                    id="startDate"
-                    type="date"
-                  />
-                  {errors.start_date && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.start_date.message}
-                    </p>
-                  )}
+                    <div className="space-y-2">
+                      <Label htmlFor="due_date">Due Date</Label>
+                      <Input
+                        {...register("due_date")}
+                        id="due_date"
+                        type="date"
+                        className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                      />
+                      {errors.due_date && (
+                        <p className="text-sm font-medium text-destructive mt-1">
+                          {errors.due_date.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex flex-col">
-                  <label htmlFor="due_date" className="text-sm font-medium">
-                    Due Date
-                  </label>
-                  <Input {...register("due_date")} id="due_date" type="date" />
-                  {errors.due_date && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.due_date.message}
-                    </p>
-                  )}
-                </div>
+                {/* Colonne de droite */}
+                <div className="space-y-6">
+                  {/* Service Selector */}
+                  <div className="space-y-2">
+                    <Label htmlFor="service_id">Service*</Label>
+                    <SelectComponent
+                      options={allServices.map((service) => ({
+                        value: service.id,
+                        label: service.name,
+                      }))}
+                      value={selectedService}
+                      onChange={(value) => setValue("service_id", value)}
+                      placeholder="Select service"
+                      menuPortalTarget={
+                        typeof document !== "undefined" ? document.body : null
+                      }
+                      menuPosition="fixed"
+                      menuPlacement="bottom"
+                      className="w-full text-base"
+                      error={errors.service_id?.message}
+                    />
+                  </div>
 
-                <div className="flex flex-col">
-                  <label htmlFor="end_date" className="text-sm font-medium">
-                    End Date
-                  </label>
-                  <Input {...register("end_date")} id="end_date" type="date" />
-                  {errors.end_date && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.end_date.message}
-                    </p>
-                  )}
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Input
+                      {...register("description")}
+                      id="description"
+                      placeholder="Enter activity description"
+                      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                    />
+                    {errors.description && (
+                      <p className="text-sm font-medium text-destructive mt-1">
+                        {errors.description.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Status et End Date */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="end_date">End Date</Label>
+                      <Input
+                        {...register("end_date")}
+                        id="end_date"
+                        type="date"
+                        className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                      />
+                      {errors.end_date && (
+                        <p className="text-sm font-medium text-destructive mt-1">
+                          {errors.end_date.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Status - Déplacé en bas à droite pour meilleur affichage */}
+                    <div className="space-y-2">
+                      <Label htmlFor="status_id">Status*</Label>
+                      <SelectComponent
+                        options={allStatus.map((status) => ({
+                          value: status.id,
+                          label: status.name,
+                        }))}
+                        value={selectedStatus}
+                        onChange={(value) => setValue("status_id", value)}
+                        placeholder="Select status"
+                        menuPortalTarget={
+                          typeof document !== "undefined" ? document.body : null
+                        }
+                        menuPosition="fixed"
+                        menuPlacement="bottom"
+                        className="w-full text-base"
+                        error={errors.status_id?.message}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Status */}
-              <div className="flex flex-col">
-                <label htmlFor="status" className="text-sm font-medium">
-                  Status
-                </label>
-                <Input
-                  {...register("status")}
-                  id="status"
-                  type="text"
-                  placeholder="Enter activity status"
-                />
-                {errors.status && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.status.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Buttons */}
-              <div className="flex justify-end space-x-3 mt-10">
+              {/* Boutons en bas du formulaire */}
+              <div className="flex justify-end space-x-4 pt-8 border-t border-gray-200 dark:border-gray-700">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 px-6 py-3"
+                  onClick={() => router.back()}
+                >
+                  Cancel
+                </Button>
                 <Button
                   type="submit"
-                  className="bg-black text-white hover:bg-gray-800"
+                  className="bg-primary hover:bg-primary/90 text-white px-6 py-3"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin" /> Processing...
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Processing...
                     </span>
                   ) : isUpdate ? (
-                    "Save"
+                    "Save Changes"
                   ) : (
-                    "Create"
+                    "Create Activity"
                   )}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="border-black text-black"
-                  onClick={() => router.back()}
-                >
-                  Cancel
                 </Button>
               </div>
             </form>

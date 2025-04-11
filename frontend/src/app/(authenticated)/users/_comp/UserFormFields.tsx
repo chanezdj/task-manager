@@ -1,5 +1,5 @@
-// src/components/UserFormFields.tsx
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
 import SelectComponent from "@/components/Selectcomponents";
 
@@ -9,7 +9,6 @@ interface UserFormFieldsProps {
   setValue: UseFormSetValue<any>;
   selectedService: number | null;
   allServices: any[];
-  handleServiceChange: (value: number | null) => void;
 }
 
 const UserFormFields = ({
@@ -18,125 +17,130 @@ const UserFormFields = ({
   setValue,
   selectedService,
   allServices,
-  handleServiceChange,
 }: UserFormFieldsProps) => {
   return (
     <>
-      {/* Registration Number */}
-      <div>
-        <label htmlFor="registration_number" className="block font-medium">
-          Registration Number
-        </label>
-        <Input
-          id="registration_number"
-          {...register("registration_number")}
-          className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-            ${
-              errors.registration_number
-                ? "border-red-500 focus:ring-red-500"
-                : "border-gray-300 focus:ring-gray-300"
-            } 
-            focus:border-gray-500`}
-        />
-        {errors.registration_number && (
-          <p className="text-red-600">{errors.registration_number.message}</p>
-        )}
-      </div>
+      <div className="w-full space-y-6">
+        {/* Première ligne - 3 champs pleine largeur */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+          <div className="space-y-2 w-full">
+            <Label htmlFor="registration_number">Registration Number</Label>
+            <Input
+              id="registration_number"
+              {...register("registration_number")}
+              className={`w-full focus-visible:ring-2 h-11 ${
+                errors.registration_number
+                  ? "focus-visible:ring-destructive border-destructive"
+                  : "focus-visible:ring-primary"
+              }`}
+            />
+            {errors.registration_number && (
+              <p className="text-sm font-medium text-destructive mt-1">
+                {errors.registration_number.message}
+              </p>
+            )}
+          </div>
 
-      {/* Firstname and Lastname */}
-      <div className="flex space-x-4">
-        <div className="flex-1">
-          <label htmlFor="firstname" className="block font-medium">
-            Firstname
-          </label>
-          <Input
-            id="firstname"
-            {...register("firstname")}
-            className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-              ${
+          <div className="space-y-2 w-full">
+            <Label htmlFor="firstname">Firstname*</Label>
+            <Input
+              id="firstname"
+              {...register("firstname")}
+              className={`w-full focus-visible:ring-2 h-11 ${
                 errors.firstname
-                  ? "border-red-500 focus:ring-red-500"
-                  : "border-gray-300 focus:ring-gray-300"
-              } 
-              focus:border-gray-500`}
-          />
-          {errors.firstname && (
-            <p className="text-red-600">{errors.firstname.message}</p>
-          )}
-        </div>
+                  ? "focus-visible:ring-destructive border-destructive"
+                  : "focus-visible:ring-primary"
+              }`}
+            />
+            {errors.firstname && (
+              <p className="text-sm font-medium text-destructive mt-1">
+                {errors.firstname.message}
+              </p>
+            )}
+          </div>
 
-        <div className="flex-1">
-          <label htmlFor="lastname" className="block font-medium">
-            Lastname
-          </label>
-          <Input
-            id="lastname"
-            {...register("lastname")}
-            className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-              ${
+          <div className="space-y-2 w-full">
+            <Label htmlFor="lastname">Lastname*</Label>
+            <Input
+              id="lastname"
+              {...register("lastname")}
+              className={`w-full focus-visible:ring-2 h-11 ${
                 errors.lastname
-                  ? "border-red-500 focus:ring-red-500"
-                  : "border-gray-300 focus:ring-gray-300"
-              } 
-              focus:border-gray-500`}
-          />
-          {errors.lastname && (
-            <p className="text-red-600">{errors.lastname.message}</p>
-          )}
+                  ? "focus-visible:ring-destructive border-destructive"
+                  : "focus-visible:ring-primary"
+              }`}
+            />
+            {errors.lastname && (
+              <p className="text-sm font-medium text-destructive mt-1">
+                {errors.lastname.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Deuxième ligne - 3 champs pleine largeur */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+          <div className="space-y-2 w-full">
+            <Label htmlFor="position">Position</Label>
+            <Input
+              id="position"
+              {...register("position")}
+              className={`w-full focus-visible:ring-2 h-11 ${
+                errors.position
+                  ? "focus-visible:ring-destructive border-destructive"
+                  : "focus-visible:ring-primary"
+              }`}
+            />
+            {errors.position && (
+              <p className="text-sm font-medium text-destructive mt-1">
+                {errors.position.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2 w-full">
+            <Label htmlFor="email">Email*</Label>
+            <Input
+              id="email"
+              {...register("email")}
+              className={`w-full focus-visible:ring-2 h-11 ${
+                errors.email
+                  ? "focus-visible:ring-destructive border-destructive"
+                  : "focus-visible:ring-primary"
+              }`}
+            />
+            {errors.email && (
+              <p className="text-sm font-medium text-destructive mt-1">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2 w-full">
+            <Label htmlFor="service_id">Service</Label>
+            <SelectComponent
+              options={allServices.map((service) => ({
+                value: service.id,
+                label: service.name,
+              }))}
+              value={selectedService}
+              onChange={(value) => setValue("service_id", value)}
+              placeholder="Select service"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              className="w-full text-base"
+              styles={{
+                control: (provided) => ({
+                  ...provided,
+                  minHeight: "44px",
+                  height: "44px",
+                }),
+              }}
+              error={errors.service_id?.message}
+            />
+          </div>
         </div>
       </div>
-
-      {/* Position */}
-      <div>
-        <label htmlFor="position" className="block font-medium">
-          Position
-        </label>
-        <Input
-          id="position"
-          {...register("position")}
-          className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-            ${
-              errors.position
-                ? "border-red-500 focus:ring-red-500"
-                : "border-gray-300 focus:ring-gray-300"
-            } 
-            focus:border-gray-500`}
-        />
-        {errors.position && (
-          <p className="text-red-600">{errors.position.message}</p>
-        )}
-      </div>
-
-      {/* Email */}
-      <div>
-        <label htmlFor="email" className="block font-medium">
-          Email
-        </label>
-        <Input
-          id="email"
-          {...register("email")}
-          className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-            ${
-              errors.email
-                ? "border-red-500 focus:ring-red-500"
-                : "border-gray-300 focus:ring-gray-300"
-            } 
-            focus:border-gray-500`}
-        />
-        {errors.email && <p className="text-red-600">{errors.email.message}</p>}
-      </div>
-
-      {/* Service Selector */}
-      <SelectComponent
-  options={allServices.map((service) => ({
-    value: service.id,
-    label: service.name,
-  }))}
-  value={selectedService}
-  onChange={(value) => setValue("service_id", value)}
-  label="Service"
-  error={errors.service_id?.message}
-/>
     </>
   );
 };

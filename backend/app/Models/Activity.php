@@ -10,7 +10,7 @@ class Activity extends Model
     use HasFactory;
 
     protected $fillable = [
-        'title', 'description', 'start_date', 'due_date', 'end_date', 'status',
+        'title', 'description', 'start_date', 'due_date', 'end_date', 'status_id',
         'service_id', 'type_activity_id','mandays','weight_id'
     ];
 
@@ -28,6 +28,10 @@ class Activity extends Model
     public function weight()
 {
     return $this->belongsTo(Weight::class);
+}
+public function status()
+{
+    return $this->belongsTo(Status::class);
 }
 
 

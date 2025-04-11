@@ -27,7 +27,7 @@ class ActivityRequest extends FormRequest
             'start_date' => 'required|date',
             'due_date' => 'required|date|after_or_equal:start_date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'status' => 'required|string',
+            'status_id' => 'required|exists:statuses,id',
             'service_id' => 'required|exists:services,id',
             'type_activity_id' => 'required|exists:type_activities,id',
         ];

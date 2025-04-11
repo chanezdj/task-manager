@@ -47,29 +47,38 @@ const WeightDialog: React.FC<WeightDialogProps> = ({
           className="space-y-4"
         >
           <Input {...register("name")} placeholder="Weight Name" />
-          {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+          {errors.name && (
+            <p className="text-red-500 text-sm">{errors.name.message}</p>
+          )}
 
           <div className="flex space-x-4">
-  <div className="w-1/2">
-    <Input type="number" {...register("from")} placeholder="From" />
-    {errors.from && (
-      <p className="text-red-500 text-sm mt-1">{errors.from.message}</p>
-    )}
-  </div>
-  <div className="w-1/2">
-    <Input type="number" {...register("to")} placeholder="To" />
-    {errors.to && (
-      <p className="text-red-500 text-sm mt-1">{errors.to.message}</p>
-    )}
-  </div>
-</div>
-
+            <div className="w-1/2">
+              <Input type="number" {...register("from")} placeholder="From" />
+              {errors.from && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.from.message}
+                </p>
+              )}
+            </div>
+            <div className="w-1/2">
+              <Input type="number" {...register("to")} placeholder="To" />
+              {errors.to && (
+                <p className="text-red-500 text-sm mt-1">{errors.to.message}</p>
+              )}
+            </div>
+          </div>
 
           <Input type="color" {...register("color")} />
-          {errors.color && <p className="text-red-500 text-sm">{errors.color.message}</p>}
+          {errors.color && (
+            <p className="text-red-500 text-sm">{errors.color.message}</p>
+          )}
 
           <DialogFooter>
-            <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>

@@ -6,16 +6,16 @@ import {
   DialogHeader,
   DialogFooter,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
-import { useStatusDialog } from "../view-model";  // Changer le hook de typeActivity à status
+import { useStatusDialog } from "../view-model"; // Changer le hook de typeActivity à status
 
 interface StatusDialogProps {
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onSuccess: () => void;
-  status?: { id: number; name: string } | null;  // Change typeActivity à status
+  status?: { id: number; name: string; color: string } | null; // Change typeActivity à status
 }
 
 const StatusDialog: React.FC<StatusDialogProps> = ({
@@ -25,18 +25,15 @@ const StatusDialog: React.FC<StatusDialogProps> = ({
   status,
 }) => {
   const { register, handleSubmit, onSubmit, errors, isLoading } =
-    useStatusDialog(status);  // Utilisation du hook pour les statuts
+    useStatusDialog(status); // Utilisation du hook pour les statuts
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {status ? "Edit Status" : "New Status"}  
-          </DialogTitle>
+          <DialogTitle>{status ? "Edit Status" : "New Status"}</DialogTitle>
         </DialogHeader>
 
-       
         <form
           onSubmit={handleSubmit((data) =>
             onSubmit(data, onOpenChange, onSuccess)
@@ -46,7 +43,7 @@ const StatusDialog: React.FC<StatusDialogProps> = ({
           <Input
             {...register("name")}
             type="text"
-            placeholder="Status Name"  
+            placeholder="Status Name"
             className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
           ${
             errors.name
@@ -59,6 +56,11 @@ const StatusDialog: React.FC<StatusDialogProps> = ({
             <p className="text-red-500 text-sm">{errors.name.message}</p>
           )}
 
+          <Input type="color" {...register("color")} />
+          {errors.color && (
+            <p className="text-red-500 text-sm">{errors.color.message}</p>
+          )}
+
           <DialogFooter>
             <Button
               variant="outline"
@@ -68,11 +70,7 @@ const StatusDialog: React.FC<StatusDialogProps> = ({
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading
-                ? "Saving..."
-                : status
-                ? "Save Changes"
-                : "Create"}
+              {isLoading ? "Saving..." : status ? "Save Changes" : "Create"}
             </Button>
           </DialogFooter>
         </form>
@@ -83,4 +81,3 @@ const StatusDialog: React.FC<StatusDialogProps> = ({
 
 export default StatusDialog;
 console.log(StatusDialog); // Vérifiez ce que ce log retourne
-
