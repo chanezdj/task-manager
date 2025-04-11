@@ -1,11 +1,12 @@
+// UpdateUserForm.tsx
 "use client";
 
 import { useUpdateUser } from "@/app/(authenticated)/users/view-model";
 import { Button } from "@/components/ui/Button";
 import UserFormFields from "./UserFormFields";
-import RoleSelector from "./RoleSelector";
 import { useRouter } from "next/navigation";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 import SelectComponent from "@/components/Selectcomponents";
 
 const UpdateUserForm = () => {
@@ -20,65 +21,84 @@ const UpdateUserForm = () => {
     allServices,
     selectedRoles,
     allRoles,
+    isSubmitting,
   } = useUpdateUser();
 
   const router = useRouter();
 
-  const handleServiceChange = (value: number | null) => {
-    setValue("service_id", value);
-  };
-
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
-      <Card className="w-full h-[calc(100vh-30px)]  p-10 rounded-xl shadow-xl flex flex-col">
-        <CardContent className="p-10 h-full flex flex-col">
-          <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
+    <div className="max-w-7xl mx-auto">
+      {/* Ton Card ici */}
+
+      <Card className="w-full rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 my-8">
+        <CardHeader className="bg-gray-50 dark:bg-gray-800 px-8 py-6 border-b border-gray-200 dark:border-gray-700">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
             Update User
           </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            Update user information and permissions
+          </p>
+        </CardHeader>
 
+        <CardContent className="p-8">
           {isLoading ? (
-            <div className="text-center text-gray-500 dark:text-gray-400">
-              Loading...
+            <div className="flex justify-center items-center h-64">
+              <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
             </div>
           ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-grow space-y-3">
-              {/* Champs communs */}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
               <UserFormFields
                 register={register}
                 errors={errors}
                 setValue={setValue}
                 selectedService={selectedService}
                 allServices={allServices}
-                handleServiceChange={handleServiceChange}
               />
 
-              {/* Sélecteur de rôles */}
-              <SelectComponent
-  options={allRoles.map((role) => ({
-    value: role.id,
-    label: role.name,
-  }))}  
-  value={selectedRoles}
-  onChange={(value) => setValue("roles", value)}
-  label="Roles"
-  isMulti
-  error={errors.roles?.message}
-/>
+              {/* Roles Selector */}
+              <div className="space-y-2">
+                <label htmlFor="roles">Roles</label>
+                <SelectComponent
+                  options={allRoles.map((role) => ({
+                    value: role.id,
+                    label: role.name,
+                  }))}
+                  value={selectedRoles}
+                  onChange={(value) => setValue("roles", value)}
+                  placeholder="Select roles"
+                  isMulti
+                  menuPortalTarget={
+                    typeof document !== "undefined" ? document.body : null
+                  }
+                  menuPosition="fixed"
+                  className="w-full text-base"
+                  error={errors.roles?.message}
+                />
+              </div>
 
-
-              {/* Boutons */}
-              <div className="flex justify-end space-x-3 !mt-10">
-                <Button type="submit" className="bg-black text-white hover:bg-gray-800">
-                  Save
-                </Button>
-
+              {/* Buttons */}
+              <div className="flex justify-end space-x-4 pt-8 border-t border-gray-200 dark:border-gray-700">
                 <Button
                   type="button"
                   variant="outline"
-                  className="border-black text-black dark:border-gray-300 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 px-6 py-3"
                   onClick={() => router.back()}
                 >
                   Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-primary hover:bg-primary/90 text-white px-6 py-3"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Saving...
+                    </span>
+                  ) : (
+                    "Save Changes"
+                  )}
                 </Button>
               </div>
             </form>

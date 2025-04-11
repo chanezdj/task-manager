@@ -26,6 +26,12 @@ class ActivityResource extends JsonResource
             'weight' => new WeightResource($this->whenLoaded('weight')),
 
             'service' => new ServiceResource($this->whenLoaded('service')),
+                  // ✅ Statut actuel
+            'status' => $this->whenLoaded('status', fn () => [
+                'id' => $this->status->id,
+                'name' => $this->status->name,
+                'color' => $this->status->color,
+            ]),
             'type_activity' => new TypeActivityResource($this->whenLoaded('typeActivity')), 
             'created_at' => Carbon::parse($this->created_at)->format('Y-m-d \T\i\m\e H:i:s'),
             'updated_at' => Carbon::parse($this->updated_at)->format('Y-m-d \T\i\m\e H:i:s'),

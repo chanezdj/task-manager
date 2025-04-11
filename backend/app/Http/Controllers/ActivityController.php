@@ -14,7 +14,7 @@ class ActivityController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Activity::with(['service', 'typeActivity','weight']);
+        $query = Activity::with(['service', 'typeActivity','weight','status']);
      
     
         // Filtrer par serviceId si fourni
@@ -53,7 +53,9 @@ class ActivityController extends Controller
 
         // 🔍 Recherche par statut (partiel)
         if ($request->filled('status')) {
-            $query->where('status', 'LIKE', "%{$request->status}%");
+            $query->whereHas('status',function ($q) use($request) {
+                $q->where('name', 'LIKE', "%{$request->status}%");
+            });
         }
 
         // 🔍 Recherche par mois et année
@@ -102,7 +104,7 @@ class ActivityController extends Controller
 
     public function show($id)
     {
-        $activity = Activity::with(['service', 'typeActivity'])->find($id);
+        $activity = Activity::with(['service', 'typeActivity','weight','status'])->find($id);
     
         if (!$activity) {
             return response()->json(['error' => 'Activity not found'], 404);

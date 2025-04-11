@@ -21,11 +21,11 @@ export function useStatusActions() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteStatusId, setDeleteStatusId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
-   const { permissions, loadingp } = useAuth();
-        const canEdit = !loadingp && permissions.includes("edit-priority");
-        const canDelete = !loadingp && permissions.includes("delete-priority");
-        const canCreate = !loadingp && permissions.includes("create-priority");
-        const showActionsColumn = canDelete || canEdit;
+  const { permissions, loadingp } = useAuth();
+  const canEdit = !loadingp && permissions.includes("edit-priority");
+  const canDelete = !loadingp && permissions.includes("delete-priority");
+  const canCreate = !loadingp && permissions.includes("create-priority");
+  const showActionsColumn = canDelete || canEdit;
 
   const confirmDeleteStatus = (id: number) => {
     setDeleteStatusId(id);
@@ -70,6 +70,7 @@ export function useStatusList() {
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
     Name: true,
+    color: true,
   });
 
   useEffect(() => {
@@ -116,7 +117,9 @@ export function useStatusList() {
 }
 
 // 📌 Gestion du formulaire de statut (ajout / mise à jour)
-export function useStatusDialog(status?: { id: number; name: string } | null) {
+export function useStatusDialog(
+  status?: { id: number; name: string; color: string } | null
+) {
   const isUpdate = !!status;
   const [isLoading, setIsLoading] = useState(false);
 
@@ -131,12 +134,14 @@ export function useStatusDialog(status?: { id: number; name: string } | null) {
     resolver: zodResolver(StatusSchema),
     defaultValues: {
       name: status?.name || "",
+      color: status?.color || "",
     },
   });
 
   useEffect(() => {
     if (isUpdate && status) {
       setValue("name", status.name);
+      setValue("color", status.color);
     }
   }, [isUpdate, status, setValue]);
 

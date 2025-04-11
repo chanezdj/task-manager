@@ -37,7 +37,7 @@ export async function updateStatusAction(
   statusData: object
 ) {
   try {
-    console.log(`✏️ Mise à jour du statut ${id}...`);
+    console.log(`✏️ Mise à jour du statut ${id}...`, statusData);
     const response = await StatusApi.update(id, statusData);
     console.log("✅ Statut mis à jour :", response.data);
     return { success: true, data: response.data };

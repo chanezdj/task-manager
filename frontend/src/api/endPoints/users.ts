@@ -24,11 +24,11 @@ export const UserApi = {
     axiosClient.post(END_POINTS.markAsSeen(id)),
   listNotif: () => axiosClient.get(END_POINTS.listNotif),
 
-  list: (page = 1, perPage = 10) =>
+  list: (page = null, perPage = null) =>
     axiosClient.get(END_POINTS.list, {
       params: {
-        page,
-        per_page: perPage,
+        ...(page !== null ? { page } : {}),
+        ...(perPage !== null ? { per_page: perPage } : {}),
       },
     }),
   create: (data: object) => axiosClient.post(END_POINTS.create, data),

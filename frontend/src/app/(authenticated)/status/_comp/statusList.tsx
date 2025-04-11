@@ -2,7 +2,7 @@
 import {
   useStatusList,
   useStatusActions,
-} from "@/app/(authenticated)/status/view-model";  // Change to status
+} from "@/app/(authenticated)/status/view-model"; // Change to status
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
@@ -39,9 +39,9 @@ import {
 } from "@/components/ui/dialog";
 import StatusDialog from "./StatusDialog";
 
-
 export default function StatusList() {
-  const { filteredStatuses, loading, error, search, setSearch } = useStatusList();
+  const { filteredStatuses, loading, error, search, setSearch } =
+    useStatusList();
   const {
     openSuccessDialog,
     setOpenSuccessDialog,
@@ -57,6 +57,7 @@ export default function StatusList() {
 
   const [visibleColumns, setVisibleColumns] = useState({
     Name: true,
+    color: true,
     CreatedAt: true,
     UpdatedAt: true,
   });
@@ -64,6 +65,7 @@ export default function StatusList() {
   const [selectedStatus, setSelectedStatus] = useState<{
     id: number;
     name: string;
+    color: string;
   } | null>(null);
 
   const openCreateDialog = () => {
@@ -92,14 +94,14 @@ export default function StatusList() {
           />
         </div>
         {canCreate && (
-        <Button
-          onClick={openCreateDialog}
-          variant="outline"
-          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Status
-        </Button>
+          <Button
+            onClick={openCreateDialog}
+            variant="outline"
+            className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Status
+          </Button>
         )}
 
         <DropdownMenu>
@@ -136,10 +138,11 @@ export default function StatusList() {
             <TableHeader className="bg-gray-100">
               <TableRow>
                 {visibleColumns.Name && <TableHead>Name</TableHead>}
+                {visibleColumns.color && <TableHead>Color</TableHead>}
                 {visibleColumns.CreatedAt && <TableHead>Created At</TableHead>}
                 {visibleColumns.UpdatedAt && <TableHead>Updated At</TableHead>}
                 {showActionsColumn && (
-                <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 )}
               </TableRow>
             </TableHeader>
@@ -147,43 +150,51 @@ export default function StatusList() {
               {filteredStatuses.map((status) => (
                 <TableRow key={status.id}>
                   {visibleColumns.Name && <TableCell>{status.name}</TableCell>}
+                  {visibleColumns.color && (
+                    <TableCell>
+                      <div
+                        className="w-6 h-6 rounded-full"
+                        style={{ backgroundColor: status.color }}
+                      />
+                    </TableCell>
+                  )}
                   {visibleColumns.CreatedAt && (
                     <TableCell>{status.created_at}</TableCell>
                   )}
                   {visibleColumns.UpdatedAt && (
                     <TableCell>{status.updated_at}</TableCell>
                   )}
-                   {showActionsColumn && (
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                      {canEdit && (
-                        <DropdownMenuItem
-                          onClick={() => openEditDialog(status)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Update
-                        </DropdownMenuItem>
-                      )}
-                       {canDelete && (
-                        <DropdownMenuItem
-                          onClick={() => confirmDeleteStatus(status.id)}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                       )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                   )}
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => openEditDialog(status)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Update
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() => confirmDeleteStatus(status.id)}
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

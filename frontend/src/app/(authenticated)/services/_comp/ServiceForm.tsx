@@ -1,11 +1,13 @@
 "use client";
-
 import { useRouter } from "next/navigation";
 import { useServiceForm } from "@/app/(authenticated)/services/view-model";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import SelectComponent from "@/components/Selectcomponents";
+import { LoaderIcon } from "lucide-react";
+
 export default function ServiceFormPage() {
   const {
     register,
@@ -17,82 +19,105 @@ export default function ServiceFormPage() {
     isLoading,
     errors,
     isUpdate,
+    isSubmitting,
   } = useServiceForm();
 
-  const router = useRouter(); // Utilisé pour le bouton Cancel
+  const router = useRouter();
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
-      <Card className="w-full h-[calc(100vh-30px)]  p-10 rounded-xl shadow-xl flex flex-col">
-        <CardContent className="p-10 h-full flex flex-col">
-        <h1 className="text-4xl font-semibold text-gray-800 dark:text-gray-100 mb-8 text-center">
-          {isUpdate ? "Update Service" : "Create a New Service"}
-        </h1>
+    <div className="flex justify-center items-start min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 md:p-8 overflow-y-auto">
+      <Card className="w-full max-w-3xl rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 my-8">
+        <CardHeader className="bg-gray-50 dark:bg-gray-800 px-8 py-6 border-b border-gray-200 dark:border-gray-700">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+            {isUpdate ? "Update Service" : "Create New Service"}
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            {isUpdate
+              ? "Update the service details"
+              : "Fill in the form to create a new service"}
+          </p>
+        </CardHeader>
 
-        {isLoading ? (
-          <p className="text-center text-gray-500">Loading...</p>
-        ) : (
-          <form
-            onSubmit={handleSubmit((data) => {
-              console.log("handleSubmit called with:", data);
-              onSubmit(data);
-            })}
-            className="space-y-6"
-          >
-            <div className="flex flex-col">
-              <label
-                htmlFor="service-name"
-                className="text-sm font-medium "
-              >
-                Service Name
-              </label>
-              <Input
-        {...register("name")}
-        id="service-name"
-        type="text"
-        placeholder="Service name"
-        className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
-          ${errors.name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-gray-300"} 
-          focus:border-gray-500`} // Gris lors du focus et rouge en cas d'erreur
-      />
-              {errors.name && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.name.message}
-                </p>
-              )}
+        <CardContent className="p-8">
+          {isLoading ? (
+            <div className="flex justify-center items-center h-64">
+              <LoaderIcon className="w-8 h-8 animate-spin text-gray-400" />
             </div>
+          ) : (
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              {/* Service Name */}
+              <div className="space-y-2">
+                <Label htmlFor="name">Service Name*</Label>
+                <Input
+                  {...register("name")}
+                  id="name"
+                  type="text"
+                  placeholder="Enter service name"
+                  className={`focus-visible:ring-2 h-11 ${
+                    errors.name
+                      ? "focus-visible:ring-destructive border-destructive"
+                      : "focus-visible:ring-primary"
+                  }`}
+                />
+                {errors.name && (
+                  <p className="text-sm font-medium text-destructive mt-1">
+                    {errors.name.message}
+                  </p>
+                )}
+              </div>
 
-            <SelectComponent
-  options={allUsers.map((user) => ({
-    value: user.id,
-    label: user.email,
-  }))}
-  value={selectedUsers}
-  onChange={(value) => setValue("users", value)}
-  label="Users List"
-  isMulti
-  error={errors.users?.message}
-/>
+              {/* Users List */}
+              <div className="space-y-2">
+                <Label htmlFor="users">Assigned Users</Label>
+                <SelectComponent
+                  menuPortalTarget={
+                    typeof document !== "undefined" ? document.body : null
+                  }
+                  menuPosition="fixed"
+                  menuPlacement="auto"
+                  options={allUsers.map((user) => ({
+                    value: user.id,
+                    label: user.email,
+                  }))}
+                  value={selectedUsers}
+                  onChange={(value) => setValue("users", value)}
+                  placeholder="Select users"
+                  isMulti
+                  className="w-full text-base"
+                  error={errors.users?.message}
+                />
+              </div>
 
-
-            {/* Boutons alignés à droite */}
-            <div className="flex justify-end space-x-3 !mt-10">
-                <Button type="submit" className="bg-black text-white hover:bg-gray-800">
-                  Save
-                </Button>
-
+              {/* Buttons */}
+              <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <Button
                   type="button"
                   variant="outline"
-                  className="border-black text-black dark:border-gray-300 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 px-6 py-3"
                   onClick={() => router.back()}
                 >
                   Cancel
                 </Button>
+                <Button
+                  type="submit"
+                  className="bg-primary hover:bg-primary/90 text-white px-6 py-3"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Processing...
+                    </span>
+                  ) : isUpdate ? (
+                    "Save Changes"
+                  ) : (
+                    "Create Service"
+                  )}
+                </Button>
               </div>
-          </form>
-        )}
-      </CardContent>
+            </form>
+          )}
+        </CardContent>
       </Card>
     </div>
   );

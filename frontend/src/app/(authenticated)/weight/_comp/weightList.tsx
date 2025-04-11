@@ -41,7 +41,8 @@ import {
 import WeightDialog from "./weightDialog";
 
 export default function WeightList() {
-  const { filteredWeights, loading, error, search, setSearch } = useWeightList();
+  const { filteredWeights, loading, error, search, setSearch } =
+    useWeightList();
   const {
     openSuccessDialog,
     setOpenSuccessDialog,
@@ -49,7 +50,6 @@ export default function WeightList() {
     deleteWeight,
     openDeleteDialog,
     setOpenDeleteDialog,
-   
   } = useWeightActions();
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -58,7 +58,7 @@ export default function WeightList() {
     To: true,
     Color: true,
   });
-  
+
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedWeight, setSelectedWeight] = useState<{
     id: number;
@@ -90,16 +90,15 @@ export default function WeightList() {
             className="w-full"
           />
         </div>
-       
-          <Button
-            onClick={openCreateDialog}
-            variant="outline"
-            className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            New Weight
-          </Button>
-        
+
+        <Button
+          onClick={openCreateDialog}
+          variant="outline"
+          className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          New Weight
+        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -132,60 +131,57 @@ export default function WeightList() {
       {!loading && !error && filteredWeights.length > 0 ? (
         <div className="overflow-x-auto rounded-md border w-full">
           <Table className="table-auto w-full">
-          <TableHeader className="bg-gray-100">
-  <TableRow>
-    {visibleColumns.Name && <TableHead>Name</TableHead>}
-    {visibleColumns.From && <TableHead>From</TableHead>}
-    {visibleColumns.To && <TableHead>To</TableHead>}
-    {visibleColumns.Color && <TableHead>Color</TableHead>}
-    <TableHead className="text-right">Actions</TableHead>
-  </TableRow>
-</TableHeader>
+            <TableHeader className="bg-gray-100">
+              <TableRow>
+                {visibleColumns.Name && <TableHead>Name</TableHead>}
+                {visibleColumns.From && <TableHead>From</TableHead>}
+                {visibleColumns.To && <TableHead>To</TableHead>}
+                {visibleColumns.Color && <TableHead>Color</TableHead>}
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
 
-          
             <TableBody>
-            {filteredWeights.map((weight) => (
-    <TableRow key={weight.id}>
-      {visibleColumns.Name && <TableCell>{weight.name}</TableCell>}
-      {visibleColumns.From && <TableCell>{weight.from}</TableCell>}
-      {visibleColumns.To && <TableCell>{weight.to}</TableCell>}
-      {visibleColumns.Color && (
-        <TableCell>
-          <div className="w-6 h-6 rounded-full" style={{ backgroundColor: weight.color }} />
-        </TableCell>
-      )}
-                 
-                  
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                         
-                            <DropdownMenuItem
-                              onClick={() => openEditDialog(weight)}
-                              className="text-blue-500"
-                            >
-                              <Edit className="w-4 h-4 mr-2" />
-                              Update
-                            </DropdownMenuItem>
-                          
-                         
-                            <DropdownMenuItem
-                              onClick={() => confirmDeleteWeight(weight.id)}
-                              className="text-red-500"
-                            >
-                              <Trash className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+              {filteredWeights.map((weight) => (
+                <TableRow key={weight.id}>
+                  {visibleColumns.Name && <TableCell>{weight.name}</TableCell>}
+                  {visibleColumns.From && <TableCell>{weight.from}</TableCell>}
+                  {visibleColumns.To && <TableCell>{weight.to}</TableCell>}
+                  {visibleColumns.Color && (
+                    <TableCell>
+                      <div
+                        className="w-6 h-6 rounded-full"
+                        style={{ backgroundColor: weight.color }}
+                      />
                     </TableCell>
-                
+                  )}
+
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreVertical />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => openEditDialog(weight)}
+                          className="text-blue-500"
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          Update
+                        </DropdownMenuItem>
+
+                        <DropdownMenuItem
+                          onClick={() => confirmDeleteWeight(weight.id)}
+                          className="text-red-500"
+                        >
+                          <Trash className="w-4 h-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -203,7 +199,10 @@ export default function WeightList() {
             Are you sure you want to delete this weight?
           </DialogDescription>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setOpenDeleteDialog(false)}
+            >
               Cancel
             </Button>
             <Button onClick={deleteWeight} variant="destructive">

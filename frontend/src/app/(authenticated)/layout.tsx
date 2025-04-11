@@ -13,16 +13,15 @@ export default function Layout({ children }: LayoutProps) {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <div className="flex h-screen">
-      {/* Sidebar avec gestion de l'état */}
+    <div className="flex h-screen w-full overflow-hidden">
       <Sidebar isOpen={isSidebarOpen} />
 
-      <div className="flex flex-col flex-1">
-        {/* Navbar qui contrôle le sidebar */}
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <Navbar isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-        {/* Contenu principal */}
-        <main className="p-6 flex-1 overflow-auto">{children}</main>
+        <main className="flex-1 p-6 overflow-auto w-full">
+          <div className="w-full h-full max-w-none">{children}</div>
+        </main>
       </div>
     </div>
   );

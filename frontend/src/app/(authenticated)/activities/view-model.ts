@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { listServiceAction } from "@/actions/services";
 import { listTypeActivities } from "@/actions/typeActivities";
 import { useAuth } from "@/context/AuthContext";
+import { listStatusAction } from "@/actions/statuses";
 
 export function useActivityList(typeFilter?: string) {
   const router = useRouter();
@@ -26,6 +27,7 @@ export function useActivityList(typeFilter?: string) {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
+
   const { permissions, loadingp, user } = useAuth();
   const [filters, setFilters] = useState({
     title: "",
@@ -37,7 +39,7 @@ export function useActivityList(typeFilter?: string) {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(8);
   const [totalPages, setTotalPages] = useState(1);
   const canEdit = !loadingp && permissions.includes("edit-activity");
   const canDelete = !loadingp && permissions.includes("delete-activity");
@@ -45,7 +47,7 @@ export function useActivityList(typeFilter?: string) {
   const showActionsColumn = canDelete || canEdit;
 
   const [visibleColumns, setVisibleColumns] = useState({
-    ID: true,
+    ID: false,
     Title: true,
     Description: true,
     StartDate: true,
@@ -54,8 +56,8 @@ export function useActivityList(typeFilter?: string) {
     Status: true,
     ServiceId: true,
     TypeActivityId: true,
-    mandays: false,
-    weight: false,
+    mandays: true,
+    weight: true,
   });
 
   useEffect(() => {
@@ -103,8 +105,11 @@ export function useActivityList(typeFilter?: string) {
       }
       setLoading(false);
     }
-    fetchActivities();
-  }, [currentPage, perPage, filters]);
+    if (!loadingp && user) {
+      fetchActivities();
+    }
+  }, [currentPage, perPage, filters, user]);
+
   const nextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
@@ -207,6 +212,7 @@ export function useActivityForm() {
   const router = useRouter();
   const isUpdate = !!id;
   const [allServices, setAllServices] = useState<Service[]>([]);
+  const [allStatus, setAllStatus] = useState<Service[]>([]);
   const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -225,26 +231,31 @@ export function useActivityForm() {
       start_date: "",
       due_date: "",
       end_date: "",
-      status: "",
+
       service_id: undefined,
       type_activity_id: undefined,
+      status_id: undefined,
     },
   });
   const selectedService = watch("service_id");
   const selectedActivityType = watch("type_activity_id");
+  const selectedStatus = watch("status_id");
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const [servicesRes, activityTypeRes] = await Promise.all([
+        const [servicesRes, activityTypeRes, statusesRes] = await Promise.all([
           listServiceAction(),
           listTypeActivities(),
+          listStatusAction(),
         ]);
 
         const servicesData = servicesRes.data.data;
         const activityTypeData = activityTypeRes.data;
+        const StatusData = statusesRes.data;
         setAllServices(servicesData);
 
+        setAllStatus(StatusData);
         setAllActivitiesTypes(activityTypeData);
 
         if (isUpdate) {
@@ -256,8 +267,12 @@ export function useActivityForm() {
           setValue("start_date", activityData.start_date);
           setValue("due_date", activityData.due_date);
           setValue("end_date", activityData.end_date);
-          setValue("status", activityData.status);
+
           setValue("service_id", activityData.service.id);
+          setValue(
+            "status_id",
+            activityData.status ? activityData.status.id : null
+          );
 
           setValue("type_activity_id", activityData.type_activity.id);
         }
@@ -277,7 +292,7 @@ export function useActivityForm() {
       let res; // Déclare `res` avant le bloc conditionnel
 
       if (isUpdate) {
-        console.log("is called update");
+        console.log("is called update", data);
         res = await updateActivityAction(id, data);
       } else {
         res = await createActivityAction(data);
@@ -292,10 +307,16 @@ export function useActivityForm() {
           "❌ Erreur lors de la mise à jour :",
           res?.error || "Réponse invalide"
         );
+        if (res?.error?.response) {
+          console.log("Détails de la réponse : ", res?.error.response.data); // Affiche la réponse complète
+        }
       }
       setIsSubmitting(false);
     } catch (err) {
       console.error("❌ Erreur dans onSubmit :", err);
+      if (err.response) {
+        console.log("Détails de l'erreur : ", err.response.data); // Affiche la réponse complète en cas d'erreur
+      }
     }
   }
 
@@ -310,6 +331,9 @@ export function useActivityForm() {
     allServices,
     errors,
     isUpdate,
+    allStatus,
+    selectedStatus,
     isSubmitting,
+    isLoading,
   };
 }
