@@ -12,6 +12,7 @@ import {
 import { WeightData, WeightSchema } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/context/AuthContext";
 
 
 // 🧠 Actions spécifiques poids
@@ -20,6 +21,11 @@ export function useWeightActions() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteWeightId, setDeleteWeightId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+   const { permissions, loadingp } = useAuth();
+    const canEdit = !loadingp && permissions.includes("edit-weights");
+    const canDelete = !loadingp && permissions.includes("delete-weights");
+    const canCreate = !loadingp && permissions.includes("create-weights");
+    const showActionsColumn = canDelete || canEdit;
  
 
  
@@ -50,6 +56,10 @@ export function useWeightActions() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
    
   };
 }

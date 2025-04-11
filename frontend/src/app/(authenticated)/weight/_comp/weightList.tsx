@@ -50,6 +50,10 @@ export default function WeightList() {
     deleteWeight,
     openDeleteDialog,
     setOpenDeleteDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   } = useWeightActions();
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -90,7 +94,7 @@ export default function WeightList() {
             className="w-full"
           />
         </div>
-
+        {canCreate && (
         <Button
           onClick={openCreateDialog}
           variant="outline"
@@ -99,7 +103,7 @@ export default function WeightList() {
           <Plus className="w-5 h-5 mr-2" />
           New Weight
         </Button>
-
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-4">
@@ -137,7 +141,9 @@ export default function WeightList() {
                 {visibleColumns.From && <TableHead>From</TableHead>}
                 {visibleColumns.To && <TableHead>To</TableHead>}
                 {visibleColumns.Color && <TableHead>Color</TableHead>}
+                {showActionsColumn && (
                 <TableHead className="text-right">Actions</TableHead>
+                )}
               </TableRow>
             </TableHeader>
 
@@ -155,7 +161,7 @@ export default function WeightList() {
                       />
                     </TableCell>
                   )}
-
+                     {showActionsColumn && (
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -182,6 +188,7 @@ export default function WeightList() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
+                     )}
                 </TableRow>
               ))}
             </TableBody>
