@@ -221,7 +221,7 @@ export default function UsersTable() {
                                 className="text-blue-500"
                               >
                                 <Edit className="w-4 h-4 mr-2" />
-                                Update
+                                Edit
                               </DropdownMenuItem>
                             )}
                             {canDelete && (

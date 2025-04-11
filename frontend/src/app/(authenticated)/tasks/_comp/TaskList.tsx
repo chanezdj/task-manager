@@ -61,7 +61,7 @@ export default function TasksTable() {
     canDelete,
     canEdit,
     canCreate,
-    // showActionsColumn,
+     showActionsColumn,
     handleViewTask,
     filters,
     perPage,
@@ -81,7 +81,7 @@ export default function TasksTable() {
           {canCreate && (
             <Button
               onClick={handleCreateTask}
-              className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+              className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
             >
               <Plus className="w-5 h-5 mr-2" />
               New Task
@@ -249,11 +249,11 @@ export default function TasksTable() {
                     Mandays
                   </TableHead>
                 )}
-                {/* {showActionsColumn && ( */}
+                 {showActionsColumn && ( 
                 <TableHead className="text-right font-bold text-gray-600">
                   Actions
                 </TableHead>
-                {/* )} */}
+                 )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -318,7 +318,7 @@ export default function TasksTable() {
                   {visibleColumns.mandays && (
                     <TableCell>{task.mandays ?? 0} </TableCell>
                   )}
-                  {/* {showActionsColumn && ( */}
+                  {showActionsColumn && ( 
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -355,7 +355,7 @@ export default function TasksTable() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
-                  {/* )} */}
+                   )} 
                 </TableRow>
               ))}
             </TableBody>
