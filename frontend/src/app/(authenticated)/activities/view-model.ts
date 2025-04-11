@@ -54,6 +54,8 @@ export function useActivityList(typeFilter?: string) {
     Status: true,
     ServiceId: true,
     TypeActivityId: true,
+    mandays: false,
+    weight: false,
   });
 
   useEffect(() => {

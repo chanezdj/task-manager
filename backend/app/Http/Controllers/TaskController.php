@@ -150,6 +150,8 @@ class TaskController extends Controller
     public function update(TaskRequest $request, Task $task)
 {
     try {
+        Log::info('Mandays reçu dans la requête:', ['mandays' => $request->mandays]);
+
         $user = Auth::user();
         
         if (!$user->hasPermission('edit-task') && !($user->hasPermission('edit-my-task') && $task->user_id == $user->id)) {
@@ -173,9 +175,12 @@ class TaskController extends Controller
         if ($task->priority_id !== $request->priority_id) {
             $task->priorities()->attach($request->priority_id, ['created_at' => now()]);
         }
+        
 
         // Mise à jour de la tâche
         $task->update($request->validated());
+       // $task->mandays = $request->mandays ?? 0; // Utiliser 0 si mandays est null
+        //$task->save();
 
         // Mise à jour des channels
         if ($request->has('channels')) {
@@ -207,7 +212,7 @@ class TaskController extends Controller
                 'subject' => 'Task Reassignment Notice',
             ]));
         }
-        Log::info("📢 Notification a  envoe à le nouveau  utilisateur: {$newUser->id}");
+        
         // 🔔 Notification pour le new utilisateur
         if ($newUser && $oldUser?->id !== $newUser->id) {
             Log::info("📢 Notification envoyée à le nouveau  utilisateur: {$newUser->email}");

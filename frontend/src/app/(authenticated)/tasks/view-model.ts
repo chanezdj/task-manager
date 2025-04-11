@@ -44,7 +44,7 @@ export function useTaskAction() {
     start_date: true,
     due_date: true,
     end_date: true,
-    deadline: true,
+
     status: true,
     priority: true,
     user: true,
@@ -52,6 +52,7 @@ export function useTaskAction() {
     channels: true,
     type_activity: false,
     progress: false,
+    mandays: false,
   });
   const [filters, setFilters] = useState({
     activity_title: "",
@@ -82,6 +83,7 @@ export function useTaskAction() {
       ...prevFilters,
       [name]: value,
     }));
+    console.log("filters", filters);
   };
 
   const router = useRouter();
@@ -89,7 +91,7 @@ export function useTaskAction() {
   useEffect(() => {
     async function fetchTasks() {
       setLoading(true);
-      // console.log("filtre par ", filters);
+      console.log("filtre par ", filters);
       const result = await listTaskAction(
         filters,
         undefined,
@@ -108,7 +110,7 @@ export function useTaskAction() {
       setLoading(false);
     }
     fetchTasks();
-  }, [currentPage, perPage]);
+  }, [currentPage, perPage, filters]);
 
   const nextPage = () => {
     if (currentPage < totalPages) {
@@ -230,7 +232,7 @@ export function useUpdateTask() {
       activity_id: undefined,
       channels: [],
       progress: undefined,
-      mandays: undefined,
+      mandays: 0,
     },
   });
 
@@ -264,11 +266,11 @@ export function useUpdateTask() {
         setAllUsers(userData);
 
         if (isUpdate) {
-          //console.log("is update yes ", isUpdate);
+          console.log("is update yes ", isUpdate);
           const taskRes = await getTaskByIdAction(taskId);
 
           const taskData = taskRes.data;
-          //console.log("data update", taskData);
+          console.log("data update", taskData);
           // Récupérer les anciennes valeurs
           setValue("activity_id", taskData.activity.id);
           setValue("user_id", taskData.user.id);
@@ -300,7 +302,7 @@ export function useUpdateTask() {
   }, [taskId, setValue]);
 
   async function onSubmit(data: TaskData) {
-    //console.log("Submitting data:", data);
+    console.log("Submitting data:", data);
     setIsSubmitting(true);
     try {
       if (isUpdate) {

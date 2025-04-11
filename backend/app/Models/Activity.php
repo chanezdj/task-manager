@@ -11,7 +11,7 @@ class Activity extends Model
 
     protected $fillable = [
         'title', 'description', 'start_date', 'due_date', 'end_date', 'status',
-        'service_id', 'type_activity_id'
+        'service_id', 'type_activity_id','mandays','weight_id'
     ];
 
     // Une activité appartient à un service
@@ -31,9 +31,10 @@ class Activity extends Model
 }
 
 
+
     // Une activité possède plusieurs tâches
-    // public function tasks()
-    // {
-    //     return $this->hasMany(Task::class);
-    // }
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
 }

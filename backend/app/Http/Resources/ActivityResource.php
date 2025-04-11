@@ -22,6 +22,9 @@ class ActivityResource extends JsonResource
             'due_date' => $this->due_date,
             'end_date' => $this->end_date,
             'status' => $this->status,
+            'mandays'=>$this->mandays,
+            'weight' => new WeightResource($this->whenLoaded('weight')),
+
             'service' => new ServiceResource($this->whenLoaded('service')),
             'type_activity' => new TypeActivityResource($this->whenLoaded('typeActivity')), 
             'created_at' => Carbon::parse($this->created_at)->format('Y-m-d \T\i\m\e H:i:s'),
