@@ -125,3 +125,20 @@ html.dark {
 html.light {
   color-scheme: light;
 }
+/* Scrollbar à gauche */
+/* Scrollbar à gauche */
+.scrollbar-left::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  direction: rtl;
+}
+
+.scrollbar-left::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-left::-webkit-scrollbar-thumb {
+  background-color: #f3f4f6;
+  border-radius: 9999px;
+  direction: ltr;
+}

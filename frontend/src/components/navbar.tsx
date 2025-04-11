@@ -80,7 +80,7 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
         </button>
 
         <nav className="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white">
-          <Link href="/dashboard" className="text-red-500 hover:underline">
+          <Link href="/dashboard" className="text-red-600 hover:underline">
             Home
           </Link>
           {breadcrumbs.length > 0 && (
