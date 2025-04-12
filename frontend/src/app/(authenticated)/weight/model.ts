@@ -2,10 +2,11 @@
 import { z } from "zod";
 
 export const WeightSchema = z.object({
-  name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
-  color: z.string().min(1, "La couleur est requise"),
-  from: z.coerce.number().int().nonnegative("Le champ 'from' doit être un entier positif"),
-  to: z.coerce.number().int().nonnegative("Le champ 'to' doit être un entier positif"),
+  name: z.string().min(3, "The name must be at least 3 characters long"),
+  color: z.string().min(1, "Color is required"),
+  from: z.coerce.number().int().nonnegative("The 'from' field must be a positive integer"),
+  to: z.coerce.number().int().nonnegative("The 'to' field must be a positive integer"),
+  
   
 });
 

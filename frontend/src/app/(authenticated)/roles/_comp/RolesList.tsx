@@ -63,7 +63,7 @@ export default function RoleList() {
   });
 
   return (
-    <div className="p-6 w-full max-w-7xl mx-auto">
+    <div className="p-6 w-full  mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
           <Shield className="w-8 h-8 text-primary" />
@@ -86,7 +86,7 @@ export default function RoleList() {
 
           <Button
             onClick={handleCreateRole}
-            className="bg-primary hover:bg-primary/90"
+            className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
           >
             <Plus className="w-5 h-5 mr-2" />
             New Role
@@ -132,7 +132,7 @@ export default function RoleList() {
 
       {!loading && !error && filteredRoles.length > 0 ? (
         <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border dark:border-gray-700 overflow-hidden">
-          <Table>
+           <Table className="table-auto w-full">
             <TableHeader className="bg-gray-50 dark:bg-gray-800">
               <TableRow>
                 {visibleColumns.ID && (
@@ -200,16 +200,16 @@ export default function RoleList() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
                           onClick={() => handleUpdateRole(role.id)}
-                          className="cursor-pointer"
+                          className="cursor-pointer text-blue-500"
                         >
-                          <Edit className="w-4 h-4 mr-2 text-gray-500" />
+                          <Edit className="w-4 h-4 mr-2 " />
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => confirmDeleteRole(role.id)}
-                          className="cursor-pointer"
+                          className="cursor-pointer text-red-500"
                         >
-                          <Trash className="w-4 h-4 mr-2 text-red-500" />
+                          <Trash className="w-4 h-4 mr-2 " />
                           Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>

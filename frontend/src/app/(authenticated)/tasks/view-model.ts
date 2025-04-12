@@ -67,6 +67,7 @@ export function useTaskAction() {
   const canEdit = !loadingp && permissions.includes("edit-task");
   const canDelete = !loadingp && permissions.includes("delete-task");
   const canCreate = !loadingp && permissions.includes("create-task");
+  const showActionsColumn = canDelete || canEdit;
 
   const handleUpdateTask = (taskId: string) => {
     router.push(`/tasks/update/${taskId}`);
@@ -186,6 +187,7 @@ export function useTaskAction() {
     canEdit,
     canDelete,
     canCreate,
+    showActionsColumn,
     handleViewTask,
     handleCreateTask,
     perPage,

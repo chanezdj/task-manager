@@ -20,6 +20,9 @@ class ServiceResource extends JsonResource
             'users'=>$this->users->map(fn($user) => [
                 'id' => $user->id,
                 'email' => $user->email,
+                'firstname'=>$user->firstname,
+                'lastname'=>$user->lastname
+
                 ])
 
         ];

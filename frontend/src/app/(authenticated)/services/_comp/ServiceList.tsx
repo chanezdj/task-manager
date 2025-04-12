@@ -84,7 +84,7 @@ export default function ServiceList() {
   };
 
   return (
-    <div className="p-6 w-full max-w-7xl mx-auto">
+    <div className="p-6 w-full  mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Service Management</h1>
 
@@ -92,7 +92,7 @@ export default function ServiceList() {
           {canCreate && (
             <Button
               onClick={handleCreateService}
-              className="bg-primary hover:bg-primary/90"
+              className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
             >
               <Plus className="w-5 h-5 mr-2" />
               New Service
@@ -152,7 +152,7 @@ export default function ServiceList() {
         )}
 
         {!loading && !error && filteredServices.length > 0 ? (
-          <Table>
+          <Table className="table-auto w-full">
             <TableHeader className="bg-gray-50">
               <TableRow>
                 {visibleColumns.ID && (
@@ -263,18 +263,18 @@ export default function ServiceList() {
                             {canEdit && (
                               <DropdownMenuItem
                                 onClick={() => handleUpdateService(service.id)}
-                                className="cursor-pointer"
+                                className="cursor-pointer text-blue-500"
                               >
-                                <Edit className="w-4 h-4 mr-2 text-blue-500" />
+                                <Edit className="w-4 h-4 mr-2" />
                                 Edit
                               </DropdownMenuItem>
                             )}
                             {canDelete && (
                               <DropdownMenuItem
                                 onClick={() => confirmDeleteService(service.id)}
-                                className="cursor-pointer"
+                                className="cursor-pointer text-red-500"
                               >
-                                <Trash className="w-4 h-4 mr-2 text-red-500" />
+                                <Trash className="w-4 h-4 mr-2 " />
                                 Delete
                               </DropdownMenuItem>
                             )}
@@ -304,8 +304,8 @@ export default function ServiceList() {
                                   <Avatar>
                                     <AvatarImage src={user.avatar} />
                                     <AvatarFallback>
-                                      {user.name
-                                        ? user.name
+                                      {user.firstname
+                                        ? user.firstname
                                             .split(" ")
                                             .map((n) => n[0])
                                             .join("")
@@ -313,18 +313,14 @@ export default function ServiceList() {
                                     </AvatarFallback>
                                   </Avatar>
                                   <div>
-                                    <p className="font-medium text-sm">
-                                      {user.name || user.email}
-                                    </p>
-                                    {user.name && (
-                                      <p className="text-xs text-gray-500">
-                                        {user.email}
-                                      </p>
-                                    )}
-                                    <p className="text-xs text-gray-500">
-                                      {user.role || "Member"}
-                                    </p>
-                                  </div>
+  <p className="font-medium text-sm">
+    {user.firstname} {user.lastname}  
+  </p>
+  <p className="text-xs text-gray-500">
+    {user.role || "Member"}  
+  </p>
+</div>
+
                                 </div>
                               ))}
                             </div>
