@@ -106,7 +106,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
       label: "Channels",
     },
     {
-      href: "/priorities",
+      href: "/priority",
       icon: <ArrowUpCircle size={20} />,
       label: "Priorities",
     },
