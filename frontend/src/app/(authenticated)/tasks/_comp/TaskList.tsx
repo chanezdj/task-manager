@@ -61,7 +61,7 @@ export default function TasksTable() {
     canDelete,
     canEdit,
     canCreate,
-     showActionsColumn,
+    showActionsColumn,
     handleViewTask,
     filters,
     perPage,
@@ -249,11 +249,11 @@ export default function TasksTable() {
                     Mandays
                   </TableHead>
                 )}
-                 {showActionsColumn && ( 
-                <TableHead className="text-right font-bold text-gray-600">
-                  Actions
-                </TableHead>
-                 )}
+                {showActionsColumn && (
+                  <TableHead className="text-right font-bold text-gray-600">
+                    Actions
+                  </TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -300,9 +300,36 @@ export default function TasksTable() {
                       {task.deadline ? task.deadline : "Not limited"}
                     </TableCell>
                   )*/}
-
                   {visibleColumns.status && (
-                    <TableCell>{task.status.name}</TableCell>
+                    <TableCell align="left" style={{ minWidth: "120px" }}>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: "4px 12px",
+                          backgroundColor: task.status?.color
+                            ? `${task.status.color}20`
+                            : "#f5f5f5",
+                          color: task.status?.color
+                            ? task.status.color
+                            : "#555",
+                          border: task.status?.color
+                            ? `1px solid ${task.status.color}30`
+                            : "1px solid #ddd",
+                          borderRadius: "16px",
+                          fontWeight: "600",
+                          fontSize: "0.75rem",
+                          lineHeight: 1,
+                          textTransform: "capitalize",
+                          letterSpacing: "0.5px",
+                          whiteSpace: "nowrap",
+                          boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                        }}
+                      >
+                        {task.status?.name ?? "-"}
+                      </span>
+                    </TableCell>
                   )}
                   {visibleColumns.priority && (
                     <TableCell>{task.priority.name}</TableCell>
@@ -318,44 +345,44 @@ export default function TasksTable() {
                   {visibleColumns.mandays && (
                     <TableCell>{task.mandays ?? 0} </TableCell>
                   )}
-                  {showActionsColumn && ( 
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost">
-                          <MoreVertical className="w-5 h-5" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {canEdit && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation(); // Empêche la propagation du clic
-                              handleUpdateTask(task.id);
-                            }}
-                            className="text-blue-500"
-                          >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Update
-                          </DropdownMenuItem>
-                        )}
-                        {canDelete && (
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation(); // Empêche la propagation du clic
-                              setTaskToDelete(task);
-                              setOpenDeleteDialog(true);
-                            }}
-                            className="text-red-500"
-                          >
-                            <Trash className="w-4 h-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                   )} 
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost">
+                            <MoreVertical className="w-5 h-5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation(); // Empêche la propagation du clic
+                                handleUpdateTask(task.id);
+                              }}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Update
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation(); // Empêche la propagation du clic
+                                setTaskToDelete(task);
+                                setOpenDeleteDialog(true);
+                              }}
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

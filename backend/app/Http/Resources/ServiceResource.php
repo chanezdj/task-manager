@@ -21,6 +21,7 @@ class ServiceResource extends JsonResource
                 'id' => $user->id,
                 'email' => $user->email,
                 'firstname'=>$user->firstname,
+                'position'=>$user->position,
                 'lastname'=>$user->lastname
 
                 ])

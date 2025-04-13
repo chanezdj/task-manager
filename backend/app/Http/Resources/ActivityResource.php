@@ -21,7 +21,7 @@ class ActivityResource extends JsonResource
             'start_date' => $this->start_date,
             'due_date' => $this->due_date,
             'end_date' => $this->end_date,
-            'status' => $this->status,
+            'launch_date'=>$this->launch_date,
             'mandays'=>$this->mandays,
             'weight' => new WeightResource($this->whenLoaded('weight')),
 

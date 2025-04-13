@@ -313,14 +313,13 @@ export default function ServiceList() {
                                     </AvatarFallback>
                                   </Avatar>
                                   <div>
-  <p className="font-medium text-sm">
-    {user.firstname} {user.lastname}  
-  </p>
-  <p className="text-xs text-gray-500">
-    {user.role || "Member"}  
-  </p>
-</div>
-
+                                    <p className="font-medium text-sm">
+                                      {user.firstname} {user.lastname}
+                                    </p>
+                                    <p className="text-xs text-gray-500">
+                                      {user.position || "Member"}
+                                    </p>
+                                  </div>
                                 </div>
                               ))}
                             </div>

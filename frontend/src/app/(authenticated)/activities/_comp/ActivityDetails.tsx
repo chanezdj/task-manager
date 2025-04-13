@@ -65,7 +65,7 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
     },
     {
       icon: CalendarCheck,
-      label: "Due date",
+      label: "RFA",
       value: activity.due_date,
       color: "text-red-600",
     },

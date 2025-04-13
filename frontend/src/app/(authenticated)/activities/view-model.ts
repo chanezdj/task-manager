@@ -58,6 +58,7 @@ export function useActivityList(typeFilter?: string) {
     TypeActivityId: true,
     mandays: true,
     weight: true,
+    launch_date: true,
   });
 
   useEffect(() => {

@@ -16,6 +16,9 @@ import {
   RadioTower,
   Layers,
   History,
+  Tag,
+  LoaderIcon,
+  HourglassIcon,
 } from "lucide-react";
 
 interface TaskDetailsProps {
@@ -37,6 +40,7 @@ interface UserHistoryItem {
 }
 
 interface Task {
+  mandays: any;
   title: string;
   description: string;
   start_date: string;
@@ -73,7 +77,14 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
     fetchTask();
   }, [taskId]);
 
-  if (loading) return <p className="text-center text-gray-500">Loading...</p>;
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-10">
+        <LoaderIcon className="w-6 h-6 animate-spin" />
+      </div>
+    );
+  }
+
   if (!task)
     return <p className="text-center text-gray-500">Invalid task ID.</p>;
 
@@ -91,9 +102,18 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
       color: "text-indigo-600",
     },
     {
-      icon: BadgeCheck,
+      icon: Tag,
       label: "Status",
-      value: task.status?.name ?? "Not defined",
+      value: (
+        <span
+          className="inline-block px-2 py-1 text-xs font-semibold rounded-full text-white"
+          style={{
+            backgroundColor: task.status?.color || "#f0ad4e", // Couleur dynamique
+          }}
+        >
+          {task.status?.name ?? "N/A"}
+        </span>
+      ),
       color: "text-yellow-600",
     },
     {
@@ -117,6 +137,12 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
       color: "text-pink-600",
     },
     {
+      icon: HourglassIcon,
+      label: "Mandays",
+      value: task.mandays,
+      color: "text-yellow-600",
+    },
+    {
       icon: CalendarDays,
       label: "Start date",
       value: task.start_date,
@@ -133,12 +159,6 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
       label: "End date",
       value: task.end_date || "Not defined",
       color: "text-gray-600",
-    },
-    {
-      icon: AlarmClock,
-      label: "Deadline",
-      value: task.deadline,
-      color: "text-purple-600",
     },
   ];
 
@@ -162,41 +182,38 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
           </div>
 
           <div className="grid grid-cols-3 gap-4 mt-6">
-          <TableHistorique
-          title="Assigned Users"
-           columns={["Name", "Assigned At"]}
-       data={task.users_history.map((user) => [
-       <span className="font-semibold" key={user.id}>
-      {user.firstname} {user.lastname}
-    </span>,
-    user.assigned_at,
-  ])}
-/>
+            <TableHistorique
+              title="Assigned Users"
+              columns={["Name", "Assigned At"]}
+              data={task.users_history.map((user) => [
+                <span className="font-semibold" key={user.id}>
+                  {user.firstname} {user.lastname}
+                </span>,
+                user.assigned_at,
+              ])}
+            />
 
+            <TableHistorique
+              title="Priorities"
+              columns={["Name", "Changed At"]}
+              data={task.priorities_history.map((priority) => [
+                <span className="font-semibold" key={priority.id}>
+                  {priority.name}
+                </span>,
+                priority.changed_at,
+              ])}
+            />
 
-<TableHistorique
-  title="Priorities"
-  columns={["Name", "Changed At"]}
-  data={task.priorities_history.map((priority) => [
-    <span className="font-semibold" key={priority.id}>
-      {priority.name}
-    </span>,
-    priority.changed_at,
-  ])}
-/>
-
-
-<TableHistorique
-  title="Statuses"
-  columns={["Name", "Changed At"]}
-  data={task.statuses_history.map((status) => [
-    <span className="font-semibold" key={status.id}>
-      {status.name}
-    </span>,
-    status.changed_at,
-  ])}
-/>
-
+            <TableHistorique
+              title="Statuses"
+              columns={["Name", "Changed At"]}
+              data={task.statuses_history.map((status) => [
+                <span className="font-semibold" key={status.id}>
+                  {status.name}
+                </span>,
+                status.changed_at,
+              ])}
+            />
           </div>
         </div>
       </DetailsCard>

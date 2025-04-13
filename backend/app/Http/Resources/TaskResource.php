@@ -36,6 +36,7 @@ class TaskResource extends JsonResource
             'status' => $this->whenLoaded('status', fn () => [
                 'id' => $this->status->id,
                 'name' => $this->status->name,
+                'color'=>$this->status->color,
             ]),
 
             // ✅ Priorité actuelle

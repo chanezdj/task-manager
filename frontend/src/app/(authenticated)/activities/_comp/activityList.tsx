@@ -217,17 +217,20 @@ export default function ActivityList() {
                   )}
                   {visibleColumns.StartDate && (
                     <TableHead className=" text-left text-black">
-                      Start Date
+                      Start_date
                     </TableHead>
                   )}
                   {visibleColumns.DueDate && (
-                    <TableHead className=" text-left text-black">
-                      Due Date
-                    </TableHead>
+                    <TableHead className=" text-left text-black">RFA</TableHead>
                   )}
                   {visibleColumns.EndDate && (
                     <TableHead className=" text-left text-black">
-                      End Date
+                      End_date
+                    </TableHead>
+                  )}
+                  {visibleColumns.launch_date && (
+                    <TableHead className=" text-left text-black">
+                      launch_date
                     </TableHead>
                   )}
                   {visibleColumns.Status && (
@@ -286,6 +289,11 @@ export default function ActivityList() {
                     {visibleColumns.EndDate && (
                       <TableCell>
                         {activity.end_date || "Not finished"}
+                      </TableCell>
+                    )}
+                    {visibleColumns.launch_date && (
+                      <TableCell>
+                        {activity.launch_date || "Not finished"}
                       </TableCell>
                     )}
                     {visibleColumns.Status && (
