@@ -12,6 +12,7 @@ import {
   Activity,
   Clock,
   Hourglass,
+  Eye,
 } from "lucide-react";
 import { useActivityList } from "../../activities/view-model";
 import PaginationComponent from "@/components/Pagination";
@@ -130,14 +131,17 @@ export default function MyActivitiesList({
           >
             <CardHeader className="pb-3 ">
               <div className="flex justify-between items-start gap-2">
-                <CardTitle className="text-lg font-semibold leading-tight line-clamp-2 ">
-                  <Link
-                    href={`/myactivities/${activity.id}`}
-                    className="  hover:text-red-600 dark:hover:text-red-600 transition-colors "
-                  >
-                    {activity.title}
-                  </Link>
-                </CardTitle>
+              <CardTitle className="text-lg font-semibold leading-tight line-clamp-2 flex items-center space-x-2">
+  {/* L'icône d'œil devant le titre */}
+  <Link
+    href={`/myactivities/${activity.id}`}
+    className="hover:text-red-600 dark:hover:text-red-600 transition-colors"
+  >
+    <Eye className="w-5 h-5 text-red-500  dark:text-gray-300" />
+  </Link>
+  <span className="ml-2">{activity.title}</span>
+</CardTitle>
+
                 {activity.status && (
                   <Badge
                     className="flex-shrink-0"
@@ -186,7 +190,7 @@ export default function MyActivitiesList({
                 {activity.mandays && (
                   <Badge variant="outline" className="flex items-center gap-1">
                     <Hourglass className="w-3 h-3" />
-                    {activity.mandays} j
+                    {activity.mandays} days
                   </Badge>
                 )}
               </div>

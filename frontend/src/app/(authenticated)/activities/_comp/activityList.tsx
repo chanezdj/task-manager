@@ -329,7 +329,7 @@ export default function ActivityList() {
                     )}
 
                     {visibleColumns.mandays && (
-                      <TableCell>{activity.mandays} day</TableCell>
+                      <TableCell>{activity.mandays} days</TableCell>
                     )}
 
                     {visibleColumns.weight && (

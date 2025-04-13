@@ -29,7 +29,8 @@ class TaskRequest extends FormRequest
             'end_date' => 'nullable|date',
             'mandays' => 'nullable|numeric|min:0', 
             'status_id' => 'required|exists:statuses,id',
-            'priority_id' => 'required|exists:priorities,id',
+            'priority_id' => 'nullable|exists:priorities,id',
+
             'user_id' => 'required|exists:users,id',
             'activity_id' => 'required|exists:activities,id',
            'progress' => 'nullable|numeric|min:0|max:100',

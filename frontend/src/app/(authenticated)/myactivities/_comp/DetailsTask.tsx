@@ -66,6 +66,8 @@ export default function DetailsTasks({ activityId }) {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-4 ">
+      
+
         <div className="ml-auto flex items-center gap-2">
           <Input
             type="number"
@@ -78,7 +80,8 @@ export default function DetailsTasks({ activityId }) {
           {canCreate && (
             <Button
               onClick={handleCreateTask}
-              className="ml-auto bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-300"
+               variant="outline"
+              className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
             >
               <Plus className="w-5 h-5 mr-2" />
               New Task
@@ -116,15 +119,15 @@ export default function DetailsTasks({ activityId }) {
                 <TableHead className="font-bold text-gray-600">
                   Status
                 </TableHead>
-                <TableHead className="font-bold text-gray-600">
+              {/*<TableHead className="font-bold text-gray-600">
                   Priority
-                </TableHead>
+                </TableHead>*/}
                 <TableHead className="font-bold text-gray-600">
                   Channels
                 </TableHead>
 
                 <TableHead className="font-bold text-gray-600">Actor</TableHead>
-                <TableHead className="font-bold text-gray-600">Prg %</TableHead>
+                <TableHead className="font-bold text-gray-600"> %</TableHead>
                 <TableHead className="text-right font-bold text-gray-600"></TableHead>
               </TableRow>
             </TableHeader>
@@ -142,7 +145,7 @@ export default function DetailsTasks({ activityId }) {
                   <TableCell>{task.end_date || "Not finished"}</TableCell>
                   {/* <TableCell>{task.deadline || "Not limited"}</TableCell> */}
                   <TableCell>{task.status.name ?? "-"}</TableCell>
-                  <TableCell>{task.priority.name}</TableCell>
+                  {/*<TableCell>{task.priority.name}</TableCell>*/}
 
                   <TableCell>
                     {task.channels.map((channel) => channel.name).join(", ")}

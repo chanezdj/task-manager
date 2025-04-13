@@ -105,11 +105,11 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
       icon: <GitBranch size={20} />,
       label: "Channels",
     },
-    {
+    /*{
       href: "/priority",
       icon: <ArrowUpCircle size={20} />,
       label: "Priorities",
-    },
+    },*/
   ];
 
   return (

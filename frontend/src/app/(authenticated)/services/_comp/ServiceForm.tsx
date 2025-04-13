@@ -77,7 +77,7 @@ export default function ServiceFormPage() {
                   menuPlacement="auto"
                   options={allUsers.map((user) => ({
                     value: user.id,
-                    label: user.email,
+                    label: `${user.firstname} ${user.lastname}`,
                   }))}
                   value={selectedUsers}
                   onChange={(value) => setValue("users", value)}
