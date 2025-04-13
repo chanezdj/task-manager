@@ -293,7 +293,7 @@ export default function ActivityList() {
                     )}
                     {visibleColumns.launch_date && (
                       <TableCell>
-                        {activity.launch_date || "Not finished"}
+                        {activity.launch_date || "Not launched"}
                       </TableCell>
                     )}
                     {visibleColumns.Status && (
