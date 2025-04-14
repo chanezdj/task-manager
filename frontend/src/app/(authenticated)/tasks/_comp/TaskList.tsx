@@ -3,6 +3,7 @@
 import { useTaskAction } from "@/app/(authenticated)/tasks/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import {
   MoreVertical,
   Search,
@@ -72,7 +73,18 @@ export default function TasksTable() {
     nextPage,
     setCurrentPage,
   } = useTaskAction();
-
+  const getChannelColor = (channelName) => {
+    const colors = [
+      "bg-blue-100 text-blue-800",
+      "bg-green-100 text-green-800",
+      "bg-purple-100 text-purple-800",
+      "bg-yellow-100 text-yellow-800",
+      "bg-pink-100 text-pink-800",
+      "bg-indigo-100 text-indigo-800",
+    ];
+    const index = channelName.length % colors.length;
+    return colors[index];
+  };
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-4">
@@ -336,9 +348,25 @@ export default function TasksTable() {
                     <TableCell>{task.priority.name}</TableCell>
                   )*/}
                   {visibleColumns.channels && (
-                    <TableCell>
-                      {task.channels.map((channel) => channel.name).join(", ")}
-                    </TableCell>
+                     <TableCell>
+                     <div className="flex flex-wrap gap-1">
+                       {task.channels?.length > 0 ? (
+                         task.channels.map((channel) => (
+                           <Badge
+                             key={channel.id}
+                             variant="outline"
+                             className={`${getChannelColor(
+                               channel.name
+                             )} text-xs py-0.5 px-2 rounded-full capitalize`}
+                           >
+                             {channel.name}
+                           </Badge>
+                         ))
+                       ) : (
+                         <span className="text-gray-400">-</span>
+                       )}
+                     </div>
+                   </TableCell>
                   )}
                   {visibleColumns.progress && (
                     <TableCell>{task.progress} %</TableCell>
