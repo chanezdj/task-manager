@@ -38,6 +38,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import PaginationComponent from "@/components/Pagination";
+import { Progress } from "@/components/ui/progress";
 
 export default function TasksTable() {
   const {
@@ -254,7 +255,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.progress && (
                   <TableHead className="font-bold text-gray-600">
-                  %
+                  Progress
                   </TableHead>
                 )}
                 {visibleColumns.mandays && (
@@ -369,7 +370,17 @@ export default function TasksTable() {
                    </TableCell>
                   )}
                   {visibleColumns.progress && (
-                    <TableCell>{task.progress} %</TableCell>
+                     <TableCell>
+                     <div className="flex items-center gap-2">
+                       <Progress
+                         value={task.progress}
+                         className="h-2 w-[80px]"
+                       />
+                       <span className="text-sm font-medium w-8">
+                         {task.progress}%
+                       </span>
+                     </div>
+                   </TableCell>
                   )}
                   {visibleColumns.mandays && (
                     <TableCell>{task.mandays ?? 0} days </TableCell>
