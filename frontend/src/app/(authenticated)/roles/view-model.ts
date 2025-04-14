@@ -144,7 +144,7 @@ export function useRoleForm() {
         // Charger toutes les permissions
         const permissionsRes = await listPermissionsAction();
         setAllPermissions(permissionsRes.data);
-        console.log("Permissions récupérées", permissionsRes.data);
+        //console.log("Permissions récupérées", permissionsRes.data);
 
         // Si c'est une mise à jour, charger les données du rôle
         if (isUpdate) {

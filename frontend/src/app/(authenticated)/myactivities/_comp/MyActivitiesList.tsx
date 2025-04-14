@@ -131,16 +131,20 @@ export default function MyActivitiesList({
           >
             <CardHeader className="pb-3 ">
               <div className="flex justify-between items-start gap-2">
-              <CardTitle className="text-lg font-semibold leading-tight line-clamp-2 flex items-center space-x-2">
-  {/* L'icône d'œil devant le titre */}
-  <Link
-    href={`/myactivities/${activity.id}`}
-    className="hover:text-red-600 dark:hover:text-red-600 transition-colors"
-  >
-    <Eye className="w-5 h-5 text-red-500  dark:text-gray-300" />
-  </Link>
-  <span className="ml-2">{activity.title}</span>
-</CardTitle>
+                <CardTitle className="text-lg font-semibold leading-tight line-clamp-2 flex items-center group relative">
+                  {/* L'icône d'œil positionnée absolument à gauche */}
+                  <Link
+                    href={`/myactivities/${activity.id}`}
+                    className="hover:text-red-600 dark:hover:text-red-600 transition-colors absolute left-0 opacity-0 group-hover:opacity-100"
+                  >
+                    <Eye className="w-5 h-5 text-red-500 dark:text-red-500" />
+                  </Link>
+
+                  {/* Titre avec marge conditionnelle */}
+                  <span className="group-hover:ml-6 group-hover:text-red-600 dark:group-hover:text-red-600 transition-all duration-200">
+                    {activity.title}
+                  </span>
+                </CardTitle>
 
                 {activity.status && (
                   <Badge

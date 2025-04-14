@@ -80,8 +80,10 @@ class RoleController extends Controller
     }
     public function permissions()
     {
-        return response()->json(Permission::all());
+        $permissions = Permission::all()->groupBy('display_name');
+        return response()->json($permissions);
     }
+    
     
     /**
      * Supprime un rôle et détache ses permissions

@@ -20,7 +20,9 @@ class RoleResource extends JsonResource
             'permissions' => $this->permissions->map(function ($permission) {
                 return [
                     'id' => $permission->id,
-                    'name' => $permission->name
+                    'name' => $permission->name,'display_name'=>$permission->display_name,
+                    'description'=>$permission->description,
+                    
                 ];
             }),
         ];

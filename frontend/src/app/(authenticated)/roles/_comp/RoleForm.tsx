@@ -27,12 +27,16 @@ export default function RoleFormPage() {
   // Synchroniser "tout sélectionner"
   useEffect(() => {
     if (selectAll) {
-      const allIds = allPermissions.map((p) => p.id);
+      const allIds = Object.values(allPermissions)
+        .flat()
+        .map((p) => p.id);
+
       setValue("permissions", allIds);
     } else {
       setValue("permissions", []);
     }
   }, [selectAll, allPermissions, setValue]);
+  const allPermissionsArray = Object.values(allPermissions).flat();
 
   const togglePermission = (id: number, checked: boolean) => {
     const updated = checked
@@ -48,128 +52,155 @@ export default function RoleFormPage() {
     }
   };
 
+  const groupedPermissions = allPermissionsArray.reduce((acc, permission) => {
+    const group = permission.display_name;
+    if (!acc[group]) {
+      acc[group] = [];
+    }
+    acc[group].push(permission);
+    return acc;
+  }, {} as Record<string, typeof allPermissionsArray>);
+
   return (
-    //<div className="flex justify-center items-center min-h-screen bg-gray-100 dark:bg-gray-900 p-5">
-    <Card className="w-full p-10 rounded-xl shadow-xl flex flex-col">
-      <CardHeader className="border-b bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
-        <CardTitle className="text-2xl font-semibold text-gray-800 dark:text-white">
-          {isUpdate ? "Update Role" : "Create New Role"}
-        </CardTitle>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          {isUpdate
-            ? "Modify the role details and permissions"
-            : "Define a new role and assign permissions"}
-        </p>
-      </CardHeader>
-      <CardContent className="p-10 h-full flex flex-col">
-        {isLoading ? (
-          <div className="flex justify-center items-center h-64">
-            <LoaderIcon className="w-8 h-8 animate-spin text-gray-400" />
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Nom du rôle */}
-            <div className="flex flex-col">
-              <label
-                htmlFor="role-name"
-                className="text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                Role Names
-              </label>
-              <Input
-                {...register("name")}
-                id="role-name"
-                type="text"
-                placeholder="Nom du rôle"
-                className={`mt-2 px-4 py-2 border rounded-lg transition-all focus:outline-none 
+    <div className="container mx-auto px-4 py-8">
+      <Card className="w-full rounded-xl shadow-lg">
+        <CardHeader className="border-b bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
+          <CardTitle className="text-2xl font-semibold text-gray-800 dark:text-white">
+            {isUpdate ? "Update Role" : "Create New Role"}
+          </CardTitle>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {isUpdate
+              ? "Modify the role details and permissions"
+              : "Define a new role and assign permissions"}
+          </p>
+        </CardHeader>
+        <CardContent className="p-6">
+          {isLoading ? (
+            <div className="flex justify-center items-center h-64">
+              <LoaderIcon className="w-8 h-8 animate-spin text-gray-400" />
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              {/* Nom du rôle */}
+              <div className="flex flex-col max-w-md">
+                <label
+                  htmlFor="role-name"
+                  className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
+                  Role Name
+                </label>
+                <Input
+                  {...register("name")}
+                  id="role-name"
+                  type="text"
+                  placeholder="Enter role name"
+                  className={`px-4 py-2 border rounded-lg transition-all focus:outline-none 
                     ${
                       errors.name
                         ? "border-red-500 focus:ring-red-500"
                         : "border-gray-300 focus:ring-gray-300"
                     } 
                     focus:border-gray-500`}
-              />
-              {errors.name && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-
-            {/* Permissions avec checkbox */}
-            <div className="space-y-4">
-              {/* Checkbox "Tout sélectionner" */}
-              <div className="flex items-center space-x-2 justify-end">
-                <Checkbox
-                  id="select-all"
-                  checked={selectAll}
-                  onCheckedChange={() => setSelectAll(!selectAll)}
-                  className="h-5 w-5 rounded-md border-gray-300 dark:border-gray-600"
                 />
-                <label
-                  htmlFor="select-all"
-                  className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer"
-                >
-                  Select All
-                </label>
+                {errors.name && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.name.message}
+                  </p>
+                )}
               </div>
 
-              {/* Liste des permissions */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
-                {allPermissions.map((permission) => (
-                  <div
-                    key={permission.id}
-                    className="relative flex items-center space-x-2  bg-gray-100 p-2 rounded-md shadow-md w-40"
+              {/* Permissions section */}
+              <div className="space-y-6">
+                <div className="flex items-center space-x-2 mb-4">
+                  <Checkbox
+                    id="select-all"
+                    checked={selectAll}
+                    onCheckedChange={(checked) =>
+                      setSelectAll(Boolean(checked))
+                    }
+                  />
+                  <label
+                    htmlFor="select-all"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
-                    {/* Case à cocher positionnée à l'extérieur du rectangle gris */}
-                    <div className="absolute -left-6 top-1/2 transform -translate-y-1/2">
-                      <Checkbox
-                        id={`permission-${permission.id}`}
-                        checked={selectedPermissions.includes(permission.id)}
-                        onCheckedChange={(checked) =>
-                          togglePermission(permission.id, Boolean(checked))
-                        }
-                      />
-                    </div>
+                    Select all permissions
+                  </label>
+                </div>
 
-                    <label
-                      htmlFor={`permission-${permission.id}`}
-                      className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer font-bold "
-                    >
-                      {permission.name}
-                    </label>
-                  </div>
-                ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {Object.entries(groupedPermissions).map(
+                    ([groupName, permissions]) => (
+                      <Card key={groupName} className="shadow-sm">
+                        <CardHeader className="p-4 border-b">
+                          <CardTitle className="text-lg font-semibold capitalize">
+                            {groupName.replace(/_/g, " ")}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4 space-y-3">
+                          {permissions.map((permission) => (
+                            <div
+                              key={permission.id}
+                              className="flex items-center space-x-3 group relative"
+                            >
+                              <Checkbox
+                                id={`permission-${permission.id}`}
+                                checked={selectedPermissions.includes(
+                                  permission.id
+                                )}
+                                onCheckedChange={(checked) =>
+                                  togglePermission(
+                                    permission.id,
+                                    Boolean(checked)
+                                  )
+                                }
+                              />
+                              <label
+                                htmlFor={`permission-${permission.id}`}
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer hover:underline"
+                              >
+                                {permission.name.replace(/-/g, " ")}
+                                {permission.description && (
+                                  <span className="absolute hidden group-hover:block z-50 w-48 p-2 mt-2 -ml-2 text-xs text-white bg-gray-800 rounded shadow-lg">
+                                    {permission.description}
+                                  </span>
+                                )}
+                              </label>
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )
+                  )}
+                </div>
+
                 {errors.permissions?.message && (
                   <p className="text-sm text-red-500 mt-2">
                     {errors.permissions.message}
                   </p>
                 )}
               </div>
-            </div>
 
-            {/* Boutons */}
-            <div className="flex justify-end space-x-3 !mt-10">
-              <Button
-                type="submit"
-                className="bg-black text-white hover:bg-gray-800"
-              >
-                Save
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                className="border-black text-black dark:border-gray-300 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                onClick={() => router.back()}
-              >
-                Cancel
-              </Button>
-            </div>
-          </form>
-        )}
-      </CardContent>
-    </Card>
-    // </div>
+              {/* Action buttons */}
+              <div className="flex justify-end space-x-3 pt-6">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-gray-300 text-gray-700 hover:bg-gray-50"
+                  onClick={() => router.back()}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-gray-900 text-white hover:bg-gray-800"
+                >
+                  Save Changes
+                </Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

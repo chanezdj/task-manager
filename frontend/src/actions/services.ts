@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 export async function listServiceAction() {
   try {
     const response = await ServiceApi.list();
-    console.log("service list", response.data);
+    //console.log("service list", response.data);
 
     return { success: true, data: response.data };
   } catch (error) {
