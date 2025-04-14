@@ -55,7 +55,7 @@ export async function updateActivityAction(
   activityData: object
 ) {
   try {
-    //console.log("data :", activityData);
+    console.log("data :", activityData);
 
     const response = await ActivityApi.update(id, activityData);
     console.log("data :", activityData, "reposne", response);

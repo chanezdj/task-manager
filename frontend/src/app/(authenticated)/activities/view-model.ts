@@ -232,7 +232,7 @@ export function useActivityForm() {
       start_date: "",
       due_date: "",
       end_date: "",
-
+      launch_date: "",
       service_id: undefined,
       type_activity_id: undefined,
       status_id: undefined,
@@ -268,7 +268,7 @@ export function useActivityForm() {
           setValue("start_date", activityData.start_date);
           setValue("due_date", activityData.due_date);
           setValue("end_date", activityData.end_date);
-
+          setValue("launch_date", activityData.launch_date);
           setValue("service_id", activityData.service.id);
           setValue(
             "status_id",

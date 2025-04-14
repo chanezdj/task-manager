@@ -86,7 +86,8 @@ export default function RoleList() {
 
           <Button
             onClick={handleCreateRole}
-            className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
+             variant="outline"
+            className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
           >
             <Plus className="w-5 h-5 mr-2" />
             New Role

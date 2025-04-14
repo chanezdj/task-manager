@@ -8,6 +8,7 @@ export const ActivitySchema = z
     start_date: z.string().min(1, "Start date is required"),
     due_date: z.string().min(1, "Due date is required"),
     end_date: z.string().nullable().optional(),
+    launch_date: z.string().nullable().optional(),
     status_id: z.number(),
     service_id: z.number(),
     type_activity_id: z.number(),

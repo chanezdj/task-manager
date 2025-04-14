@@ -13,6 +13,7 @@ import {
   GaugeCircle,
   GaugeCircleIcon,
   Hourglass,
+  CalendarClock,
   HourglassIcon,
 } from "lucide-react";
 import { getActivityByIdAction } from "@/actions/activities";
@@ -74,6 +75,12 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
       label: "End date",
       value: activity.end_date || "Not defined",
       color: "text-purple-600",
+    },
+    {
+      icon: CalendarClock,
+      label: "Launch date",
+      value: activity.launch_date || "Not defined",
+      color: "text-pink-600",
     },
     {
       icon: Tag,

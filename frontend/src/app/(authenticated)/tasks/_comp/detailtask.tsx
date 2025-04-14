@@ -181,7 +181,7 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 mt-6">
+          <div className="grid grid-cols-2 gap-4 mt-6">
             <TableHistorique
               title="Assigned Users"
               columns={["Name", "Assigned At"]}
@@ -193,16 +193,20 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
               ])}
             />
 
-            <TableHistorique
-              title="Priorities"
-              columns={["Name", "Changed At"]}
-              data={task.priorities_history.map((priority) => [
-                <span className="font-semibold" key={priority.id}>
-                  {priority.name}
-                </span>,
-                priority.changed_at,
-              ])}
-            />
+            {/*
+<TableHistorique
+  title="Priorities"
+  columns={["Name", "Changed At"]}
+  data={task.priorities_history.map((priority) => [
+    <span className="font-semibold" key={priority.id}>
+      {priority.name}
+    </span>,
+    priority.changed_at,
+  ])}
+/>
+*/}
+
+           
 
             <TableHistorique
               title="Statuses"

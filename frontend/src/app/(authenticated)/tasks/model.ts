@@ -9,7 +9,7 @@ export const taskSchema = z
     end_date: z.string().nullable().optional(),
 
     status_id: z.number().int().positive("Le statut est requis"),
-    priority_id: z.number().int().positive("La priorité est requise"),
+    priority_id: z.number().optional(),
     user_id: z.number().int().positive("L'utilisateur est requis"),
     activity_id: z.number().int().positive("L'activité est requise"),
     channels: z.array(z.number()).optional(),

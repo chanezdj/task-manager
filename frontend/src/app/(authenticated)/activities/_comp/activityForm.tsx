@@ -120,6 +120,25 @@ export default function ActivityFormPage() {
                         </p>
                       )}
                     </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="status_id">Status*</Label>
+                      <SelectComponent
+                        options={allStatus.map((status) => ({
+                          value: status.id,
+                          label: status.name,
+                        }))}
+                        value={selectedStatus}
+                        onChange={(value) => setValue("status_id", value)}
+                        placeholder="Select status"
+                        menuPortalTarget={
+                          typeof document !== "undefined" ? document.body : null
+                        }
+                        menuPosition="fixed"
+                        menuPlacement="bottom"
+                        className="w-full text-base"
+                        error={errors.status_id?.message}
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -164,42 +183,37 @@ export default function ActivityFormPage() {
 
                   {/* Status et End Date */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="end_date">End Date</Label>
-                      <Input
-                        {...register("end_date")}
-                        id="end_date"
-                        type="date"
-                        className="focus-visible:ring-2 focus-visible:ring-primary h-11"
-                      />
-                      {errors.end_date && (
-                        <p className="text-sm font-medium text-destructive mt-1">
-                          {errors.end_date.message}
-                        </p>
-                      )}
-                    </div>
+  <div className="space-y-2">
+    <Label htmlFor="end_date">End Date</Label>
+    <Input
+      {...register("end_date")}
+      id="end_date"
+      type="date"
+      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+    />
+    {errors.end_date && (
+      <p className="text-sm font-medium text-destructive mt-1">
+        {errors.end_date.message}
+      </p>
+    )}
+  </div>
+  <div className="space-y-2">
+    <Label htmlFor="launch_date">Launch Date</Label>
+    <Input
+      {...register("launch_date")}
+      id="launch_date"
+      type="date"
+      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+    />
+    {errors.launch_date && (
+      <p className="text-sm font-medium text-destructive mt-1">
+        {errors.launch_date.message}
+      </p>
+    )}
+  </div>
+</div>
 
-                    {/* Status - Déplacé en bas à droite pour meilleur affichage */}
-                    <div className="space-y-2">
-                      <Label htmlFor="status_id">Status*</Label>
-                      <SelectComponent
-                        options={allStatus.map((status) => ({
-                          value: status.id,
-                          label: status.name,
-                        }))}
-                        value={selectedStatus}
-                        onChange={(value) => setValue("status_id", value)}
-                        placeholder="Select status"
-                        menuPortalTarget={
-                          typeof document !== "undefined" ? document.body : null
-                        }
-                        menuPosition="fixed"
-                        menuPlacement="bottom"
-                        className="w-full text-base"
-                        error={errors.status_id?.message}
-                      />
-                    </div>
-                  </div>
+                
                 </div>
               </div>
 

@@ -81,6 +81,7 @@ export default function TasksTable() {
           {canCreate && (
             <Button
               onClick={handleCreateTask}
+               variant="outline"
               className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
             >
               <Plus className="w-5 h-5 mr-2" />
@@ -138,11 +139,11 @@ export default function TasksTable() {
             value={filters.channel || ""}
             onChange={(e) => handleFilterChange("channel", e.target.value)}
           />
-          <Input
+         {/* <Input
             placeholder="Priority"
             value={filters.priority || ""}
             onChange={(e) => handleFilterChange("priority", e.target.value)}
-          />
+          />*/}
         </div>
 
         <div className="flex items-center gap-2">
@@ -228,11 +229,11 @@ export default function TasksTable() {
                     status
                   </TableHead>
                 )}
-                {visibleColumns.priority && (
+                {/*visibleColumns.priority && (
                   <TableHead className="font-bold text-gray-600">
                     Priority
                   </TableHead>
-                )}
+                )*/}
 
                 {visibleColumns.channels && (
                   <TableHead className="font-bold text-gray-600">
@@ -241,12 +242,12 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.progress && (
                   <TableHead className="font-bold text-gray-600">
-                    Prg%
+                  %
                   </TableHead>
                 )}
                 {visibleColumns.mandays && (
                   <TableHead className="font-bold text-gray-600">
-                    Mandays
+                    MD
                   </TableHead>
                 )}
                 {showActionsColumn && (
@@ -331,9 +332,9 @@ export default function TasksTable() {
                       </span>
                     </TableCell>
                   )}
-                  {visibleColumns.priority && (
+                  {/*visibleColumns.priority && (
                     <TableCell>{task.priority.name}</TableCell>
-                  )}
+                  )*/}
                   {visibleColumns.channels && (
                     <TableCell>
                       {task.channels.map((channel) => channel.name).join(", ")}
@@ -343,7 +344,7 @@ export default function TasksTable() {
                     <TableCell>{task.progress} %</TableCell>
                   )}
                   {visibleColumns.mandays && (
-                    <TableCell>{task.mandays ?? 0} </TableCell>
+                    <TableCell>{task.mandays ?? 0} days </TableCell>
                   )}
                   {showActionsColumn && (
                     <TableCell className="text-right">
