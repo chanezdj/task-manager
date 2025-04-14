@@ -70,7 +70,19 @@ export default function UsersTable() {
 
   return (
     <div className="p-6">
+       <div className="flex items-center justify-between mb-4">
       <h1 className="text-2xl font-bold mb-4">Users List</h1>
+      <Input
+          type="number"
+          min={1}
+          value={perPage}
+          onChange={(e) => setPerPage(Number(e.target.value))}
+          className="w-24"
+          placeholder="Per page"
+        />
+        </div>
+
+
 
       {/* Search bar + Column management */}
       <div className="flex items-center justify-between mb-4">
@@ -84,15 +96,7 @@ export default function UsersTable() {
             className="w-full max-w-md"
           />
         </div>
-        <Input
-          type="number"
-          min={1}
-          value={perPage}
-          onChange={(e) => setPerPage(Number(e.target.value))}
-          className="w-24"
-          placeholder="Per page"
-        />
-
+        
         {/* Column settings button */}
 
         <DropdownMenu>

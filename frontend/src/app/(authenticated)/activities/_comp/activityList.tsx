@@ -89,12 +89,18 @@ export default function ActivityList() {
         <div className="flex items-center gap-4">
           {/* Input "Items per page" déplacé ici à droite */}
           <div className="flex items-center gap-2">
-            <label
-              htmlFor="perPage"
-              className="text-sm text-muted-foreground whitespace-nowrap"
+
+          {canCreate && (
+            <Button
+              onClick={handleCreateActivity}
+              variant="outline"
+              className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
             >
-              Items per page:
-            </label>
+              <Plus className="w-5 h-5 mr-2" />
+              New Activity
+            </Button>
+          )}
+           
             <Input
               id="perPage"
               type="number"
@@ -112,16 +118,7 @@ export default function ActivityList() {
             />
           </div>
 
-          {canCreate && (
-            <Button
-              onClick={handleCreateActivity}
-              variant="outline"
-              className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              New Activity
-            </Button>
-          )}
+          
         </div>
       </div>
 

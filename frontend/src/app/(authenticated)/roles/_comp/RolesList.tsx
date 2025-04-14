@@ -67,6 +67,10 @@ export default function RoleList() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   } = useRoleActions();
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -198,11 +202,12 @@ export default function RoleList() {
                 className="pl-10 w-full"
               />
             </div>
-
+            {canCreate && (
             <Button onClick={handleCreateRole} className="ml-auto">
               <Plus className="w-5 h-5 mr-2" />
               New Role
             </Button>
+            )}
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -254,7 +259,9 @@ export default function RoleList() {
                   {visibleColumns.Permissions && (
                     <TableHead>Permissions</TableHead>
                   )}
+                   {showActionsColumn && (
                   <TableHead className="text-right">Actions</TableHead>
+                   )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -328,7 +335,7 @@ export default function RoleList() {
                           )}
                         </TableCell>
                       )}
-
+                            {showActionsColumn && (
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -337,6 +344,7 @@ export default function RoleList() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                          {canEdit && (
                             <DropdownMenuItem
                               onClick={() => handleUpdateRole(role.id)}
                               className="cursor-pointer"
@@ -344,6 +352,8 @@ export default function RoleList() {
                               <Edit className="w-4 h-4 mr-2 text-blue-500" />
                               Edit
                             </DropdownMenuItem>
+                          )}
+                            {canDelete && (
                             <DropdownMenuItem
                               onClick={() => confirmDeleteRole(role.id)}
                               className="cursor-pointer"
@@ -351,9 +361,11 @@ export default function RoleList() {
                               <Trash className="w-4 h-4 mr-2 text-red-500" />
                               Delete
                             </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
+                            )}
                     </TableRow>
                   );
                 })}

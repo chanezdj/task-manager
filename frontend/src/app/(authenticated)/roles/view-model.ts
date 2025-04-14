@@ -16,6 +16,7 @@ import {
   deleteRoleAction,
   listRolesAction,
 } from "@/actions/roles";
+import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les rôles
 export function useRoleActions() {
@@ -23,6 +24,11 @@ export function useRoleActions() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteRoleId, setDeleteRoleId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
+  const { permissions, loadingp } = useAuth();
+    const canEdit = !loadingp && permissions.includes("edit-role");
+    const canDelete = !loadingp && permissions.includes("delete-role");
+    const canCreate = !loadingp && permissions.includes("create-role");
+    const showActionsColumn = canDelete || canEdit;
 
   const handleCreateRole = () => {
     router.push("/roles/create");
@@ -59,6 +65,10 @@ export function useRoleActions() {
     setOpenDeleteDialog,
     openSuccessDialog,
     setOpenSuccessDialog,
+    canDelete,
+    canEdit,
+    showActionsColumn,
+    canCreate,
   };
 }
 
