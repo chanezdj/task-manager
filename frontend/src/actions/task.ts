@@ -6,11 +6,11 @@ import { redirect } from "next/navigation";
 export async function listTaskAction(
   filters?: Record<string, string>,
   activityId?: number | string,
-  page = 1,
-  perPage = 10
+  page = null,
+  perPage = null
 ) {
   try {
-    console.log("📡 Appel API avec :", { filters, activityId, page, perPage });
+    //console.log("📡 Appel API avec :", { filters, activityId, page, perPage });
 
     const response = await TaskApi.list(filters, activityId, page, perPage);
     //console.log("tasks list ", response.data);
@@ -28,6 +28,7 @@ export async function listTaskAction(
 
 export async function getTaskByIdAction(id: number | string) {
   try {
+    console.log("apel get ");
     const response = await TaskApi.show(id);
     return { success: true, data: response.data.data };
   } catch (error) {
@@ -56,7 +57,10 @@ export async function updateTaskAction(id: number | string, taskData: object) {
       error
     );
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      console.log(
+        "🚨 Redirection vers /errors/403 car erreur 403 reçue du backend"
+      );
+      //redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
     console.error(
       `❌ Erreur lors de la mise à jour de la tâche ${id} :`,
@@ -79,7 +83,7 @@ export async function createTaskAction(taskData: object) {
     return { success: true, data: response.data };
   } catch (error) {
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      // redirect("/errors/403"); // 🚀 Redirection vers la page 403
     }
     console.error("❌ Erreur lors de la création de la tâche :", error);
     return {

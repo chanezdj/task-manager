@@ -1,3 +1,4 @@
+"use client";
 import { useAuth } from "@/context/AuthContext";
 import { useComments } from "../view-model";
 import { useEffect, useRef } from "react";

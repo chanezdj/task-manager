@@ -26,7 +26,7 @@ export default function ActivityLayout({ children }: { children: ReactNode }) {
           className="sub-nav-link"
         >
           <ListTodo className="h-4 w-4 text-red-600" />
-          <span>Tasks</span>
+          <span> Gantt Tasks</span>
         </Link>
         <Link
           href={`/myactivities/${activityId}/comments`}

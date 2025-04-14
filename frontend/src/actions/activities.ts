@@ -10,7 +10,7 @@ export async function listActivitiesAction(
   filters = {}
 ) {
   try {
-    console.log(page, perPage, serviceId, filters);
+    //console.log(page, perPage, serviceId, filters);
     const response = await ActivityApi.list(page, perPage, serviceId, filters);
 
     return { success: true, data: response.data };

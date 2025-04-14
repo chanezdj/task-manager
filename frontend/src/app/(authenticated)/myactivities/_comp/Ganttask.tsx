@@ -2,18 +2,20 @@
 import React from "react";
 import { Gantt } from "gantt-task-react";
 import "gantt-task-react/dist/index.css";
-import { useTasks } from "../view-model";
+import { useGanttTask } from "../view-model";
 import TaskTooltip from "./TaskTooltip";
 
 const GanttChart = ({ activityId }) => {
-  const { ganttasks, loading, error, dataFetched , handleViewTask,} = useTasks(activityId);
+  const { ganttasks, loading, error, dataFetched, handleViewTask } =
+    useGanttTask(activityId);
 
   return (
-    <div className="w-full h-full flex flex-col bg-white">
+    // <div className="w-full h-full flex flex-col bg-white">
+    <>
       <h2 className="text-lg font-bold p-4 text-center">Gantt Chart</h2>
 
       {error && (
-        <p className="text-red-500 p-4 text-center">Errors : {error.message}</p>
+        <p className="text-red-500 p-4 text-center">Error: {error.message}</p>
       )}
       {!loading && dataFetched && ganttasks.length === 0 && (
         <p className="p-4 text-center text-gray-600">
@@ -22,21 +24,34 @@ const GanttChart = ({ activityId }) => {
       )}
 
       {ganttasks.length > 0 && (
-        <div className="flex-1 overflow-x-auto p-4">
-          <div className="min-w-[900px]">
-            <Gantt
-              tasks={ganttasks}
-              TooltipContent={TaskTooltip}
-              listCellWidth=""
-              onClick={(task) => handleViewTask(task.id)}
-
-                 className="cursor-pointer hover:bg-gray-100"
-              
-            />
-          </div>
+        //<div className="flex-1 w-full overflow-auto p-1">
+        <div style={{ width: "100%", minWidth: "1000px" }}>
+          <Gantt
+            tasks={ganttasks}
+            TooltipContent={TaskTooltip}
+            columnWidth={20} // Largeur très réduite
+            locale="eng"
+            barFill={80}
+            barCornerRadius={2}
+            fontSize="10px"
+            dateFormat={{
+              day: "numeric", // Seulement le numéro du jour
+              month: "", // Masque le mois
+              year: "", // Masque l'année
+              weekday: "", // Masque le jour de la semaine
+            }}
+            headerHeight={0}
+            listCellWidth="120px" // Colonne étroite pour les noms
+            listCellRenderer={({ task }) => (
+              <span className="text-xs truncate">{task.name}</span>
+            )}
+            onClick={(task) => handleViewTask(task.id)}
+            viewMode="Week"
+          />
         </div>
+        //</div>
       )}
-    </div>
+    </>
   );
 };
 

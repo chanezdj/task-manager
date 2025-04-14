@@ -73,13 +73,13 @@ class TaskController extends Controller
             });
         }
         
-    $perPage = $request->input('per_page', 5); 
-        $tasks = $query->paginate($perPage);
-       
-
-        //Log::info('✅ Nombre de tâches retournées', ['count' => $tasks->count()]);
-
-        return TaskResource::collection($tasks);
+   
+        if ($request->filled('page') && $request->filled('per_page')) {
+            return TaskResource::collection($query->paginate($request->per_page));
+        } else {
+            // Sinon, retourner toutes les activités sans pagination
+            return TaskResource::collection($query->get());
+        }
     }
 
 

@@ -12,14 +12,14 @@ export const TaskApi = {
   list: (
     filters?: Record<string, string>,
     activityId?: number | string,
-    page: number = 1,
-    perPage: number = 10
+    page = null,
+    perPage = null
   ) => {
     const params = {
+      ...(page !== null ? { page } : {}),
+      ...(perPage !== null ? { per_page: perPage } : {}),
       ...(filters || {}),
       ...(activityId ? { activity_id: activityId } : {}),
-      page,
-      per_page: perPage,
     };
 
     return axiosClient.get(END_POINTS.list, { params });

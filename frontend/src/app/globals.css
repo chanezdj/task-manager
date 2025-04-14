@@ -142,3 +142,9 @@ html.light {
   border-radius: 9999px;
   direction: ltr;
 }
+.gantt-calendar-header div {
+  font-size: 12px;
+}
+.gantt-calendar-header div:nth-child(2) {
+  display: none; /* Cache le nom du jour */
+}
