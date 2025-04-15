@@ -27,35 +27,33 @@ class ActivityController extends Controller
             $query->where('title', 'LIKE', "%{$request->title}%");
         }
 
-        // 🔍 Recherche par nom du service (partiel)
-        if ($request->filled('service')) {
-            $query->whereHas('service', function ($q) use ($request) {
-                $q->where('name', 'LIKE', "%{$request->service}%");
-            });
-        }
+       
 
         // 🔍 Recherche par type d'activité (partiel)
      
       
         // Controller Laravel
-        if ($request->filled('typeActivity')) {
-            if ($request->typeActivity === 'qtd') {
-                $query->whereHas('typeActivity', function ($q) {
-                    $q->whereNotIn('name', ['project', 'SR']);
-                });
-            } else {
-                $query->whereHas('typeActivity', function ($q) use ($request) {
-                    $q->where('name', 'LIKE', "%{$request->typeActivity}%");
-                });
-            }
+        // if ($request->filled('typeActivity')) {
+        //     if ($request->typeActivity === 'qtd') {
+        //         $query->whereHas('typeActivity', function ($q) {
+        //             $q->whereNotIn('name', ['project', 'SR']);
+        //         });
+        //     } else {
+        //         $query->whereHas('typeActivity', function ($q) use ($request) {
+        //             $q->where('name', 'LIKE', "%{$request->typeActivity}%");
+        //         });
+        //     }
 
+        // }
+        if ($request->filled('service_id')) {
+            $query->where('service_id', $request->service_id);
         }
 
-        // 🔍 Recherche par statut (partiel)
-        if ($request->filled('status')) {
-            $query->whereHas('status',function ($q) use($request) {
-                $q->where('name', 'LIKE', "%{$request->status}%");
-            });
+        if ($request->filled('type_activity_id')) {
+            $query->where('type_activity_id', $request->type_activity_id);
+        }
+        if ($request->filled('status_id')) {
+            $query->where('status_id', $request->status_id);
         }
 
         // 🔍 Recherche par mois et année

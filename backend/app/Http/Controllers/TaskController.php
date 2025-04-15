@@ -39,40 +39,32 @@ class TaskController extends Controller
                 $q->where('title', 'like', '%' . $request->activity_title . '%');
             });
         }
-        if ($request->filled('status')) {
-            //Log::info('📌 Filtrage par status', ['status' => $request->status]);
-            $query->whereHas('status', function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->status . '%');
+        if ($request->filled('type_activity')) {
+            $query->whereHas('activity', function ($q) use ($request) {
+                $q->where('type_activity_id', $request->type_activity);
             });
         }
+    
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+    
+        if ($request->filled('status_id')) {
+            $query->where('status_id', $request->status_id);
+        }
+    
+        if ($request->filled('channel_id')) {
+            $query->whereHas('channels', function ($q) use ($request) {
+                $q->where('channel_id', $request->channel_id);
+            });
+        }
+    
+        // Ce champ semble plus utile côté backend, si jamais
         if ($request->filled('priority')) {
-            //Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->priority]);
             $query->whereHas('priority', function ($q) use ($request) {
                 $q->where('name', 'like', '%' . $request->priority . '%');
             });
         }
-
-        if ($request->filled('type_activity')) {
-        // Log::info('📌 Filtrage par type_activity', ['type_activity' => $request->type_activity]);
-            $query->whereHas('activity', function ($q) use ($request) {
-                $q->whereHas('typeActivity', function ($q2) use ($request) {
-                    $q2->where('name', 'like', '%' . $request->type_activity . '%');
-                });
-            });
-        }
-
-        if ($request->filled('user_name')) {
-        //  Log::info('📌 Filtrage par user_name', ['user_name' => $request->user_name]);
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('lastname', 'like', '%' . $request->user_name . '%');
-            });
-        }
-        if ($request->filled('channel')) {
-            $query->whereHas('channels', function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->channel . '%');
-            });
-        }
-        
    
         if ($request->filled('page') && $request->filled('per_page')) {
             return TaskResource::collection($query->paginate($request->per_page));

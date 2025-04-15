@@ -13,6 +13,7 @@ type SelectComponentProps = {
   menuPlacement?: "auto" | "bottom" | "top";
   menuPosition?: "fixed" | "absolute";
   menuPortalTarget?: HTMLElement | null;
+  placeholder?: string;
 };
 
 const SelectComponent: React.FC<SelectComponentProps> = ({
@@ -26,6 +27,7 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
   menuPlacement = "auto",
   menuPosition = "absolute",
   menuPortalTarget,
+  placeholder,
 }) => {
   const { theme } = useTheme();
   const isDarkMode = theme === "dark";
@@ -54,7 +56,7 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
               : (selected as { value: number; label: string })?.value || null
           )
         }
-        placeholder={`Select ${label || "option"}...`}
+        placeholder={placeholder || `Select ${label || "option"}...`}
         className="react-select-container"
         classNamePrefix="react-select"
         menuPlacement={menuPlacement}

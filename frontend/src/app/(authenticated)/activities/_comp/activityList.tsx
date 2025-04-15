@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-
 import { useActivityList } from "@/app/(authenticated)/activities/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +12,9 @@ import {
   Trash,
   Plus,
   Eye,
-  LoaderCircleIcon,
-  LoaderPinwheelIcon,
-  LoaderPinwheel,
   LoaderIcon,
   Gauge,
+  Filter,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -42,15 +39,19 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-
 import PaginationComponent from "@/components/Pagination";
 import SelectMonth from "@/components/SelectMonth";
+
+import SelectComponent from "@/components/Selectcomponents";
 
 export default function ActivityList() {
   const {
     activities,
     loading,
     error,
+    allServices,
+    allStatus,
+    allActivitiesTypes,
     handleUpdateActivity,
     handleDeleteActivity,
     handleCreateActivity,
@@ -80,180 +81,256 @@ export default function ActivityList() {
     perPage,
     setPerPage,
   } = useActivityList();
+
+  const [showFilters, setShowFilters] = useState(false);
+
   return (
     <div className="p-6 w-full">
-      {/* Première ligne : Titre + Boutons */}
+      {/* En-tête */}
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-gray-700">All Activities</h1>
-
-        <div className="flex items-center gap-4">
-          {/* Input "Items per page" déplacé ici à droite */}
-          <div className="flex items-center gap-2">
-
+        <h1 className="text-2xl font-bold text-gray-800">All Activities</h1>
+        <div className="flex items-center gap-2">
           {canCreate && (
             <Button
               onClick={handleCreateActivity}
               variant="outline"
-              className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
+              className="bg-black text-white hover:bg-gray-800 border border-gray-300 h-9"
             >
-              <Plus className="w-5 h-5 mr-2" />
+              <Plus className="w-4 h-4 mr-2" />
               New Activity
             </Button>
           )}
-           
-            <Input
-              id="perPage"
-              type="number"
-              min={1}
-              max={100}
-              value={perPage}
-              onChange={(e) => {
-                const value = Math.min(
-                  100,
-                  Math.max(1, Number(e.target.value))
-                );
-                setPerPage(value);
-              }}
-              className="w-20 text-center"
-            />
-          </div>
-
-          
         </div>
       </div>
 
-      {/* Barre de filtres en une seule ligne */}
-      <div className="flex flex-nowrap overflow-x-auto items-center gap-2 mb-4">
-        <Input
-          placeholder="By Title"
-          value={filters.title || ""}
-          onChange={(e) => handleFilterChange("title", e.target.value)}
-        />
-        <Input
-          placeholder="By Type"
-          value={filters.typeActivity || ""}
-          onChange={(e) => handleFilterChange("typeActivity", e.target.value)}
-        />
+      {/* Barre d'outils */}
+      <div className="flex flex-col sm:flex-row justify-between gap-4 mb-4">
+        {/* Partie gauche - Filtres et colonnes */}
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={() => setShowFilters(!showFilters)}
+            variant="outline"
+            className="h-9 flex items-center gap-2"
+          >
+            <Filter className="w-4 h-4" />
+            {showFilters ? "Hide Filters" : "Show Filters"}
+          </Button>
 
-        <Input
-          placeholder="Status"
-          value={filters.status || ""}
-          onChange={(e) => handleFilterChange("status", e.target.value)}
-        />
-        <Input
-          placeholder="By Service"
-          value={filters.service || ""}
-          onChange={(e) => handleFilterChange("service", e.target.value)}
-        />
-        <SelectMonth
-          value={filters.month || ""}
-          onSelect={(month) => handleFilterChange("month", month)}
-        />
-        <Input
-          type="number"
-          placeholder="By Year"
-          value={filters.year || ""}
-          onChange={(e) => handleFilterChange("year", e.target.value)}
-        />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              Columns <ChevronDown />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="h-9">
+                Columns <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {Object.keys(visibleColumns).map((key) => (
+                <DropdownMenuCheckboxItem
+                  key={key}
+                  checked={visibleColumns[key as keyof typeof visibleColumns]}
+                  onCheckedChange={() =>
+                    setVisibleColumns((prev) => ({
+                      ...prev,
+                      [key]: !prev[key as keyof typeof visibleColumns],
+                    }))
+                  }
+                >
+                  {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {/* Bouton Reset ajouté ici */}
+          {showFilters && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 text-white bg-black"
+              onClick={() => {
+                Object.keys(filters).forEach((key) => {
+                  handleFilterChange(key, null);
+                });
+              }}
+            >
+              Reset Filters
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
-              <DropdownMenuCheckboxItem
-                key={key}
-                checked={visibleColumns[key as keyof typeof visibleColumns]}
-                onCheckedChange={() =>
-                  setVisibleColumns((prev) => ({
-                    ...prev,
-                    [key]: !prev[key as keyof typeof visibleColumns],
-                  }))
-                }
-              >
-                {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          )}
+        </div>
+
+        {/* Partie droite - Recherche et pagination */}
+        <div className="flex items-center gap-2">
+          <div className="relative w-full sm:w-64">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-gray-400" />
+            </div>
+            <Input
+              placeholder="Search by title..."
+              value={filters.title || ""}
+              onChange={(e) => handleFilterChange("title", e.target.value)}
+              className="pl-8 h-9"
+            />
+          </div>
+
+          <div className="relative">
+            <Input
+              type="number"
+              min={1}
+              value={perPage}
+              onChange={(e) => setPerPage(Number(e.target.value))}
+              className="w-20 h-9 text-sm pl-8"
+              placeholder="Per page"
+            />
+          </div>
+        </div>
       </div>
 
+      {/* Filtres avancés */}
+      {showFilters && (
+        <div className="bg-gray-50 p-4 rounded-lg mb-5 border border-gray-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {/* Type Activity Selector */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allActivitiesTypes.map((type) => ({
+                  value: type.id,
+                  label: type.name,
+                }))}
+                value={filters.typeActivity_id || null}
+                onChange={(value) =>
+                  handleFilterChange("typeActivity_id", value)
+                }
+                placeholder="Select type"
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Service Select */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allServices.map((service) => ({
+                  value: service.id,
+                  label: service.name,
+                }))}
+                value={filters.service_id || null}
+                onChange={(value) => handleFilterChange("service_id", value)}
+                placeholder="Select service"
+                isSearchable
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Status Select */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allStatus.map((status) => ({
+                  value: status.id,
+                  label: status.name,
+                }))}
+                value={filters.status_id || null}
+                onChange={(value) => handleFilterChange("status_id", value)}
+                placeholder="Select status"
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Month Select */}
+            <div className="space-y-1">
+              <SelectMonth
+                value={filters.month || ""}
+                onSelect={(month) => handleFilterChange("month", month)}
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Year Input */}
+
+            <Input
+              type="number"
+              placeholder="Year"
+              value={filters.year || ""}
+              onChange={(e) => handleFilterChange("year", e.target.value)}
+              className="h-9 text-sm"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* État de chargement et erreur */}
       <div className="flex justify-center items-center">
         {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}
-
         {error && <p className="text-red-500 text-center">Error: {error}</p>}
       </div>
+
+      {/* Tableau */}
       {!loading && !error && filteredActivities.length > 0 ? (
         <>
-          <div className="overflow-x-auto rounded-md border w-full">
-            <Table className="table-auto w-full">
-              <TableHeader className="bg-gray-100 dark:bg-gray-900  text-sm">
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader className="bg-gray-100">
                 <TableRow>
                   {visibleColumns.ID && (
-                    <TableHead className=" text-left text-black  ">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       ID
                     </TableHead>
                   )}
                   {visibleColumns.Title && (
-                    <TableHead className=" text-left text-black  ">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Title
                     </TableHead>
                   )}
                   {visibleColumns.TypeActivityId && (
-                    <TableHead className=" text-left text-black">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Type Activity
                     </TableHead>
                   )}
-
                   {visibleColumns.Description && (
-                    <TableHead className=" text-left text-black ">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Description
                     </TableHead>
                   )}
                   {visibleColumns.StartDate && (
-                    <TableHead className=" text-left text-black">
-                      Start_date
+                    <TableHead className="font-bold text-gray-600 text-xs">
+                      Start Date
                     </TableHead>
                   )}
                   {visibleColumns.DueDate && (
-                    <TableHead className=" text-left text-black">RFA</TableHead>
+                    <TableHead className="font-bold text-gray-600 text-xs">
+                      RFA
+                    </TableHead>
                   )}
                   {visibleColumns.EndDate && (
-                    <TableHead className=" text-left text-black">
-                      End_date
+                    <TableHead className="font-bold text-gray-600 text-xs">
+                      End Date
                     </TableHead>
                   )}
                   {visibleColumns.launch_date && (
-                    <TableHead className=" text-left text-black">
-                      launch_date
+                    <TableHead className="font-bold text-gray-600 text-xs">
+                      Launch Date
                     </TableHead>
                   )}
                   {visibleColumns.Status && (
-                    <TableHead className=" text-left text-black">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Status
                     </TableHead>
                   )}
-
                   {visibleColumns.mandays && (
-                    <TableHead className=" text-left text-black">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Mandays
                     </TableHead>
                   )}
                   {visibleColumns.weight && (
-                    <TableHead className=" text-left text-black">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Weight
                     </TableHead>
                   )}
                   {visibleColumns.ServiceId && (
-                    <TableHead className=" text-left text-black">
+                    <TableHead className="font-bold text-gray-600 text-xs">
                       Service
                     </TableHead>
                   )}
-
                   {showActionsColumn && (
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className="text-right font-bold text-gray-600 text-xs">
+                      Actions
+                    </TableHead>
                   )}
                 </TableRow>
               </TableHeader>
@@ -261,35 +338,44 @@ export default function ActivityList() {
                 {filteredActivities.map((activity) => (
                   <TableRow
                     key={activity.id}
-                    onClick={() => handleViewActivity(activity.id)} // Ajouter l'événement onClick ici pour rediriger
-                    className="cursor-pointer hover:bg-gray-100"
+                    onClick={() => handleViewActivity(activity.id)}
+                    className="cursor-pointer hover:bg-gray-50"
                   >
-                    {visibleColumns.ID && <TableCell>{activity.id}</TableCell>}
+                    {visibleColumns.ID && (
+                      <TableCell className="text-sm">{activity.id}</TableCell>
+                    )}
                     {visibleColumns.Title && (
-                      <TableCell className="font-semibold text-gray-900">
+                      <TableCell className="text-sm font-semibold">
                         {activity.title}
                       </TableCell>
                     )}
                     {visibleColumns.TypeActivityId && (
-                      <TableCell>{activity.type_activity.name}</TableCell>
+                      <TableCell className="text-sm">
+                        {activity.type_activity.name}
+                      </TableCell>
                     )}
-
                     {visibleColumns.Description && (
-                      <TableCell>{activity.description}</TableCell>
+                      <TableCell className="text-sm">
+                        {activity.description}
+                      </TableCell>
                     )}
                     {visibleColumns.StartDate && (
-                      <TableCell>{activity.start_date}</TableCell>
+                      <TableCell className="text-sm">
+                        {activity.start_date}
+                      </TableCell>
                     )}
                     {visibleColumns.DueDate && (
-                      <TableCell>{activity.due_date}</TableCell>
+                      <TableCell className="text-sm">
+                        {activity.due_date}
+                      </TableCell>
                     )}
                     {visibleColumns.EndDate && (
-                      <TableCell>
+                      <TableCell className="text-sm">
                         {activity.end_date || "Not finished"}
                       </TableCell>
                     )}
                     {visibleColumns.launch_date && (
-                      <TableCell>
+                      <TableCell className="text-sm">
                         {activity.launch_date || "Not launched"}
                       </TableCell>
                     )}
@@ -324,26 +410,18 @@ export default function ActivityList() {
                         </span>
                       </TableCell>
                     )}
-
                     {visibleColumns.mandays && (
-                      <TableCell>{activity.mandays} days</TableCell>
+                      <TableCell className="text-sm">
+                        {activity.mandays} days
+                      </TableCell>
                     )}
-
                     {visibleColumns.weight && (
-                      <TableCell>
-                        <span
-                          style={{
-                            display: "inline-block",
-                            padding: "6px 14px",
-                            borderRadius: "8px",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {/* Icône colorée dynamiquement */}
+                      <TableCell className="text-sm">
+                        <span className="flex items-center gap-1">
                           <Gauge
+                            className="w-4 h-4"
                             style={{
                               color: activity.weight?.color ?? "#cccccc",
-                              fontSize: "20px",
                             }}
                           />
                           {activity.weight?.name ?? ""}
@@ -351,24 +429,26 @@ export default function ActivityList() {
                       </TableCell>
                     )}
                     {visibleColumns.ServiceId && (
-                      <TableCell>{activity.service.name}</TableCell>
+                      <TableCell className="text-sm">
+                        {activity.service.name}
+                      </TableCell>
                     )}
                     {showActionsColumn && (
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="w-5 h-5 text-gray-600" />
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <MoreVertical className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             {canEdit && (
                               <DropdownMenuItem
                                 onClick={(e) => {
-                                  e.stopPropagation(); // Empêche la propagation du clic
+                                  e.stopPropagation();
                                   handleUpdateActivity(activity.id);
                                 }}
-                                className="text-blue-500"
+                                className="text-blue-500 text-sm"
                               >
                                 <Edit className="w-4 h-4 mr-2" />
                                 Edit
@@ -377,11 +457,11 @@ export default function ActivityList() {
                             {canDelete && (
                               <DropdownMenuItem
                                 onClick={(e) => {
-                                  e.stopPropagation(); // Empêche la propagation du clic
+                                  e.stopPropagation();
                                   setActivityToDelete(activity);
                                   setOpenDeleteDialog(true);
                                 }}
-                                className="text-red-500"
+                                className="text-red-500 text-sm"
                               >
                                 <Trash className="w-4 h-4 mr-2" />
                                 Delete
@@ -396,6 +476,7 @@ export default function ActivityList() {
               </TableBody>
             </Table>
           </div>
+
           {/* Pagination */}
           <PaginationComponent
             currentPage={currentPage}
@@ -408,10 +489,11 @@ export default function ActivityList() {
       ) : (
         !loading &&
         !error && (
-          <p className="text-gray-500 text-center">No Activities found.</p>
+          <p className="text-gray-500 text-center py-4">No activities found.</p>
         )
       )}
 
+      {/* Dialogues modaux */}
       <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
         <DialogContent>
           <DialogTitle>Confirm Deletion</DialogTitle>
@@ -429,12 +511,11 @@ export default function ActivityList() {
             <Button
               variant="destructive"
               onClick={() => {
-                if (activityToDelete !== null) {
+                if (activityToDelete) {
                   handleDeleteActivity(activityToDelete);
+                  setOpenDeleteDialog(false);
+                  setActivityToDelete(null);
                 }
-                setOpenDeleteDialog(false);
-                setOpenSuccessDialog(true);
-                setActivityToDelete(null);
               }}
             >
               Delete
@@ -447,7 +528,7 @@ export default function ActivityList() {
         <DialogContent>
           <DialogTitle>Success</DialogTitle>
           <DialogDescription>
-            The Activity was deleted successfully.
+            The activity was deleted successfully.
           </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>

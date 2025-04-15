@@ -12,6 +12,7 @@ import {
   Trash,
   Eye,
   Plus,
+  Filter,
 } from "lucide-react";
 
 import {
@@ -39,15 +40,20 @@ import {
 } from "@/components/ui/dialog";
 import PaginationComponent from "@/components/Pagination";
 import { Progress } from "@/components/ui/progress";
+import SelectComponent from "@/components/Selectcomponents";
+import { useState } from "react";
 
 export default function TasksTable() {
   const {
     filteredTasks,
-    search,
-    setSearch,
+
     loading,
     error,
     visibleColumns,
+    allActivitiesTypes,
+    allUsers,
+    allStatus,
+    allChannels,
     setVisibleColumns,
     handleUpdateTask,
     handleDeleteTask,
@@ -74,97 +80,44 @@ export default function TasksTable() {
     nextPage,
     setCurrentPage,
   } = useTaskAction();
-  const getChannelColor = (channelName) => {
-    const colors = [
-      "bg-blue-100 text-blue-800",
-      "bg-green-100 text-green-800",
-      "bg-purple-100 text-purple-800",
-      "bg-yellow-100 text-yellow-800",
-      "bg-pink-100 text-pink-800",
-      "bg-indigo-100 text-indigo-800",
-    ];
-    const index = channelName.length % colors.length;
-    return colors[index];
-  };
+  // État pour afficher/cacher les filtres
+  const [showFilters, setShowFilters] = useState(false);
+
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-800">Tasks List</h1>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           {canCreate && (
             <Button
               onClick={handleCreateTask}
-               variant="outline"
-              className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
+              variant="outline"
+              className="bg-black text-white hover:bg-gray-800 border border-gray-300 h-9"
             >
-              <Plus className="w-5 h-5 mr-2" />
+              <Plus className="w-4 h-4 mr-2" />
               New Task
             </Button>
           )}
-          <Input
-            type="number"
-            min={1}
-            value={perPage}
-            onChange={(e) => setPerPage(Number(e.target.value))}
-            className="w-24"
-            placeholder="Per page"
-          />
-          {/* <Search className="w-5 h-5 text-red-600" />
-          <Input
-            type="text"
-            placeholder="Fast Search ..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-64 e border border-gray-300 rounded-lg px-3 py-2 shadow-sm"
-          /> */}
         </div>
       </div>
-      {/* Filtres et actions */}
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <div className="flex gap-2">
-          <Input
-            placeholder="Type Activity"
-            value={filters.type_activity || ""}
-            onChange={(e) =>
-              handleFilterChange("type_activity", e.target.value)
-            }
-          />
-          <Input
-            placeholder="Activity Title"
-            value={filters.activity_title || ""}
-            onChange={(e) =>
-              handleFilterChange("activity_title", e.target.value)
-            }
-          />
 
-          <Input
-            placeholder="Actor"
-            value={filters.user_name || ""}
-            onChange={(e) => handleFilterChange("user_name", e.target.value)}
-          />
-          <Input
-            placeholder="Status"
-            value={filters.status || ""}
-            onChange={(e) => handleFilterChange("status", e.target.value)}
-          />
-          <Input
-            placeholder="Channel"
-            value={filters.channel || ""}
-            onChange={(e) => handleFilterChange("channel", e.target.value)}
-          />
-         {/* <Input
-            placeholder="Priority"
-            value={filters.priority || ""}
-            onChange={(e) => handleFilterChange("priority", e.target.value)}
-          />*/}
-        </div>
-
+      {/* Barre d'outils avec recherche à droite */}
+      <div className="flex flex-col sm:flex-row justify-between gap-4 mb-4">
+        {/* Filtres et colonnes à gauche */}
         <div className="flex items-center gap-2">
-          {/* Column settings button */}
+          <Button
+            onClick={() => setShowFilters(!showFilters)}
+            variant="outline"
+            className="h-9 flex items-center gap-2"
+          >
+            <Filter className="w-4 h-4" />
+            {showFilters ? "Hide Filters" : "Show Filters"}
+          </Button>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="ml-auto">
-                Columns <ChevronDown />
+              <Button variant="outline" className="h-9">
+                Columns <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -184,8 +137,115 @@ export default function TasksTable() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          {showFilters && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 text-white bg-black"
+              onClick={() => {
+                Object.keys(filters).forEach((key) => {
+                  handleFilterChange(key, null);
+                });
+              }}
+            >
+              Reset Filters
+            </Button>
+          )}
+        </div>
+
+        {/* Recherche et pagination à droite */}
+        <div className="flex items-center gap-2">
+          <div className="relative w-full sm:w-64">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-red-600" />
+            </div>
+            <Input
+              placeholder="Search by Activity title..."
+              value={filters.activity_title || ""}
+              onChange={(e) =>
+                handleFilterChange("activity_title", e.target.value)
+              }
+              className="pl-8 h-9"
+            />
+          </div>
+
+          <div className="relative">
+            <Input
+              type="number"
+              min={1}
+              value={perPage}
+              onChange={(e) => setPerPage(Number(e.target.value))}
+              className="w-20 h-9 text-sm pl-8"
+              placeholder="Per page"
+            />
+          </div>
         </div>
       </div>
+
+      {/* Filtres avancés - Apparaissent seulement quand showFilters est true */}
+      {showFilters && (
+        <div className="bg-gray-50 p-4 rounded-lg mb-5 border border-gray-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {/* Type Activity Selector */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allActivitiesTypes.map((type) => ({
+                  value: type.id,
+                  label: type.name,
+                }))}
+                value={filters.type_activity || null}
+                onChange={(value) => handleFilterChange("type_activity", value)}
+                placeholder="Select type"
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Actors Select */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allUsers.map((user) => ({
+                  value: user.id,
+                  label: `${user.firstname} ${user.lastname}`,
+                }))}
+                value={filters.user_id || null}
+                onChange={(value) => handleFilterChange("user_id", value)}
+                placeholder="Select actor"
+                isSearchable
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Status Select */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allStatus.map((status) => ({
+                  value: status.id,
+                  label: status.name,
+                }))}
+                value={filters.status_id || null}
+                onChange={(value) => handleFilterChange("status_id", value)}
+                placeholder="Select status"
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Channel Select */}
+            <div className="space-y-1">
+              <SelectComponent
+                options={allChannels.map((Channel) => ({
+                  value: Channel.id,
+                  label: Channel.name,
+                }))}
+                value={filters.channel_id || null}
+                onChange={(value) => handleFilterChange("channel_id", value)}
+                placeholder="Select channel"
+                className="h-9 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Le reste du code reste inchangé */}
       {loading && <p className="text-gray-500">Loading...</p>}
       {error && <p className="text-red-500">Error: {error}</p>}
 
@@ -195,76 +255,67 @@ export default function TasksTable() {
             <TableHeader className="bg-gray-100">
               <TableRow>
                 {visibleColumns.type_activity && (
-                  <TableHead className="font-bold text-gray-600">
+                  <TableHead className="font-bold text-gray-600 text-xs">
                     Type Activity
                   </TableHead>
                 )}
                 {visibleColumns.activity && (
-                  <TableHead className="font-bold text-gray-600">
+                  <TableHead className="font-bold text-gray-600 text-xs">
                     Activity
                   </TableHead>
                 )}
                 {visibleColumns.user && (
-                  <TableHead className="font-bold text-gray-600">
+                  <TableHead className="font-bold text-gray-600 text-xs">
                     Actor
                   </TableHead>
                 )}
                 {visibleColumns.title && (
-                  <TableHead className="font-bold text-gray-600">
-                    title
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Title
                   </TableHead>
                 )}
                 {visibleColumns.description && (
-                  <TableHead className="font-bold text-gray-600">
-                    description
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Description
                   </TableHead>
                 )}
                 {visibleColumns.start_date && (
-                  <TableHead className="font-bold text-gray-600">
-                    start_date
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Start_Date
                   </TableHead>
                 )}
                 {visibleColumns.due_date && (
-                  <TableHead className="font-bold text-gray-600">RFA</TableHead>
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    R_F_A
+                  </TableHead>
                 )}
                 {visibleColumns.end_date && (
-                  <TableHead className="font-bold text-gray-600">
-                    end_date
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    End_Date
                   </TableHead>
                 )}
-                {/*visibleColumns.deadline && (
-                  <TableHead className="font-bold text-gray-600">
-                    deadline
-                  </TableHead>
-                )*/}
                 {visibleColumns.status && (
-                  <TableHead className="font-bold text-gray-600">
-                    status
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Status
                   </TableHead>
                 )}
-                {/*visibleColumns.priority && (
-                  <TableHead className="font-bold text-gray-600">
-                    Priority
-                  </TableHead>
-                )*/}
-
                 {visibleColumns.channels && (
-                  <TableHead className="font-bold text-gray-600">
-                    channels
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Channels
                   </TableHead>
                 )}
                 {visibleColumns.progress && (
-                  <TableHead className="font-bold text-gray-600">
-                  Progress
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Progress
                   </TableHead>
                 )}
                 {visibleColumns.mandays && (
-                  <TableHead className="font-bold text-gray-600">
+                  <TableHead className="font-bold text-gray-600 text-xs">
                     MD
                   </TableHead>
                 )}
                 {showActionsColumn && (
-                  <TableHead className="text-right font-bold text-gray-600">
+                  <TableHead className="text-right font-bold text-gray-600 text-xs">
                     Actions
                   </TableHead>
                 )}
@@ -274,46 +325,45 @@ export default function TasksTable() {
               {filteredTasks.map((task) => (
                 <TableRow
                   key={task.id}
-                  onClick={() => handleViewTask(task.id)} // Ajouter l'événement onClick ici pour rediriger
-                  className="cursor-pointer hover:bg-gray-200"
+                  onClick={() => handleViewTask(task.id)}
+                  className="cursor-pointer hover:bg-gray-50"
                 >
                   {visibleColumns.type_activity && (
-                    <TableCell>
+                    <TableCell className="text-sm">
                       {task.activity?.type_activity.name ?? "Unassigned"}
                     </TableCell>
                   )}
                   {visibleColumns.activity && (
-                    <TableCell>
+                    <TableCell className="text-sm">
                       {task.activity?.title ?? "Unassigned"}
                     </TableCell>
                   )}
                   {visibleColumns.user && (
-                    <TableCell>
+                    <TableCell className="text-sm">
                       {task.user
                         ? `${task.user.firstname} ${task.user.lastname}`
                         : "Unassigned"}
                     </TableCell>
                   )}
-                  {visibleColumns.title && <TableCell>{task.title}</TableCell>}
+                  {visibleColumns.title && (
+                    <TableCell className="text-sm">{task.title}</TableCell>
+                  )}
                   {visibleColumns.description && (
-                    <TableCell>{task.description}</TableCell>
+                    <TableCell className="text-sm">
+                      {task.description}
+                    </TableCell>
                   )}
                   {visibleColumns.start_date && (
-                    <TableCell>{task.start_date}</TableCell>
+                    <TableCell className="text-sm">{task.start_date}</TableCell>
                   )}
                   {visibleColumns.due_date && (
-                    <TableCell>{task.due_date}</TableCell>
+                    <TableCell className="text-sm">{task.due_date}</TableCell>
                   )}
                   {visibleColumns.end_date && (
-                    <TableCell>
+                    <TableCell className="text-sm">
                       {task.end_date ? task.end_date : "Not finished"}
                     </TableCell>
                   )}
-                  {/*visibleColumns.deadline && (
-                    <TableCell>
-                      {task.deadline ? task.deadline : "Not limited"}
-                    </TableCell>
-                  )*/}
                   {visibleColumns.status && (
                     <TableCell align="left" style={{ minWidth: "120px" }}>
                       <span
@@ -345,62 +395,59 @@ export default function TasksTable() {
                       </span>
                     </TableCell>
                   )}
-                  {/*visibleColumns.priority && (
-                    <TableCell>{task.priority.name}</TableCell>
-                  )*/}
                   {visibleColumns.channels && (
-                     <TableCell>
-                     <div className="flex flex-wrap gap-1">
-                       {task.channels?.length > 0 ? (
-                         task.channels.map((channel) => (
-                           <Badge
-                             key={channel.id}
-                             variant="outline"
-                             className={`${getChannelColor(
-                               channel.name
-                             )} text-xs py-0.5 px-2 rounded-full capitalize`}
-                           >
-                             {channel.name}
-                           </Badge>
-                         ))
-                       ) : (
-                         <span className="text-gray-400">-</span>
-                       )}
-                     </div>
-                   </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {task.channels?.length > 0 ? (
+                          task.channels.map((channel) => (
+                            <Badge
+                              key={channel.id}
+                              variant="outline"
+                              className="bg-pink-100 text-pink-800 text-xs py-0.5 px-2 rounded-full capitalize"
+                            >
+                              {channel.name}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
+                      </div>
+                    </TableCell>
                   )}
                   {visibleColumns.progress && (
-                     <TableCell>
-                     <div className="flex items-center gap-2">
-                       <Progress
-                         value={task.progress}
-                         className="h-2 w-[80px]"
-                       />
-                       <span className="text-sm font-medium w-8">
-                         {task.progress}%
-                       </span>
-                     </div>
-                   </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Progress
+                          value={task.progress}
+                          className="h-2 w-[80px]"
+                        />
+                        <span className="text-sm font-medium w-8">
+                          {task.progress}%
+                        </span>
+                      </div>
+                    </TableCell>
                   )}
                   {visibleColumns.mandays && (
-                    <TableCell>{task.mandays ?? 0} days </TableCell>
+                    <TableCell className="text-sm">
+                      {task.mandays ?? 0} days{" "}
+                    </TableCell>
                   )}
                   {showActionsColumn && (
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost">
-                            <MoreVertical className="w-5 h-5" />
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           {canEdit && (
                             <DropdownMenuItem
                               onClick={(e) => {
-                                e.stopPropagation(); // Empêche la propagation du clic
+                                e.stopPropagation();
                                 handleUpdateTask(task.id);
                               }}
-                              className="text-blue-500"
+                              className="text-blue-500 text-sm"
                             >
                               <Edit className="w-4 h-4 mr-2" />
                               Update
@@ -409,11 +456,11 @@ export default function TasksTable() {
                           {canDelete && (
                             <DropdownMenuItem
                               onClick={(e) => {
-                                e.stopPropagation(); // Empêche la propagation du clic
+                                e.stopPropagation();
                                 setTaskToDelete(task);
                                 setOpenDeleteDialog(true);
                               }}
-                              className="text-red-500"
+                              className="text-red-500 text-sm"
                             >
                               <Trash className="w-4 h-4 mr-2" />
                               Delete
@@ -461,8 +508,8 @@ export default function TasksTable() {
               onClick={() => {
                 if (taskToDelete) {
                   handleDeleteTask(taskToDelete.id);
-                  setOpenDeleteDialog(false); // Fermer la boîte de dialogue après suppression
-                  setTaskToDelete(null); // Réinitialiser l'utilisateur à supprimer
+                  setOpenDeleteDialog(false);
+                  setTaskToDelete(null);
                 }
               }}
             >

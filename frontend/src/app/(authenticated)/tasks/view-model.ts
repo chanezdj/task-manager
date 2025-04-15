@@ -23,10 +23,13 @@ import { TaskData, taskSchema } from "./model";
 import { useAuth } from "@/context/AuthContext";
 import next from "next";
 
+import { listTypeActivities } from "@/actions/typeActivities";
+import { set } from "date-fns";
+
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
-
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
@@ -35,7 +38,10 @@ export function useTaskAction() {
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
-
+  const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
+  const [allUsers, setAllUsers] = useState<Service[]>([]);
+  const [allStatus, setAllStatus] = useState<Service[]>([]);
+  const [allChannels, setAllChannels] = useState<Service[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [visibleColumns, setVisibleColumns] = useState({
@@ -56,11 +62,11 @@ export function useTaskAction() {
   });
   const [filters, setFilters] = useState({
     activity_title: "",
-    type_activity: "",
-    user_name: "",
-    status: "",
-    priority: "",
-    channel: "",
+    type_activity: undefined,
+    user_id: undefined,
+    status_id: undefined,
+
+    channel_id: undefined,
   });
 
   const { permissions, loadingp } = useAuth();
@@ -68,6 +74,10 @@ export function useTaskAction() {
   const canDelete = !loadingp && permissions.includes("delete-task");
   const canCreate = !loadingp && permissions.includes("create-task");
   const showActionsColumn = canDelete || canEdit;
+
+  // const selectedService = watch("service_id");
+  // const selectedActivityType = watch("type_activity_id");
+  // const selectedStatus = watch("status_id");
 
   const handleUpdateTask = (taskId: string) => {
     router.push(`/tasks/update/${taskId}`);
@@ -84,22 +94,29 @@ export function useTaskAction() {
       ...prevFilters,
       [name]: value,
     }));
-    console.log("filters", filters);
   };
-
-  const router = useRouter();
 
   useEffect(() => {
     async function fetchTasks() {
       setLoading(true);
       console.log("filtre par ", filters);
-      const result = await listTaskAction(
-        filters,
-        undefined,
-        currentPage,
-        perPage
-      );
-      //console.log("result ", result.data);
+      const [UsersRes, activityTypeRes, statusesRes, channelRes, result] =
+        await Promise.all([
+          listUsersAction(),
+          listTypeActivities(),
+          listStatusAction(),
+          listChannelAction(),
+          listTaskAction(filters, undefined, currentPage, perPage),
+        ]);
+      const UsersData = UsersRes.data.data;
+      console.log(UsersData);
+      const activityTypeData = activityTypeRes.data;
+      const StatusData = statusesRes.data;
+      const channelData = channelRes.data;
+      setAllUsers(UsersData);
+      setAllChannels(channelData);
+      setAllStatus(StatusData);
+      setAllActivitiesTypes(activityTypeData);
 
       if (result.success) {
         setTasks(result.data.data);
@@ -170,8 +187,13 @@ export function useTaskAction() {
     search,
     setSearch,
     loading,
+    allUsers,
+    allStatus,
+    allActivitiesTypes,
     error,
     visibleColumns,
+    allChannels,
+
     setVisibleColumns,
     handleUpdateTask,
     handleDeleteTask,
@@ -268,11 +290,11 @@ export function useUpdateTask() {
         setAllUsers(userData);
 
         if (isUpdate) {
-          console.log("is update yes ", isUpdate);
+          // console.log("is update yes ", isUpdate);
           const taskRes = await getTaskByIdAction(taskId);
 
           const taskData = taskRes.data;
-          console.log("data update", taskData);
+          //console.log("data update", taskData);
           // Récupérer les anciennes valeurs
           setValue("activity_id", taskData.activity.id);
           setValue("user_id", taskData.user.id);
@@ -282,9 +304,8 @@ export function useUpdateTask() {
           setValue("due_date", taskData.due_date);
           setValue("end_date", taskData.end_date);
           setValue("status_id", taskData.status.id);
-          setValue("priority_id", taskData.priority.id);
-          console.log("priority :", taskData.priority.id);
-          setValue("deadline", taskData.deadline);
+          //setValue("priority_id", taskData.priority.id);
+
           setValue("progress", taskData.progress);
           setValue("mandays", taskData.mandays);
           //console.log("task service_id récupéré :", taskData.service_id);

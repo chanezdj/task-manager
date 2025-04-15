@@ -19,7 +19,9 @@ import { listStatusAction } from "@/actions/statuses";
 export function useActivityList(typeFilter?: string) {
   const router = useRouter();
   const pathname = usePathname();
-
+  const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
+  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [allStatus, setAllStatus] = useState<Service[]>([]);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +33,9 @@ export function useActivityList(typeFilter?: string) {
   const { permissions, loadingp, user } = useAuth();
   const [filters, setFilters] = useState({
     title: "",
-    service: "",
-    typeActivity: "",
-    status: "",
+    service_id: undefined,
+    typeActivity_id: undefined,
+    status_id: undefined,
     month: "",
     year: "",
   });
@@ -86,12 +88,28 @@ export function useActivityList(typeFilter?: string) {
       }
 
       try {
-        const result = await listActivitiesAction(
-          currentPage,
-          perPage,
-          serviceId,
-          typeFilter ? { typeActivity: typeFilter } : filters
-        );
+        //s console.log("filters", filters);
+        const [ServicesRes, activityTypeRes, statusesRes, result] =
+          await Promise.all([
+            listServiceAction(),
+            listTypeActivities(),
+            listStatusAction(),
+            listActivitiesAction(
+              currentPage,
+              perPage,
+              serviceId,
+              typeFilter ? { typeActivity: typeFilter } : filters
+            ),
+          ]);
+        const ServicesData = ServicesRes.data.data;
+        // console.log(ServicesData);
+        const activityTypeData = activityTypeRes.data;
+        const StatusData = statusesRes.data;
+
+        setAllServices(ServicesData);
+
+        setAllStatus(StatusData);
+        setAllActivitiesTypes(activityTypeData);
 
         if (result.success && Array.isArray(result.data.data)) {
           setActivities(result.data.data);
@@ -177,6 +195,9 @@ export function useActivityList(typeFilter?: string) {
     activities,
     loading,
     error,
+    allActivitiesTypes,
+    allServices,
+    allStatus,
     handleUpdateActivity,
     handleCreateActivity,
     handleDeleteActivity,

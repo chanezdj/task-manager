@@ -46,7 +46,7 @@ const GanttChart = ({ activityId }) => {
               <span className="text-xs truncate">{task.name}</span>
             )}
             onClick={(task) => handleViewTask(task.id)}
-            viewMode="Week"
+            viewMode="Day"
           />
         </div>
         //</div>
