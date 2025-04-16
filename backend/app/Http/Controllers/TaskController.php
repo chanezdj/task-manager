@@ -33,12 +33,13 @@ class TaskController extends Controller
         }
         
 
+       
         if ($request->filled('activity_title')) {
-        // Log::info('📌 Filtrage par activity_title', ['activity_title' => $request->activity_title]);
             $query->whereHas('activity', function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->activity_title . '%');
+                $q->whereRaw('LOWER(title) LIKE ?', ['%' . strtolower($request->activity_title) . '%']);
             });
         }
+        
         if ($request->filled('type_activity')) {
             $query->whereHas('activity', function ($q) use ($request) {
                 $q->where('type_activity_id', $request->type_activity);

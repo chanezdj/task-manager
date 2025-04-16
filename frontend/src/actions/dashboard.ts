@@ -1,0 +1,47 @@
+"use server";
+
+import { DashboardApi } from "@/api/endPoints/dashboard";
+import { redirect } from "next/navigation";
+
+export async function getSRByMonthAction(year?: number) {
+  try {
+    const response = await DashboardApi.srByMonth(year);
+    console.log(response.data);
+    return { success: true, data: response.data };
+  } catch (error) {
+    console.error("❌ Erreur SR par mois :", error);
+    if (error.response?.status === 403) redirect("/errors/403");
+    return {
+      success: false,
+      error: error.response?.data?.message || "Erreur chargement SR mensuel",
+    };
+  }
+}
+
+export async function getSRByWeightAction(year?: number) {
+  try {
+    const response = await DashboardApi.srByWeight(year);
+    return { success: true, data: response.data };
+  } catch (error) {
+    console.error("❌ Erreur SR par poids :", error);
+    if (error.response?.status === 403) redirect("/errors/403");
+    return {
+      success: false,
+      error: error.response?.data?.message || "Erreur chargement SR poids",
+    };
+  }
+}
+
+export async function getSRByChannelAction(year?: number) {
+  try {
+    const response = await DashboardApi.srByChannel(year);
+    return { success: true, data: response.data };
+  } catch (error) {
+    console.error("❌ Erreur SR par canal :", error);
+    if (error.response?.status === 403) redirect("/errors/403");
+    return {
+      success: false,
+      error: error.response?.data?.message || "Erreur chargement SR canal",
+    };
+  }
+}

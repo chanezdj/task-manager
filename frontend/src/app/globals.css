@@ -148,3 +148,32 @@ html.light {
 .gantt-calendar-header div:nth-child(2) {
   display: none; /* Cache le nom du jour */
 }
+/* Smooth transitions */
+.recharts-wrapper {
+  transition: all 0.3s ease;
+}
+
+/* Hover effects */
+.recharts-bar-rectangle:hover {
+  opacity: 0.8;
+}
+
+/* Custom scroll for dashboard */
+.dashboard-container {
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb #f9fafb;
+}
+
+.dashboard-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dashboard-container::-webkit-scrollbar-track {
+  background: #f9fafb;
+}
+
+.dashboard-container::-webkit-scrollbar-thumb {
+  background-color: #e5e7eb;
+  border-radius: 20px;
+}

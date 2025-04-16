@@ -88,7 +88,7 @@ export function useActivityList(typeFilter?: string) {
       }
 
       try {
-        //s console.log("filters", filters);
+        console.log("filters", filters);
         const [ServicesRes, activityTypeRes, statusesRes, result] =
           await Promise.all([
             listServiceAction(),

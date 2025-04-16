@@ -24,8 +24,9 @@ class ActivityController extends Controller
     
         // 🔍 Recherche par titre (partiel)
         if ($request->filled('title')) {
-            $query->where('title', 'LIKE', "%{$request->title}%");
+            $query->whereRaw('LOWER(title) LIKE ?', ['%' . strtolower($request->title) . '%']);
         }
+  
 
        
 
@@ -49,9 +50,11 @@ class ActivityController extends Controller
             $query->where('service_id', $request->service_id);
         }
 
-        if ($request->filled('type_activity_id')) {
-            $query->where('type_activity_id', $request->type_activity_id);
+        if ($request->filled('typeActivity_id')) {
+            $query->where('type_activity_id', $request->typeActivity_id);
         }
+
+
         if ($request->filled('status_id')) {
             $query->where('status_id', $request->status_id);
         }
