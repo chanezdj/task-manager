@@ -34,18 +34,18 @@ class ActivityController extends Controller
      
       
         // Controller Laravel
-        // if ($request->filled('typeActivity')) {
-        //     if ($request->typeActivity === 'qtd') {
-        //         $query->whereHas('typeActivity', function ($q) {
-        //             $q->whereNotIn('name', ['project', 'SR']);
-        //         });
-        //     } else {
-        //         $query->whereHas('typeActivity', function ($q) use ($request) {
-        //             $q->where('name', 'LIKE', "%{$request->typeActivity}%");
-        //         });
-        //     }
+         if ($request->filled('typeActivity')) {
+             if ($request->typeActivity === 'qtd') {
+                 $query->whereHas('typeActivity', function ($q) {
+                     $q->whereNotIn('name', ['project', 'SR']);
+                 });
+             } else {
+                 $query->whereHas('typeActivity', function ($q) use ($request) {
+                     $q->where('name', 'LIKE', "%{$request->typeActivity}%");
+                 });
+             }
 
-        // }
+         }
         if ($request->filled('service_id')) {
             $query->where('service_id', $request->service_id);
         }

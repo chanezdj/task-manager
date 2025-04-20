@@ -31,6 +31,20 @@ export async function getSRByWeightAction(year?: number) {
     };
   }
 }
+export async function getSRByStatus(year?: number) {
+  try {
+    const response = await DashboardApi.srByStatus(year);
+
+    return { success: true, data: response.data };
+  } catch (error) {
+    console.error("❌ Erreur SR par status :", error);
+    if (error.response?.status === 403) redirect("/errors/403");
+    return {
+      success: false,
+      error: error.response?.data?.message || "Erreur chargement SR status",
+    };
+  }
+}
 
 export async function getSRByChannelAction(year?: number) {
   try {

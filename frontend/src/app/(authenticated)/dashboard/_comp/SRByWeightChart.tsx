@@ -13,8 +13,6 @@ interface Props {
   data: { label: string; total: number }[];
 }
 
-const COLORS = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6"];
-
 export default function SRByWeightChart({ data }: Props) {
   const total = data.reduce((sum, item) => sum + item.total, 0);
 
@@ -40,11 +38,7 @@ export default function SRByWeightChart({ data }: Props) {
             labelLine={false}
           >
             {data.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-                stroke="#fff"
-              />
+              <Cell key={`cell-${index}`} fill={entry.color} stroke="#fff" />
             ))}
           </Pie>
           <Tooltip

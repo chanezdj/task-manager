@@ -4,6 +4,7 @@ export const DASHBOARD_ENDPOINTS = {
   srByMonth: "/dashboard/sr-by-month",
   srByWeight: "/dashboard/sr-by-weight",
   srByChannel: "/dashboard/sr-by-channel",
+  srByStatus: "/dashboard/sr-by-status",
 };
 
 export const DashboardApi = {
@@ -14,6 +15,10 @@ export const DashboardApi = {
 
   srByWeight: (year?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.srByWeight, {
+      params: year ? { year } : {},
+    }),
+  srByStatus: (year?: number) =>
+    axiosClient.get(DASHBOARD_ENDPOINTS.srByStatus, {
       params: year ? { year } : {},
     }),
 
