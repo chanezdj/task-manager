@@ -4,6 +4,7 @@ import { useTaskAction } from "@/app/(authenticated)/tasks/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { saveAs } from "file-saver";
 import {
   MoreVertical,
   Search,
@@ -13,6 +14,7 @@ import {
   Eye,
   Plus,
   Filter,
+  Download,
 } from "lucide-react";
 
 import {
@@ -42,6 +44,7 @@ import PaginationComponent from "@/components/Pagination";
 import { Progress } from "@/components/ui/progress";
 import SelectComponent from "@/components/Selectcomponents";
 import { useState } from "react";
+import { ExportDropdown } from "@/components/export";
 
 export default function TasksTable() {
   const {
@@ -82,6 +85,39 @@ export default function TasksTable() {
   } = useTaskAction();
   // État pour afficher/cacher les filtres
   const [showFilters, setShowFilters] = useState(false);
+  const exportData = filteredTasks.map((task) => ({
+    ID: task.id,
+      Title: task.title,
+      Type: task.activity?.type_activity.name ??"",
+      Activity: task.activity?.title ,
+      Description: task.description,
+      StartDate: task.start_date,
+      DueDate: task.due_date,
+      EndDate: task.end_date ?? "Not finished",
+      Status: task.status?.name ?? "",
+      Progress:task.progress,
+      Mandays: task.mandays,
+     
+      Actor: task.user?.firstname
+        ? `${task.user.firstname} ${task.user.lastname}`
+        : "", // acteur assigné à la tâche
+    
+      Channel:   task.channels?.map((c) => c.name).join(", "),
+
+  }));
+  const columns = [
+    "ID", "Title","Activity", "Type", "Description", "StartDate", "DueDate",
+    "EndDate", "Status","Progress", "Mandays", "Channel","Actor"
+  ];
+
+ 
+  
+   
+  
+    
+  
+  
+  
 
   return (
     <div className="p-6">
@@ -98,6 +134,8 @@ export default function TasksTable() {
               New Task
             </Button>
           )}
+           <ExportDropdown data={exportData} filename="tasks" columns={columns} />
+
         </div>
       </div>
 

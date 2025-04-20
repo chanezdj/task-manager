@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useActivityList } from "@/app/(authenticated)/activities/view-model";
 import { Button } from "@/components/ui/Button";
+import { saveAs } from "file-saver";
+
 import { Input } from "@/components/ui/input";
 import {
   MoreVertical,
@@ -15,6 +17,7 @@ import {
   LoaderIcon,
   Gauge,
   Filter,
+  Download,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -43,6 +46,7 @@ import PaginationComponent from "@/components/Pagination";
 import SelectMonth from "@/components/SelectMonth";
 
 import SelectComponent from "@/components/Selectcomponents";
+import { ExportDropdown } from "@/components/export";
 
 export default function ActivityList() {
   const {
@@ -83,6 +87,43 @@ export default function ActivityList() {
   } = useActivityList();
 
   const [showFilters, setShowFilters] = useState(false);
+ // 1. Préparation des données exportables
+const exportData = filteredActivities.map((act) => ({
+  ID: act.id,
+  Title: act.title,
+  Type: act.type_activity?.name ?? "",
+  Description: act.description,
+  StartDate: act.start_date,
+  DueDate: act.due_date,
+  EndDate: act.end_date ?? "Not finished",
+  Status: act.status?.name ?? "",
+  Mandays: act.mandays,
+  Weight: act.weight?.name ?? "",
+  Service: act.service?.name ?? "",
+}));
+
+
+ 
+
+  const columns = [
+    "ID", "Title", "Type", "Description", "StartDate", "DueDate",
+    "EndDate", "Status", "Mandays", "Weight", "Service"
+  ];
+  const data = exportData.map((row) => [
+    row.ID,
+    row.Title,
+    row.Type,
+    row.Description,
+    row.StartDate,
+    row.DueDate,
+    row.EndDate,
+    row.Status,
+    row.Mandays,
+    row.Weight,
+    row.Service,
+  ]);
+  
+
 
   return (
     <div className="p-6 w-full">
@@ -100,6 +141,7 @@ export default function ActivityList() {
               New Activity
             </Button>
           )}
+          <ExportDropdown data={exportData} filename="activities" columns={columns} />
         </div>
       </div>
 
@@ -168,6 +210,7 @@ export default function ActivityList() {
               onChange={(e) => handleFilterChange("title", e.target.value)}
               className="pl-8 h-9"
             />
+
           </div>
 
           <div className="relative">
@@ -538,3 +581,4 @@ export default function ActivityList() {
     </div>
   );
 }
+
