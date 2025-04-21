@@ -15,18 +15,18 @@ interface Props {
   data: { channel: string; total: number }[];
 }
 
-export default function SRByChannelChart({ data }: Props) {
+export default function SRByChannelChart({ data = [] }: Props) {
   const formatted = data.map((item) => ({
     name: item.channel,
     value: item.total,
   }));
 
   return (
-    <ResponsiveContainer width="100%" height={400}>
+    <ResponsiveContainer width="100%" height="100%">
       <BarChart
         data={formatted}
-        layout="vertical" // ⬅️ ceci rend le graphe horizontal
-        margin={{ top: 20, right: 20, left: 50, bottom: 20 }}
+        layout="vertical"
+        margin={{ top: 20, right: 20, left: 20, bottom: 20 }}
       >
         <CartesianGrid strokeDasharray="3 3" horizontal={false} />
         <XAxis
@@ -42,6 +42,7 @@ export default function SRByChannelChart({ data }: Props) {
           axisLine={false}
           tickLine={false}
           tick={{ fill: "#6b7280" }}
+          width={120} // Augmentation de la largeur pour les libellés
         />
         <Tooltip
           contentStyle={{
@@ -55,7 +56,7 @@ export default function SRByChannelChart({ data }: Props) {
         <Bar
           dataKey="value"
           fill="#10b981"
-          radius={[0, 8, 8, 0]} // ⬅️ coins arrondis à gauche
+          radius={[0, 8, 8, 0]}
           animationDuration={2000}
         >
           <LabelList
@@ -63,6 +64,7 @@ export default function SRByChannelChart({ data }: Props) {
             position="right"
             fill="#374151"
             formatter={(value: number) => value.toLocaleString()}
+            offset={10} // Décalage des valeurs par rapport aux barres
           />
         </Bar>
       </BarChart>

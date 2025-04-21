@@ -5,47 +5,137 @@ import {
   getSRByWeightAction,
   getSRByChannelAction,
   getSRByStatus,
+  AllByUserAction,
+  getProjectByYearAction,
 } from "@/actions/dashboard";
+import { listUsersAction } from "@/actions/users";
 import { useEffect, useState } from "react";
 
 export function useDashboard() {
+  const [byTypeWeight, setByTypeWeight] = useState({});
+  const [userId, setUserId] = useState<number>();
   const [srByMonth, setSrByMonth] = useState([]);
   const [srByWeight, setSrByWeight] = useState([]);
   const [srByChannel, setSrByChannel] = useState([]);
   const [srByStatus, setSrByStatus] = useState([]);
+  const [projectByYear, setProjectByYear] = useState([]);
   const [loading, setLoading] = useState(true);
   const [year, setYear] = useState(new Date().getFullYear());
+  const [users, setUsers] = useState<User[]>([]);
+
+  const [loadingByUser, setLoadingByUser] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
-      setLoading(true);
-      const [monthRes, weightRes, channelRes, statusRes] = await Promise.all([
-        getSRByMonthAction(year),
-        getSRByWeightAction(year),
-        getSRByChannelAction(year),
-        getSRByStatus(year),
-      ]);
+      try {
+        setLoading(true);
+        const [
+          monthRes,
+          weightRes,
+          channelRes,
+          statusRes,
+          projectRes,
+          //typeWeightRes,
+          usersRes,
+        ] = await Promise.all([
+          getSRByMonthAction(year),
+          getSRByWeightAction(year),
+          getSRByChannelAction(year),
+          getSRByStatus(year),
+          getProjectByYearAction(year),
+          // AllByUserAction(year, userId),
+          listUsersAction(),
+        ]);
 
-      if (monthRes.success) setSrByMonth(monthRes.data);
+        if (monthRes.success) setSrByMonth(monthRes.data);
+        if (weightRes.success) setSrByWeight(weightRes.data);
+        if (channelRes.success) setSrByChannel(channelRes.data);
+        if (statusRes.success) setSrByStatus(statusRes.data);
+        // if (typeWeightRes.success) setByTypeWeight(typeWeightRes.data);
+        if (usersRes.success) setUsers(usersRes.data.data);
 
-      if (weightRes.success) setSrByWeight(weightRes.data);
-      if (channelRes.success) setSrByChannel(channelRes.data);
-      if (statusRes.success) setSrByStatus(statusRes.data);
+        if (projectRes.success) {
+          //console.log(projectRes.data);
+          const formattedTasks = projectRes.data.map(
+            (task: any, index: number) => {
+              const startDate = task.start ? new Date(task.start) : new Date();
+              const endDate = task.end_date
+                ? new Date(task.end_date)
+                : task.due_date
+                ? new Date(task.due_date)
+                : new Date();
 
-      setLoading(false);
-      console.log("mnth", statusRes.data);
+              const duration = Math.ceil(
+                (+endDate - +startDate) / (1000 * 60 * 60 * 24)
+              );
+
+              return {
+                id: task.id || index,
+                name: task.name || "Sans titre",
+                start: new Date(task.start),
+                end: endDate,
+                endtolip: task.end_date,
+                due: task.due_date,
+                launch: task.launch_date,
+                duration,
+                color: task.color,
+                status: task.status || "not defined",
+                type: "task", // ✅ IMPORTANT
+                progress: 0,
+                styles: {
+                  backgroundColor: task.color,
+                  backgroundSelectedColor: task.color,
+                },
+              };
+            }
+          );
+
+          setProjectByYear(formattedTasks);
+          //console.log("formattedTasks", formattedTasks);
+        }
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+      } finally {
+        setLoading(false);
+      }
     }
 
     fetchData();
+    console.log(userId);
   }, [year]);
+
+  useEffect(() => {
+    async function fetchByTypeWeight() {
+      try {
+        setLoadingByUser(true);
+        const res = await AllByUserAction(year, userId); // 👈 seule action ciblée
+
+        if (res.success) {
+          setByTypeWeight(res.data);
+        }
+      } catch (error) {
+        console.error("Error fetching byTypeWeight:", error);
+      } finally {
+        setLoadingByUser(false);
+      }
+    }
+
+    fetchByTypeWeight();
+  }, [userId, year]); // ✅ met à jour uniquement quand l'user ou l'année change
 
   return {
     srByMonth,
     srByWeight,
     srByChannel,
     srByStatus,
+    projectByYear,
+    byTypeWeight,
+    loadingByUser,
     loading,
     year,
+    users,
+    userId,
+    setUserId,
     setYear,
   };
 }

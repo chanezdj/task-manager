@@ -8,6 +8,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Ajout du CDN ici */}
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/1.0.3/frappe-gantt.css"
+        />
+      </head>
       <body suppressHydrationWarning>
         <ThemeProvider>
           <AuthProvider>{children}</AuthProvider>

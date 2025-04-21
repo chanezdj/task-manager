@@ -3,8 +3,11 @@ import { useDashboard } from "@/app/(authenticated)/dashboard/view-model";
 import SRByMonthChart from "@/app/(authenticated)/dashboard/_comp/SRByMonthChart";
 import SRByWeightChart from "@/app/(authenticated)/dashboard/_comp/SRByWeightChart";
 import SRByChannelChart from "@/app/(authenticated)/dashboard/_comp/SRByChannelChart";
+import ProjectTimelineChart from "./_comp/ProjectByYearChart";
 import SRByStatusChart from "./_comp/SRByStatusChart";
+import TypeWeightChart from "@/app/(authenticated)/dashboard/_comp/ByTypeWeight";
 import { LoaderIcon } from "lucide-react";
+import { Select, SelectItem } from "@/components/ui/select";
 
 export default function DashboardPage() {
   const {
@@ -13,73 +16,140 @@ export default function DashboardPage() {
     srByChannel,
     loading,
     srByStatus,
+    projectByYear,
     year,
+    byTypeWeight,
     setYear,
+    users,
+    userId,
+    setUserId,
+    loadingByUser,
   } = useDashboard();
 
   if (loading)
     return (
       <div className="flex justify-center items-center h-screen">
-        <LoaderIcon className="w-8 h-8 animate-spin text-gray-400" />
+        <LoaderIcon className="w-8 h-8 animate-spin text-emerald-600" />
       </div>
     );
 
   return (
-    <div className="p-6 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-10 bg-white/80 backdrop-blur-sm pb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Dashboard </h1>
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor="year-select"
-            className="text-sm font-medium text-gray-700"
-          >
-            Year:
-          </label>
-          <input
-            id="year-select"
-            type="number"
-            value={year}
-            onChange={(e) => setYear(parseInt(e.target.value))}
-            className="border border-gray-300 px-3 py-2 rounded-md text-sm w-24 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            min={2000}
-            max={3000}
-          />
+    <div className="p-6 space-y-8 max-w-7xl mx-auto">
+      {/* Header Section */}
+      <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 backdrop-blur-sm py-5 border-b border-gray-300">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            Project Analytics Dashboard
+          </h1>
+          <p className="text-sm text-gray-600 mt-1">
+            Comprehensive project performance overview
+          </p>
         </div>
-      </div>
 
-      {/* Disposition organique */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Premier graphique - Pleine largeur */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h2 className="text-xl font-semibold mb-6 text-gray-800">
-            Évolution mensuelle
-          </h2>
+        <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium text-gray-700">Year:</label>
+            <input
+              type="number"
+              value={year}
+              onChange={(e) => setYear(parseInt(e.target.value))}
+              className="w-28 px-3 py-2 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+              min={2000}
+              max={3000}
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Dashboard Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+        {/* Full-width Timeline */}
+        <section className="xl:col-span-3 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+          <div className="mb-5 pb-3 border-b border-gray-200">
+            <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
+              <span className="bg-emerald-500/10 text-emerald-700 px-3 py-1.5 rounded-md text-sm font-medium">
+                TIMELINE
+              </span>
+              Project Evolution
+            </h2>
+          </div>
           <div className="h-[400px]">
-            <SRByMonthChart data={srByMonth} />
+            <ProjectTimelineChart data={projectByYear} />
           </div>
-        </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h2 className="text-xl font-semibold mb-6 text-gray-800">
-            Répartition by status
-          </h2>
-          <div className="h-[350px]">
-            <SRByStatusChart data={srByStatus} />
-          </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Deuxième ligne - Deux graphiques côte à côte */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h2 className="text-xl font-semibold mb-6 text-gray-800">
-            Répartition par canal
-          </h2>
-          <div className="h-[350px]">
-            <SRByChannelChart data={srByChannel} />
-          </div>
+        {/* First Row: Monthly SR + Status */}
+        <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <section className="md:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+            <div className="mb-5 pb-3 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
+                Monthly SR Development
+              </h2>
+            </div>
+            <div className="h-[350px]">
+              <SRByMonthChart data={srByMonth} />
+            </div>
+          </section>
+
+          <section className="md:col-span-1 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+            <div className="mb-5 pb-3 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
+                SR Status Distribution
+              </h2>
+            </div>
+            <div className="h-[350px]">
+              <SRByStatusChart data={srByStatus} />
+            </div>
+          </section>
         </div>
 
-        <SRByWeightChart data={srByWeight} />
+        {/* Second Row: Channels + Weight */}
+        <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <section className="md:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+            <div className="mb-5 pb-3 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
+                Communication Channels
+              </h2>
+            </div>
+            <div className="h-[300px]">
+              <SRByChannelChart data={srByChannel} />
+            </div>
+          </section>
+
+          <section className="md:col-span-1 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+            <div className="mb-5 pb-3 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
+                SR Weight Distribution
+              </h2>
+            </div>
+            <div className="h-[300px]">
+              <SRByWeightChart data={srByWeight} />
+            </div>
+          </section>
+        </div>
+
+        {/* Bottom Section */}
+        <section className="xl:col-span-3 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+          <div className="mb-5 pb-3 border-b border-gray-200">
+            <h2 className="text-xl font-semibold text-gray-900">
+              Activity Analysis
+            </h2>
+          </div>
+          <div className="h-[450px]">
+            {loadingByUser ? (
+              <div className="flex justify-center items-center h-full">
+                <LoaderIcon className="w-8 h-8 animate-spin text-emerald-600" />
+              </div>
+            ) : (
+              <TypeWeightChart
+                data={byTypeWeight}
+                users={users}
+                selectedUserId={userId}
+                onUserChange={setUserId}
+              />
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
