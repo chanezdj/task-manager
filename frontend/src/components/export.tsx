@@ -53,7 +53,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
     autoTable(doc, {
         head: [tableHead],
         body: tableBody,
-        startY: 20,
+        startY: 10,
         theme: "grid",
         headStyles: {
           fillColor: [255, 255, 255],
