@@ -58,13 +58,13 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
         headStyles: {
           fillColor: [255, 255, 255],
           textColor: [0, 0, 0],
-          fontSize: 10,
+          fontSize: 7,
           halign: "center",
           lineWidth: 0.1,
           lineColor: [0, 0, 0],
         },
         bodyStyles: {
-          fontSize: 9,
+          fontSize: 7,
         },
         styles: {
           overflow: 'linebreak',
@@ -77,7 +77,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
           1: { cellWidth: 15 },  // Title
           2: { cellWidth: 15 },  // Activity
           3: { cellWidth: 15 },  // Type
-          4: { cellWidth: 15 },  // Description
+          4: { cellWidth: 20 },  // Description
           5: { cellWidth: 15 },  // StartDate
           6: { cellWidth: 15 },  // DueDate
           7: { cellWidth: 15 },  // EndDate

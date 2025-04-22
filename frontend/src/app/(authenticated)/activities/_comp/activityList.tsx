@@ -94,7 +94,7 @@ const exportData = filteredActivities.map((act) => ({
   Type: act.type_activity?.name ?? "",
   Description: act.description,
   StartDate: act.start_date,
-  DueDate: act.due_date,
+ RFA: act.due_date,
   EndDate: act.end_date ?? "Not finished",
   launch_date:act.launch_date ?? "Not launched",
   Status: act.status?.name ?? "",
@@ -107,7 +107,7 @@ const exportData = filteredActivities.map((act) => ({
  
 
   const columns = [
-    "ID", "Title", "Type", "Description", "StartDate", "DueDate",
+    "ID", "Title", "Type", "Description", "StartDate", "RFA",
     "EndDate","launch_date","Status", "Mandays", "Weight", "Service"
   ];
   
