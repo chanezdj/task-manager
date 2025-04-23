@@ -46,7 +46,7 @@ import PaginationComponent from "@/components/Pagination";
 import SelectMonth from "@/components/SelectMonth";
 
 import SelectComponent from "@/components/Selectcomponents";
-import { ExportDropdown } from "@/components/export";
+import ExportButton from "@/components/export";
 
 export default function ActivityList() {
   const {
@@ -130,7 +130,7 @@ const exportData = filteredActivities.map((act) => ({
               New Activity
             </Button>
           )}
-          <ExportDropdown data={exportData} filename="activities" columns={columns} />
+          <ExportButton data={exportData} filename="activities" columns={columns} />
         </div>
       </div>
 

@@ -44,7 +44,8 @@ import PaginationComponent from "@/components/Pagination";
 import { Progress } from "@/components/ui/progress";
 import SelectComponent from "@/components/Selectcomponents";
 import { useState } from "react";
-import { ExportDropdown } from "@/components/export";
+import ExportButton from "@/components/export";
+
 
 export default function TasksTable() {
   const {
@@ -134,7 +135,7 @@ export default function TasksTable() {
               New Task
             </Button>
           )}
-           <ExportDropdown data={exportData} filename="tasks" columns={columns} />
+          <ExportButton data={exportData} filename="tasks" columns={columns} />
 
         </div>
       </div>
