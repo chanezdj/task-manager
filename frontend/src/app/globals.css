@@ -177,3 +177,25 @@ html.light {
   background-color: #e5e7eb;
   border-radius: 20px;
 }
+
+/* Gantt Chart Style */
+svg .bar {
+  fill: #3b82f6;
+  rx: 4;
+}
+
+svg .bar-progress {
+  fill: #2563eb;
+}
+
+svg .bar-label {
+  font-size: 12px;
+  fill: #fff;
+}
+
+.details-container {
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+}

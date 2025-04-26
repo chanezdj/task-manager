@@ -49,7 +49,7 @@ export default function SRByStatusChart({ data }: Props) {
           data={data}
           cx="50%"
           cy="50%"
-          labelLine={false}
+          labelLine={true}
           label={renderCustomizedLabel}
           outerRadius={80}
           fill="#8884d8"
@@ -72,10 +72,10 @@ export default function SRByStatusChart({ data }: Props) {
           }}
         />
         <Legend
-          layout="horizontal"
-          verticalAlign="bottom"
-          align="center"
-          wrapperStyle={{ paddingTop: "20px" }}
+          layout="vertical" // 👈 Affiche la légende en colonne (verticale)
+          verticalAlign="middle" // 👈 Aligne verticalement au centre
+          align="right" // 👈 Aligne la légende à droite
+          wrapperStyle={{ paddingLeft: "20px" }} // 👈 Un petit espace à gauche de la légende
         />
       </PieChart>
     </ResponsiveContainer>

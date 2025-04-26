@@ -5,6 +5,9 @@ export const DASHBOARD_ENDPOINTS = {
   srByWeight: "/dashboard/sr-by-weight",
   srByChannel: "/dashboard/sr-by-channel",
   srByStatus: "/dashboard/sr-by-status",
+
+  ProjectsByYear: "/dashboard/project-by-year",
+  AllByUser: "/dashboard/activities-by-typeAndWeight",
 };
 
 export const DashboardApi = {
@@ -25,5 +28,16 @@ export const DashboardApi = {
   srByChannel: (year?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.srByChannel, {
       params: year ? { year } : {},
+    }),
+  projectByYear: (year?: number) =>
+    axiosClient.get(DASHBOARD_ENDPOINTS.ProjectsByYear, {
+      params: year ? { year } : {},
+    }),
+  AllByUser: (year?: number, user_id?: number) =>
+    axiosClient.get(DASHBOARD_ENDPOINTS.AllByUser, {
+      params: {
+        ...(year && { year }),
+        ...(user_id && { user_id }),
+      },
     }),
 };
