@@ -54,12 +54,12 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
     {
       href: "/myactivities/myqtd",
       icon: <Workflow size={20} />,
-      label: "Daily Activities",
+      label: "Daily Programs",
     },
     {
       href: "/activities",
       icon: <CalendarCheck size={20} />,
-      label: "All Activities",
+      label: "All Programs",
     },
     {
       href: "/users",
@@ -87,7 +87,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
     {
       href: "/typeActivities",
       icon: <ClipboardList size={20} />,
-      label: "Activity Types",
+      label: "Programs Types",
     },
 
     {

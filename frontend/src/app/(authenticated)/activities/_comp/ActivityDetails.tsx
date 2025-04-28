@@ -30,7 +30,7 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
   useEffect(() => {
     const fetchActivityDetails = async () => {
       try {
-        console.log(activityId);
+        //console.log(activityId);
         const response = await getActivityByIdAction(activityId);
         setActivity(response.data.data);
       } catch (error) {
@@ -44,7 +44,7 @@ export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
 
   if (loading) return <p className="text-center text-gray-500">Loading...</p>;
   if (!activity)
-    return <p className="text-center text-gray-500">Activity not found.</p>;
+    return <p className="text-center text-gray-500">Program not found.</p>;
   const details = [
     {
       icon: Layers,

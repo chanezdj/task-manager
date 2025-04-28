@@ -8,10 +8,6 @@ import { useRouter } from "next/navigation";
 import tinycolor from "tinycolor2";
 
 export function useGanttTask(activityId) {
-  const getRandomColor = () => {
-    const colors = ["#dc2626", "#374151", "#9ca3af", "#111827", "#4b5563"];
-    return colors[Math.floor(Math.random() * colors.length)];
-  };
   const [ganttasks, setGantTasks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -32,7 +28,7 @@ export function useGanttTask(activityId) {
         if (!result?.data.data || !Array.isArray(result.data.data)) {
           throw new Error("Les données de l'API sont invalides ou vides.");
         }
-
+        console.log(result.data.data);
         const formattedTasks = result.data.data.map((task, index) => {
           const startDate = task.start_date
             ? new Date(task.start_date)
@@ -47,7 +43,7 @@ export function useGanttTask(activityId) {
             (endDate - startDate) / (1000 * 60 * 60 * 24)
           );
 
-          const taskColor = getRandomColor();
+          const taskColor = task.status.color;
           const darkerColor = tinycolor(taskColor).darken(20).toString();
           return {
             id: task.id || index,

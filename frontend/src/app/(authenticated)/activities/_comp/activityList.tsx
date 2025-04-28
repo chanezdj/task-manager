@@ -87,32 +87,36 @@ export default function ActivityList() {
   } = useActivityList();
 
   const [showFilters, setShowFilters] = useState(false);
- // 1. Préparation des données exportables
-const exportData = filteredActivities.map((act) => ({
-  ID: act.id,
-  Title: act.title,
-  Type: act.type_activity?.name ?? "",
-  Description: act.description,
-  StartDate: act.start_date,
-  DueDate: act.due_date,
-  EndDate: act.end_date ?? "Not finished",
-  launch_date:act.launch_date ?? "Not launched",
-  Status: act.status?.name ?? "",
-  Mandays: act.mandays,
-  Weight: act.weight?.name ?? "",
-  Service: act.service?.name ?? "",
-}));
-
-
- 
+  // 1. Préparation des données exportables
+  const exportData = filteredActivities.map((act) => ({
+    ID: act.id,
+    Title: act.title,
+    Type: act.type_activity?.name ?? "",
+    Description: act.description,
+    StartDate: act.start_date,
+    DueDate: act.due_date,
+    EndDate: act.end_date ?? "Not finished",
+    launch_date: act.launch_date ?? "Not launched",
+    Status: act.status?.name ?? "",
+    Mandays: act.mandays,
+    Weight: act.weight?.name ?? "",
+    Service: act.service?.name ?? "",
+  }));
 
   const columns = [
-    "ID", "Title", "Type", "Description", "StartDate", "DueDate",
-    "EndDate","launch_date","Status", "Mandays", "Weight", "Service"
+    "ID",
+    "Title",
+    "Type",
+    "Description",
+    "StartDate",
+    "DueDate",
+    "EndDate",
+    "launch_date",
+    "Status",
+    "Mandays",
+    "Weight",
+    "Service",
   ];
-  
-  
-
 
   return (
     <div className="p-6 w-full">
@@ -130,7 +134,11 @@ const exportData = filteredActivities.map((act) => ({
               New Activity
             </Button>
           )}
-          <ExportDropdown data={exportData} filename="activities" columns={columns} />
+          <ExportDropdown
+            data={exportData}
+            filename="activities"
+            columns={columns}
+          />
         </div>
       </div>
 
@@ -199,7 +207,6 @@ const exportData = filteredActivities.map((act) => ({
               onChange={(e) => handleFilterChange("title", e.target.value)}
               className="pl-8 h-9"
             />
-
           </div>
 
           <div className="relative">
@@ -570,4 +577,3 @@ const exportData = filteredActivities.map((act) => ({
     </div>
   );
 }
-

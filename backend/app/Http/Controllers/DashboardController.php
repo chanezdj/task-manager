@@ -36,7 +36,7 @@ class DashboardController extends Controller
     public function srByWeight(Request $request)
     {
         $year = $request->input('year', now()->year);
-        $data = Activity::selectRaw('weight_id, COUNT(*) as total')
+        $data = Activity::selectRaw('weight_id, COUNT(*) as total, SUM(mandays) as total_mandays')
             ->whereHas('typeActivity', function ($q) {
                 $q->where('name', 'SR');
             })
@@ -48,6 +48,7 @@ class DashboardController extends Controller
                 return [
                     'label' => optional($item->weight)->name ?? 'Unknown',
                     'total' => $item->total,
+                    'total_mandays' => $item->total_mandays, 
                     'color' => optional($item->weight)->color ?? '#d1d5db',
                 ];
             });

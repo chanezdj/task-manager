@@ -10,11 +10,17 @@ import {
 } from "recharts";
 
 interface Props {
-  data: { label: string; total: number }[];
+  data: {
+    label: string;
+    total: number;
+    total_mandays: number;
+    color: string;
+  }[];
 }
 
 export default function SRByWeightChart({ data }: Props) {
   const total = data.reduce((sum, item) => sum + item.total, 0);
+  //const totalMandays = data.reduce((sum, item) => sum + item.total_mandays, 0);
 
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -28,8 +34,8 @@ export default function SRByWeightChart({ data }: Props) {
           outerRadius={90}
           innerRadius={60}
           paddingAngle={2}
-          label={({ label, percent }) =>
-            `${label}: ${(percent * 100).toFixed(1)}%`
+          label={({ percent, payload }) =>
+            `${(percent * 100).toFixed(1)}%  :(${payload.total_mandays} MD)`
           }
           labelLine={false}
         >
@@ -38,10 +44,14 @@ export default function SRByWeightChart({ data }: Props) {
           ))}
         </Pie>
         <Tooltip
-          formatter={(value: number) => [
-            value.toLocaleString(),
-            `${((Number(value) / total) * 100).toFixed(1)}%`,
-          ]}
+          formatter={(value: number, name: string, props: any) => {
+            const { payload } = props;
+            const percent = ((Number(value) / total) * 100).toFixed(1);
+            return [
+              `${payload.total_mandays} mandays`,
+              ` ${percent}% : ${value} SRs `,
+            ];
+          }}
           contentStyle={{
             borderRadius: "8px",
             boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",

@@ -33,13 +33,30 @@ interface TypeWeightChartProps {
   selectedUserId: number | null;
 }
 
+const renderCustomizedLabel = (props: any) => {
+  const { x, y, width, height, value } = props;
+
+  return (
+    <text
+      x={x + width / 2}
+      y={y + height / 2}
+      fill="#fff" // Couleur blanche pour un meilleur contraste
+      textAnchor="middle"
+      dominantBaseline="middle"
+      fontSize={18}
+    >
+      {value}
+    </text>
+  );
+};
+
 const TypeWeightChart: React.FC<TypeWeightChartProps> = ({
   data,
   onUserChange,
   users,
   selectedUserId,
 }) => {
-  console.log("users", users);
+  // console.log("users", users);
   const formattedData = ["SR", "PROJECT", "OTHERS"].map((type) => {
     const entries = data[type];
     const row: Record<string, any> = { type };
@@ -96,7 +113,14 @@ const TypeWeightChart: React.FC<TypeWeightChartProps> = ({
                 data.SR.concat(data.PROJECT, data.OTHERS).find(
                   (w) => w.name === weight
                 )?.color || "#ccc";
-              return <Bar key={weight} dataKey={weight} fill={color} />;
+              return (
+                <Bar
+                  key={weight}
+                  dataKey={weight}
+                  fill={color}
+                  label={renderCustomizedLabel}
+                />
+              );
             })}
           </BarChart>
         </ResponsiveContainer>

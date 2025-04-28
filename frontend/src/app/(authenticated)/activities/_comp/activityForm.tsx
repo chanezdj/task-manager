@@ -32,12 +32,12 @@ export default function ActivityFormPage() {
       <Card className="w-full max-w-5xl rounded-xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700 my-8">
         <CardHeader className="bg-gray-50 dark:bg-gray-800 px-8 py-6 border-b border-gray-200 dark:border-gray-700">
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-            {isUpdate ? "Update Activity" : "Create New Activity"}
+            {isUpdate ? "Update Program" : "Create New Program"}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             {isUpdate
-              ? "Update the activity details"
-              : "Fill in the form to create a new activity"}
+              ? "Update the program details"
+              : "Fill in the form to create a new program"}
           </p>
         </CardHeader>
 
@@ -53,7 +53,7 @@ export default function ActivityFormPage() {
                 <div className="space-y-6">
                   {/* Type Activity Selector */}
                   <div className="space-y-2">
-                    <Label htmlFor="type_activity_id">Activity Type*</Label>
+                    <Label htmlFor="type_activity_id">Program Type*</Label>
                     <SelectComponent
                       options={allActivitiesTypes.map((type) => ({
                         value: type.id,
@@ -61,7 +61,7 @@ export default function ActivityFormPage() {
                       }))}
                       value={selectedActivityType}
                       onChange={(value) => setValue("type_activity_id", value)}
-                      placeholder="Select activity type"
+                      placeholder="Select program type"
                       menuPortalTarget={
                         typeof document !== "undefined" ? document.body : null
                       }
@@ -79,7 +79,7 @@ export default function ActivityFormPage() {
                       {...register("title")}
                       id="title"
                       type="text"
-                      placeholder="Enter activity title"
+                      placeholder="Enter program title"
                       className="focus-visible:ring-2 focus-visible:ring-primary h-11"
                     />
                     {errors.title && (
@@ -171,7 +171,7 @@ export default function ActivityFormPage() {
                     <Input
                       {...register("description")}
                       id="description"
-                      placeholder="Enter activity description"
+                      placeholder="Enter program description"
                       className="focus-visible:ring-2 focus-visible:ring-primary h-11"
                     />
                     {errors.description && (
@@ -183,37 +183,35 @@ export default function ActivityFormPage() {
 
                   {/* Status et End Date */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-  <div className="space-y-2">
-    <Label htmlFor="end_date">End Date</Label>
-    <Input
-      {...register("end_date")}
-      id="end_date"
-      type="date"
-      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
-    />
-    {errors.end_date && (
-      <p className="text-sm font-medium text-destructive mt-1">
-        {errors.end_date.message}
-      </p>
-    )}
-  </div>
-  <div className="space-y-2">
-    <Label htmlFor="launch_date">Launch Date</Label>
-    <Input
-      {...register("launch_date")}
-      id="launch_date"
-      type="date"
-      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
-    />
-    {errors.launch_date && (
-      <p className="text-sm font-medium text-destructive mt-1">
-        {errors.launch_date.message}
-      </p>
-    )}
-  </div>
-</div>
-
-                
+                    <div className="space-y-2">
+                      <Label htmlFor="end_date">End Date</Label>
+                      <Input
+                        {...register("end_date")}
+                        id="end_date"
+                        type="date"
+                        className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                      />
+                      {errors.end_date && (
+                        <p className="text-sm font-medium text-destructive mt-1">
+                          {errors.end_date.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="launch_date">Launch Date</Label>
+                      <Input
+                        {...register("launch_date")}
+                        id="launch_date"
+                        type="date"
+                        className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                      />
+                      {errors.launch_date && (
+                        <p className="text-sm font-medium text-destructive mt-1">
+                          {errors.launch_date.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -240,7 +238,7 @@ export default function ActivityFormPage() {
                   ) : isUpdate ? (
                     "Save Changes"
                   ) : (
-                    "Create Activity"
+                    "Create Program"
                   )}
                 </Button>
               </div>

@@ -29,6 +29,7 @@ export function useActivityList(typeFilter?: string) {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   const { permissions, loadingp, user } = useAuth();
   const [filters, setFilters] = useState({
@@ -88,7 +89,7 @@ export function useActivityList(typeFilter?: string) {
       }
 
       try {
-        console.log("filters", filters);
+        //console.log("filters", filters);
         const [ServicesRes, activityTypeRes, statusesRes, result] =
           await Promise.all([
             listServiceAction(),
@@ -198,6 +199,8 @@ export function useActivityList(typeFilter?: string) {
     allActivitiesTypes,
     allServices,
     allStatus,
+    showFilters,
+    setShowFilters,
     handleUpdateActivity,
     handleCreateActivity,
     handleDeleteActivity,

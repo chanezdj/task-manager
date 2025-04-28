@@ -104,7 +104,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Second Row: Channels + Weight */}
-        <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="xl:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-8">
           <section className="md:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
             <div className="mb-5 pb-3 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900">
@@ -116,7 +116,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="md:col-span-1 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+          <section className="md:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
             <div className="mb-5 pb-3 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900">
                 SR Weight Distribution
