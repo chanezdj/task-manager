@@ -8,7 +8,9 @@ import {
   AllByUserAction,
   getProjectByYearAction,
 } from "@/actions/dashboard";
+import { listServiceAction } from "@/actions/services";
 import { listUsersAction } from "@/actions/users";
+import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState } from "react";
 
 export function useDashboard() {
@@ -20,10 +22,19 @@ export function useDashboard() {
   const [srByStatus, setSrByStatus] = useState([]);
   const [projectByYear, setProjectByYear] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [allServices, setAllServices] = useState<Service[]>([]);
+  const {user } = useAuth();
+  const [selectedService,setserviceSelected]= useState();
   const [year, setYear] = useState(new Date().getFullYear());
   const [users, setUsers] = useState<User[]>([]);
 
   const [loadingByUser, setLoadingByUser] = useState(false);
+  useEffect(() => {
+    if (user && user.service.id) {
+      setserviceSelected (user.service.id);
+   
+    }
+  }, [user]);
 
   useEffect(() => {
     async function fetchData() {
@@ -37,6 +48,8 @@ export function useDashboard() {
           projectRes,
           //typeWeightRes,
           usersRes,
+          ServicesRes
+
         ] = await Promise.all([
           getSRByMonthAction(year),
           getSRByWeightAction(year),
@@ -44,8 +57,12 @@ export function useDashboard() {
           getSRByStatus(year),
           getProjectByYearAction(year),
           // AllByUserAction(year, userId),
+          
           listUsersAction(),
+          listServiceAction(),
         ]);
+        const ServicesData = ServicesRes.data.data;
+        setAllServices(ServicesData);
 
         if (monthRes.success) setSrByMonth(monthRes.data);
         if (weightRes.success) setSrByWeight(weightRes.data);
@@ -137,5 +154,8 @@ export function useDashboard() {
     userId,
     setUserId,
     setYear,
+    allServices,
+    setserviceSelected,
+    selectedService,
   };
 }

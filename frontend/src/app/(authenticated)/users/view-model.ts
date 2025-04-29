@@ -25,6 +25,8 @@ export function useUserAction() {
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletedUser, setDeletedUser] = useState<User | null>(null);
+  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [selectedService,setserviceSelected]= useState();
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
@@ -39,7 +41,7 @@ export function useUserAction() {
     service: true,
     roles: true,
   });
-  const { permissions, loadingp } = useAuth();
+  const { permissions,user, loadingp } = useAuth();
   const canEdit =
     !loadingp &&
     (permissions.includes("edit-user") ||
@@ -56,13 +58,27 @@ export function useUserAction() {
   const handleViewUser = (userId: string) => {
     router.push(`/users/show/${userId}`);
   };
-
+   useEffect(() => {
+       if (user && user.service.id) {
+         setserviceSelected (user.service.id);
+      
+       }
+     }, [user]);
+   
   const router = useRouter();
 
   useEffect(() => {
     async function fetchUsers() {
       setLoading(true);
-      const result = await listUsersAction(currentPage, perPage);
+      const [ServicesRes,result] =
+                await Promise.all([
+                  listServiceAction(),
+                  listUsersAction(currentPage, perPage),
+                ]);
+                
+      const ServicesData = ServicesRes.data.data;
+      setAllServices(ServicesData);
+      
       if (result.success && Array.isArray(result.data.data)) {
         setUsers(result.data.data);
         setFilteredUsers(result.data.data);
@@ -70,6 +86,7 @@ export function useUserAction() {
       } else {
         setError(result.error || "Invalid data received.");
       }
+
       setLoading(false);
     }
     fetchUsers();
@@ -146,6 +163,9 @@ export function useUserAction() {
     setPerPage,
     totalPages,
     perPage,
+    allServices,
+    setserviceSelected,
+    selectedService,
     setCurrentPage,
     nextPage,
     prevPage,
@@ -195,6 +215,9 @@ export function useUpdateUser() {
 
         const rolesData = rolesRes.data.data;
        
+
+
+
 
         // Récupérer les anciennes valeurs
         setValue("firstname", userData.firstname);

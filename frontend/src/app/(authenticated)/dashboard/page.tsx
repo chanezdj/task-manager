@@ -8,6 +8,7 @@ import SRByStatusChart from "./_comp/SRByStatusChart";
 import TypeWeightChart from "@/app/(authenticated)/dashboard/_comp/ByTypeWeight";
 import { LoaderIcon } from "lucide-react";
 import { Select, SelectItem } from "@/components/ui/select";
+import SelectComponent from "@/components/Selectcomponents";
 
 export default function DashboardPage() {
   const {
@@ -22,6 +23,9 @@ export default function DashboardPage() {
     setYear,
     users,
     userId,
+    allServices,
+    setserviceSelected,
+    selectedService,
     setUserId,
     loadingByUser,
   } = useDashboard();
@@ -45,8 +49,20 @@ export default function DashboardPage() {
             program of year performance overview
           </p>
         </div>
+        
 
         <div className="flex flex-wrap gap-4 items-center">
+        <SelectComponent
+              options={allServices.map((service) => ({
+                value: service.id,
+                label: service.name,
+              }))}
+              value={selectedService || null}
+              onChange={(value) => setserviceSelected(value)}
+              placeholder="Select service"
+              isSearchable
+              className="h-10 text-sm"
+            />
           <div className="flex items-center gap-2">
             <label className="text-sm font-medium text-gray-700">Year:</label>
             <input

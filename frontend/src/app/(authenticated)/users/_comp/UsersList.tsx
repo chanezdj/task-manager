@@ -37,6 +37,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import PaginationComponent from "@/components/Pagination";
+import SelectComponent from "@/components/Selectcomponents";
 
 export default function UsersTable() {
   const {
@@ -61,6 +62,9 @@ export default function UsersTable() {
     showActionsColumn,
     handleViewUser,
     currentPage,
+    setserviceSelected,
+    selectedService,
+    allServices,
     perPage,
     totalPages,
     setPerPage,
@@ -84,44 +88,61 @@ export default function UsersTable() {
       </div>
 
       {/* Search bar + Column management */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2">
-          <Search className="w-5 h-5 text-gray-500" />
-          <Input
-            type="text"
-            placeholder="Search user..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full max-w-md"
-          />
-        </div>
+     {/* Search bar + Column management */}
+<div className="flex items-center justify-between mb-4">
+  {/* Search bar */}
+  <div className="flex items-center space-x-2">
+    <Search className="w-5 h-5 text-gray-500" />
+    <Input
+      type="text"
+      placeholder="Search user..."
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      className="w-full max-w-md"
+    />
+  </div>
 
-        {/* Column settings button */}
+  {/* Select + Columns button */}
+  <div className="flex items-center space-x-2">
+    <SelectComponent
+      options={allServices.map((service) => ({
+        value: service.id,
+        label: service.name,
+      }))}
+      value={selectedService || null}
+      onChange={(value) => setserviceSelected(value)}
+      placeholder="Select service"
+      isSearchable
+      className="h-10 text-sm"
+    />
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Columns <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
-              <DropdownMenuCheckboxItem
-                key={key}
-                checked={visibleColumns[key as keyof typeof visibleColumns]}
-                onCheckedChange={() =>
-                  setVisibleColumns((prev) => ({
-                    ...prev,
-                    [key]: !prev[key as keyof typeof visibleColumns],
-                  }))
-                }
-              >
-                {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+         
+      <Button variant="outline" className="h-11 px-3 text-sm">
+          Columns <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {Object.keys(visibleColumns).map((key) => (
+          <DropdownMenuCheckboxItem
+            key={key}
+            checked={visibleColumns[key as keyof typeof visibleColumns]}
+            onCheckedChange={() =>
+              setVisibleColumns((prev) => ({
+                ...prev,
+                [key]: !prev[key as keyof typeof visibleColumns],
+              }))
+            }
+          >
+            {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </div>
+</div>
+
 
       <div className="flex justify-center items-center">
         {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}

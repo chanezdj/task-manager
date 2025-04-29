@@ -63,6 +63,7 @@ export default function TasksTable() {
     handleDeleteTask,
     taskToDelete,
     setTaskToDelete,
+    allServices,
     setOpenSuccessDialog,
     openSuccessDialog,
     deletedTask,
@@ -75,9 +76,9 @@ export default function TasksTable() {
     canCreate,
     showActionsColumn,
     handleViewTask,
-
+    selectedService,
     perPage,
-
+    setserviceSelected,
     setPerPage,
     currentPage,
     totalPages,
@@ -157,7 +158,7 @@ export default function TasksTable() {
             <Filter className="w-4 h-4" />
             {showFilters ? "Hide Filters" : "Show Filters"}
           </Button>
-
+           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="h-9">
@@ -194,6 +195,14 @@ export default function TasksTable() {
                 }}
               >
                 Reset Filters
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 text-white bg-black"
+                onClick={applyFilters}
+              >
+                Apply Filters
               </Button>
             </>
           )}
@@ -293,14 +302,21 @@ export default function TasksTable() {
                 className="h-9 text-sm"
               />
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 text-white bg-black"
-              onClick={applyFilters}
-            >
-              Apply Filters
-            </Button>
+            <div className="space-y-1">
+            <SelectComponent
+                        options={allServices.map((service) => ({
+                          value: service.id,
+                          label: service.name,
+                        }))}
+                        value={selectedService || null}
+                        onChange={(value) => setserviceSelected(value)}
+                        placeholder="Select service"
+                        isSearchable
+                        className="h-10 text-sm"
+                      />
+                      </div>
+           
+             
           </div>
         </div>
       )}
