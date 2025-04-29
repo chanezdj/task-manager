@@ -15,6 +15,7 @@ import {
   Plus,
   Filter,
   Download,
+  LoaderIcon,
 } from "lucide-react";
 
 import {
@@ -46,7 +47,6 @@ import SelectComponent from "@/components/Selectcomponents";
 import { useState } from "react";
 import ExportButton from "@/components/export";
 
-
 export default function TasksTable() {
   const {
     filteredTasks,
@@ -75,50 +75,56 @@ export default function TasksTable() {
     canCreate,
     showActionsColumn,
     handleViewTask,
-    filters,
+
     perPage,
+
     setPerPage,
     currentPage,
     totalPages,
     prevPage,
     nextPage,
     setCurrentPage,
+    showFilters,
+    setShowFilters,
+    applyFilters,
+    filtersDraft,
   } = useTaskAction();
   // État pour afficher/cacher les filtres
-  const [showFilters, setShowFilters] = useState(false);
+
   const exportData = filteredTasks.map((task) => ({
     ID: task.id,
-      Title: task.title,
-      Type: task.activity?.type_activity.name ??"",
-      Activity: task.activity?.title ,
-      Description: task.description,
-      StartDate: task.start_date,
-     RFA: task.due_date,
-      EndDate: task.end_date ?? "Not finished",
-      Status: task.status?.name ?? "",
-      Progress:task.progress,
-      Mandays: task.mandays,
-     
-      Actor: task.user?.firstname
-        ? `${task.user.firstname} ${task.user.lastname}`
-        : "", // acteur assigné à la tâche
-    
-      Channel:   task.channels?.map((c) => c.name).join(", "),
+    Title: task.title,
+    Type: task.activity?.type_activity.name ?? "",
+    Activity: task.activity?.title,
+    Description: task.description,
+    StartDate: task.start_date,
+    RFA: task.due_date,
+    EndDate: task.end_date ?? "Not finished",
+    Status: task.status?.name ?? "",
+    Progress: task.progress,
+    Mandays: task.mandays,
 
+    Actor: task.user?.firstname
+      ? `${task.user.firstname} ${task.user.lastname}`
+      : "", // acteur assigné à la tâche
+
+    Channel: task.channels?.map((c) => c.name).join(", "),
   }));
   const columns = [
-    "ID", "Title","Activity", "Type", "Description", "StartDate", "RFA",
-    "EndDate", "Status","Progress", "Mandays", "Channel","Actor"
+    "ID",
+    "Title",
+    "Activity",
+    "Type",
+    "Description",
+    "StartDate",
+    "RFA",
+    "EndDate",
+    "Status",
+    "Progress",
+    "Mandays",
+    "Channel",
+    "Actor",
   ];
-
- 
-  
-   
-  
-    
-  
-  
-  
 
   return (
     <div className="p-6">
@@ -136,7 +142,6 @@ export default function TasksTable() {
             </Button>
           )}
           <ExportButton data={exportData} filename="tasks" columns={columns} />
-
         </div>
       </div>
 
@@ -177,35 +182,42 @@ export default function TasksTable() {
             </DropdownMenuContent>
           </DropdownMenu>
           {showFilters && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 text-white bg-black"
-              onClick={() => {
-                Object.keys(filters).forEach((key) => {
-                  handleFilterChange(key, null);
-                });
-              }}
-            >
-              Reset Filters
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 text-white bg-black"
+                onClick={() => {
+                  Object.keys(filtersDraft).forEach((key) => {
+                    handleFilterChange(key, null);
+                  });
+                }}
+              >
+                Reset Filters
+              </Button>
+            </>
           )}
         </div>
 
         {/* Recherche et pagination à droite */}
         <div className="flex items-center gap-2">
           <div className="relative w-full sm:w-64">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-red-600" />
-            </div>
-            <Input
-              placeholder="Search by Activity title..."
-              value={filters.activity_title || ""}
-              onChange={(e) =>
-                handleFilterChange("activity_title", e.target.value)
-              }
-              className="pl-8 h-9"
-            />
+            {showFilters && (
+              <>
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-4 w-4 text-red-600" />
+                </div>
+
+                <Input
+                  placeholder="Search by Activity title..."
+                  value={filtersDraft.activity_title || ""}
+                  onChange={(e) =>
+                    handleFilterChange("activity_title", e.target.value)
+                  }
+                  className="pl-8 h-9"
+                />
+              </>
+            )}
           </div>
 
           <div className="relative">
@@ -232,7 +244,7 @@ export default function TasksTable() {
                   value: type.id,
                   label: type.name,
                 }))}
-                value={filters.type_activity || null}
+                value={filtersDraft.type_activity || null}
                 onChange={(value) => handleFilterChange("type_activity", value)}
                 placeholder="Select type"
                 className="h-9 text-sm"
@@ -246,7 +258,7 @@ export default function TasksTable() {
                   value: user.id,
                   label: `${user.firstname} ${user.lastname}`,
                 }))}
-                value={filters.user_id || null}
+                value={filtersDraft.user_id || null}
                 onChange={(value) => handleFilterChange("user_id", value)}
                 placeholder="Select actor"
                 isSearchable
@@ -261,7 +273,7 @@ export default function TasksTable() {
                   value: status.id,
                   label: status.name,
                 }))}
-                value={filters.status_id || null}
+                value={filtersDraft.status_id || null}
                 onChange={(value) => handleFilterChange("status_id", value)}
                 placeholder="Select status"
                 className="h-9 text-sm"
@@ -275,18 +287,27 @@ export default function TasksTable() {
                   value: Channel.id,
                   label: Channel.name,
                 }))}
-                value={filters.channel_id || null}
+                value={filtersDraft.channel_id || null}
                 onChange={(value) => handleFilterChange("channel_id", value)}
                 placeholder="Select channel"
                 className="h-9 text-sm"
               />
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 text-white bg-black"
+              onClick={applyFilters}
+            >
+              Apply Filters
+            </Button>
           </div>
         </div>
       )}
-      {/* Le reste du code reste inchangé */}
-      {loading && <p className="text-gray-500">Loading...</p>}
-      {error && <p className="text-red-500">Error: {error}</p>}
+      <div className="flex justify-center items-center">
+        {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}
+        {error && <p className="text-red-500 text-center">Error: {error}</p>}
+      </div>
 
       {!loading && !error && filteredTasks.length > 0 ? (
         <div className="rounded-md border">

@@ -191,10 +191,9 @@ export default function TaskFormPage({
                     )}
                   </div>
                 </div>
-              
               </div>
 
-                {/* Colonne de droite */}
+              {/* Colonne de droite */}
               <div className="space-y-6">
                 {!disableUserSelection && (
                   <div className="space-y-2">
@@ -203,7 +202,6 @@ export default function TaskFormPage({
                       options={allUsers.map((u) => ({
                         value: u.id,
                         label: `${u.firstname} ${u.lastname}`,
-
                       }))}
                       value={selectedUser}
                       onChange={(value) => setValue("user_id", value)}
@@ -235,10 +233,7 @@ export default function TaskFormPage({
                   )}
                 </div>
 
-
-                
-
-                  {/*<div className="space-y-2">
+                {/*<div className="space-y-2">
                     <Label htmlFor="priority_id">Priority*</Label>
                     <SelectComponent
                       options={allPriorities.map((p) => ({
@@ -258,71 +253,67 @@ export default function TaskFormPage({
                     />
                   </div>*/}
 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* End Date */}
+                  <div className="space-y-2">
+                    <Label htmlFor="end_date">End Date</Label>
+                    <Input
+                      {...register("end_date")}
+                      id="end_date"
+                      type="date"
+                      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
+                    />
+                    {errors.end_date && (
+                      <p className="text-sm font-medium text-destructive mt-1">
+                        {errors.end_date.message}
+                      </p>
+                    )}
+                  </div>
 
-<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-  {/* End Date */}
-  <div className="space-y-2">
-    <Label htmlFor="end_date">End Date</Label>
-    <Input
-      {...register("end_date")}
-      id="end_date"
-      type="date"
-      className="focus-visible:ring-2 focus-visible:ring-primary h-11"
-    />
-    {errors.end_date && (
-      <p className="text-sm font-medium text-destructive mt-1">
-        {errors.end_date.message}
-      </p>
-    )}
-  </div>
+                  {/* Status */}
+                  <div className="space-y-2">
+                    <Label htmlFor="status_id">Status*</Label>
+                    <SelectComponent
+                      options={allStatus.map((s) => ({
+                        value: s.id,
+                        label: s.name,
+                      }))}
+                      value={selectedStatus}
+                      onChange={(value) => setValue("status_id", value)}
+                      placeholder="Select status"
+                      menuPortalTarget={
+                        typeof document !== "undefined" ? document.body : null
+                      }
+                      menuPosition="fixed"
+                      menuPlacement="bottom"
+                      className="w-full text-base"
+                      error={errors.status_id?.message}
+                    />
+                  </div>
+                </div>
 
-  {/* Status */}
-  <div className="space-y-2">
-    <Label htmlFor="status_id">Status*</Label>
-    <SelectComponent
-      options={allStatus.map((s) => ({
-        value: s.id,
-        label: s.name,
-      }))}
-      value={selectedStatus}
-      onChange={(value) => setValue("status_id", value)}
-      placeholder="Select status"
-      menuPortalTarget={
-        typeof document !== "undefined" ? document.body : null
-      }
-      menuPosition="fixed"
-      menuPlacement="bottom"
-      className="w-full text-base"
-      error={errors.status_id?.message}
-    />
-  </div>
-</div>
-
-{/* Channels */}
-<div className="space-y-2 mt-4">
-  <Label htmlFor="channels">Channels</Label>
-  <SelectComponent
-    options={allChannels.map((c) => ({
-      value: c.id,
-      label: c.name,
-    }))}
-    value={selectedChannels ?? []}
-    onChange={(values) => setValue("channels", values)}
-    placeholder="Select channels"
-    isMulti
-    menuPortalTarget={
-      typeof document !== "undefined" ? document.body : null
-    }
-    menuPosition="fixed"
-    className="w-full text-base"
-    error={errors.channels?.message}
-  />
-</div>
-
-</div>
-</div>
-
-              
+                {/* Channels */}
+                <div className="space-y-2 mt-4">
+                  <Label htmlFor="channels">Channels</Label>
+                  <SelectComponent
+                    options={allChannels.map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                    value={selectedChannels ?? []}
+                    onChange={(values) => setValue("channels", values)}
+                    placeholder="Select channels"
+                    isMulti
+                    menuPortalTarget={
+                      typeof document !== "undefined" ? document.body : null
+                    }
+                    menuPosition="fixed"
+                    className="w-full text-base"
+                    error={errors.channels?.message}
+                  />
+                </div>
+              </div>
+            </div>
 
             {/* Boutons en bas du formulaire */}
             <div className="flex justify-end space-x-4 pt-8 border-t border-gray-200 dark:border-gray-700">

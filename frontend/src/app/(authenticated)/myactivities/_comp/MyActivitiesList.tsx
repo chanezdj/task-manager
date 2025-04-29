@@ -49,7 +49,7 @@ export default function MyActivitiesList({
   const typeMap: Record<string, string> = {
     project: "My Projects",
     SR: "My Service Requests",
-    qtd: "My Daily Activities",
+    qtd: "My Daily Programs",
   };
 
   const title = typeFilter

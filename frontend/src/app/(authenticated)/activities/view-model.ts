@@ -21,6 +21,7 @@ export function useActivityList(typeFilter?: string) {
   const pathname = usePathname();
   const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
   const [allServices, setAllServices] = useState<Service[]>([]);
+  //const [selectedService,setserviceSelected]= useState();
   const [allStatus, setAllStatus] = useState<Service[]>([]);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,16 +31,8 @@ export function useActivityList(typeFilter?: string) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-
+  const currentYear = new Date().getFullYear();
   const { permissions, loadingp, user } = useAuth();
-  const [filters, setFilters] = useState({
-    title: "",
-    service_id: undefined,
-    typeActivity_id: undefined,
-    status_id: undefined,
-    month: "",
-    year: "",
-  });
 
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(8);
@@ -63,6 +56,36 @@ export function useActivityList(typeFilter?: string) {
     weight: true,
     launch_date: true,
   });
+
+  const [filters, setFilters] = useState({
+    title: "",
+    service_id: undefined,
+    typeActivity_id: undefined,
+    status_id: undefined,
+    month: "",
+    year: currentYear,
+  });
+  const [filtersDraft, setFiltersDraft] = useState({
+    title: "",
+    service_id: undefined,
+    typeActivity_id: undefined,
+    status_id: undefined,
+    month: "",
+    year: currentYear,
+  });
+  useEffect(() => {
+    if (user && user.service.id) {
+      //setserviceSelected (user.service.id);
+      setFiltersDraft((prev) => ({
+        ...prev,
+        service_id: user.service.id,
+      }));
+      setFilters((prev) => ({
+        ...prev,
+        service_id: user.service.id,
+      }));
+    }
+  }, [user]);
 
   useEffect(() => {
     async function fetchActivities() {
@@ -142,7 +165,7 @@ export function useActivityList(typeFilter?: string) {
     }
   };
   const handleFilterChange = (key, value) => {
-    setFilters((prev) => {
+    setFiltersDraft((prev) => {
       if (key === "date") {
         const date = new Date(value);
         return {
@@ -153,6 +176,9 @@ export function useActivityList(typeFilter?: string) {
       }
       return { ...prev, [key]: value };
     });
+  };
+  const applyFilters = () => {
+    setFilters(filtersDraft);
   };
 
   const filteredActivities = activities.filter((activity) =>
@@ -200,6 +226,8 @@ export function useActivityList(typeFilter?: string) {
     allServices,
     allStatus,
     showFilters,
+    filters,
+    setFilters,
     setShowFilters,
     handleUpdateActivity,
     handleCreateActivity,
@@ -222,7 +250,8 @@ export function useActivityList(typeFilter?: string) {
     canDelete,
     showActionsColumn,
     currentPage,
-    filters,
+    filtersDraft,
+    applyFilters,
     totalPages,
     perPage,
     setPerPage,

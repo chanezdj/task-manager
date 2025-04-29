@@ -39,10 +39,10 @@ export default function DashboardPage() {
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 backdrop-blur-sm py-5 border-b border-gray-300">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            Project Analytics Dashboard
+            Program Analytics Dashboard
           </h1>
           <p className="text-sm text-gray-600 mt-1">
-            Comprehensive project performance overview
+            program of year performance overview
           </p>
         </div>
 

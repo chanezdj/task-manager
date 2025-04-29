@@ -29,6 +29,16 @@ import { set } from "date-fns";
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
+  function useDebouncedValue<T>(value: T, delay: number): T {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+
+    useEffect(() => {
+      const timeout = setTimeout(() => setDebouncedValue(value), delay);
+      return () => clearTimeout(timeout);
+    }, [value, delay]);
+
+    return debouncedValue;
+  }
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -44,6 +54,7 @@ export function useTaskAction() {
   const [allChannels, setAllChannels] = useState<Service[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState({
     title: true,
     description: true,
@@ -68,6 +79,13 @@ export function useTaskAction() {
 
     channel_id: undefined,
   });
+  const [filtersDraft, setFiltersDraft] = useState({
+    activity_title: "",
+    type_activity: undefined,
+    user_id: undefined,
+    status_id: undefined,
+    channel_id: undefined,
+  });
 
   const { permissions, loadingp } = useAuth();
   const canEdit = !loadingp && permissions.includes("edit-task");
@@ -90,16 +108,23 @@ export function useTaskAction() {
   };
   //Fonction de mise à jour des filtres
   const handleFilterChange = (name, value) => {
-    setFilters((prevFilters) => ({
+    setFiltersDraft((prevFilters) => ({
       ...prevFilters,
       [name]: value,
+    }));
+  };
+
+  const applyFilters = () => {
+    setFilters((prev) => ({
+      ...prev,
+      ...filtersDraft,
     }));
   };
 
   useEffect(() => {
     async function fetchTasks() {
       setLoading(true);
-      console.log("filtre par ", filters);
+      //console.log("filtre par ", filters);
       const [UsersRes, activityTypeRes, statusesRes, channelRes, result] =
         await Promise.all([
           listUsersAction(),
@@ -184,8 +209,7 @@ export function useTaskAction() {
   return {
     tasks,
     filteredTasks,
-    search,
-    setSearch,
+
     loading,
     allUsers,
     allStatus,
@@ -193,12 +217,17 @@ export function useTaskAction() {
     error,
     visibleColumns,
     allChannels,
+    showFilters,
 
+    setShowFilters,
     setVisibleColumns,
     handleUpdateTask,
     handleDeleteTask,
     handleFilterChange,
     filters,
+    setFilters,
+    applyFilters,
+    filtersDraft,
     setTaskToDelete,
     setOpenDeleteDialog,
     setOpenSuccessDialog,

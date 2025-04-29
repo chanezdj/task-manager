@@ -31,7 +31,9 @@ class TaskController extends Controller
            // Log::info('📌 Filtrage appliqué sur activity_id', ['activity_id' => $request->input('activity_id')]);
             $query->where('activity_id', $request->input('activity_id'));
         }
-        
+        // if ($request->filled('year') ) {
+        //     $query->whereYear('start_date', $request->year);
+        // }
 
        
         if ($request->filled('activity_title')) {

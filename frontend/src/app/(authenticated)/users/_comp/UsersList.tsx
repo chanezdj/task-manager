@@ -10,6 +10,7 @@ import {
   Edit,
   Trash,
   Eye,
+  LoaderIcon,
 } from "lucide-react";
 
 import {
@@ -70,9 +71,9 @@ export default function UsersTable() {
 
   return (
     <div className="p-6">
-       <div className="flex items-center justify-between mb-4">
-      <h1 className="text-2xl font-bold mb-4">Users List</h1>
-      <Input
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold mb-4">Users List</h1>
+        <Input
           type="number"
           min={1}
           value={perPage}
@@ -80,9 +81,7 @@ export default function UsersTable() {
           className="w-24"
           placeholder="Per page"
         />
-        </div>
-
-
+      </div>
 
       {/* Search bar + Column management */}
       <div className="flex items-center justify-between mb-4">
@@ -96,7 +95,7 @@ export default function UsersTable() {
             className="w-full max-w-md"
           />
         </div>
-        
+
         {/* Column settings button */}
 
         <DropdownMenu>
@@ -124,9 +123,10 @@ export default function UsersTable() {
         </DropdownMenu>
       </div>
 
-      {loading && <p className="text-gray-500">Loading...</p>}
-      {error && <p className="text-red-500">Error: {error}</p>}
-
+      <div className="flex justify-center items-center">
+        {loading && <LoaderIcon className="w-6 h-6 animate-spin" />}
+        {error && <p className="text-red-500 text-center">Error: {error}</p>}
+      </div>
       {!loading && !error && filteredUsers.length > 0 ? (
         <>
           <div className="rounded-md border">

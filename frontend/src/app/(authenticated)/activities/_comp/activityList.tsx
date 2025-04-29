@@ -46,7 +46,7 @@ import PaginationComponent from "@/components/Pagination";
 import SelectMonth from "@/components/SelectMonth";
 
 import SelectComponent from "@/components/Selectcomponents";
-import { ExportDropdown } from "@/components/export";
+import ExportButton from "@/components/export";
 
 export default function ActivityList() {
   const {
@@ -81,12 +81,15 @@ export default function ActivityList() {
     setCurrentPage,
     nextPage,
     prevPage,
-    filters,
+    filtersDraft,
+    showFilters,
+    setShowFilters,
+    applyFilters,
     perPage,
+    filters,
     setPerPage,
   } = useActivityList();
 
-  const [showFilters, setShowFilters] = useState(false);
   // 1. Préparation des données exportables
   const exportData = filteredActivities.map((act) => ({
     ID: act.id,
@@ -122,7 +125,7 @@ export default function ActivityList() {
     <div className="p-6 w-full">
       {/* En-tête */}
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-gray-800">All Activities</h1>
+        <h1 className="text-2xl font-bold text-gray-800">All Programs</h1>
         <div className="flex items-center gap-2">
           {canCreate && (
             <Button
@@ -131,10 +134,10 @@ export default function ActivityList() {
               className="bg-black text-white hover:bg-gray-800 border border-gray-300 h-9"
             >
               <Plus className="w-4 h-4 mr-2" />
-              New Activity
+              New Program
             </Button>
           )}
-          <ExportDropdown
+          <ExportButton
             data={exportData}
             filename="activities"
             columns={columns}
@@ -180,33 +183,49 @@ export default function ActivityList() {
           </DropdownMenu>
           {/* Bouton Reset ajouté ici */}
           {showFilters && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 text-white bg-black"
-              onClick={() => {
-                Object.keys(filters).forEach((key) => {
-                  handleFilterChange(key, null);
-                });
-              }}
-            >
-              Reset Filters
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 text-black bg-gray-200"
+                onClick={() => {
+                  Object.keys(filtersDraft).forEach((key) => {
+                    handleFilterChange(key, null);
+                    applyFilters();
+                  });
+                }}
+              >
+                Reset Filters
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 text-white bg-black"
+                onClick={applyFilters}
+              >
+                Apply Filters
+              </Button>
+            </>
           )}
         </div>
 
         {/* Partie droite - Recherche et pagination */}
         <div className="flex items-center gap-2">
           <div className="relative w-full sm:w-64">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
-            <Input
-              placeholder="Search by title..."
-              value={filters.title || ""}
-              onChange={(e) => handleFilterChange("title", e.target.value)}
-              className="pl-8 h-9"
-            />
+            {showFilters && (
+              <>
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-4 w-4 text-red-600" />
+                </div>
+
+                <Input
+                  placeholder="Search by title..."
+                  value={filtersDraft.title || ""}
+                  onChange={(e) => handleFilterChange("title", e.target.value)}
+                  className="pl-8 h-9"
+                />
+              </>
+            )}
           </div>
 
           <div className="relative">
@@ -226,14 +245,14 @@ export default function ActivityList() {
       {showFilters && (
         <div className="bg-gray-50 p-4 rounded-lg mb-5 border border-gray-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {/* Type Activity Selector */}
+            {/* Type Program Selector */}
             <div className="space-y-1">
               <SelectComponent
                 options={allActivitiesTypes.map((type) => ({
                   value: type.id,
                   label: type.name,
                 }))}
-                value={filters.typeActivity_id || null}
+                value={filtersDraft.typeActivity_id || null}
                 onChange={(value) =>
                   handleFilterChange("typeActivity_id", value)
                 }
@@ -249,7 +268,7 @@ export default function ActivityList() {
                   value: service.id,
                   label: service.name,
                 }))}
-                value={filters.service_id || null}
+                value={filtersDraft.service_id || null}
                 onChange={(value) => handleFilterChange("service_id", value)}
                 placeholder="Select service"
                 isSearchable
@@ -264,7 +283,7 @@ export default function ActivityList() {
                   value: status.id,
                   label: status.name,
                 }))}
-                value={filters.status_id || null}
+                value={filtersDraft.status_id || null}
                 onChange={(value) => handleFilterChange("status_id", value)}
                 placeholder="Select status"
                 className="h-9 text-sm"
@@ -274,7 +293,7 @@ export default function ActivityList() {
             {/* Month Select */}
             <div className="space-y-1">
               <SelectMonth
-                value={filters.month || ""}
+                value={filtersDraft.month || ""}
                 onSelect={(month) => handleFilterChange("month", month)}
                 className="h-9 text-sm"
               />
@@ -285,7 +304,7 @@ export default function ActivityList() {
             <Input
               type="number"
               placeholder="Year"
-              value={filters.year || ""}
+              value={filtersDraft.year || ""}
               onChange={(e) => handleFilterChange("year", e.target.value)}
               className="h-9 text-sm"
             />
@@ -318,7 +337,7 @@ export default function ActivityList() {
                   )}
                   {visibleColumns.TypeActivityId && (
                     <TableHead className="font-bold text-gray-600 text-xs">
-                      Type Activity
+                      Type Program
                     </TableHead>
                   )}
                   {visibleColumns.Description && (
@@ -537,7 +556,7 @@ export default function ActivityList() {
         <DialogContent>
           <DialogTitle>Confirm Deletion</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this activity? This action cannot be
+            Are you sure you want to delete this program ? This action cannot be
             undone.
           </DialogDescription>
           <DialogFooter>
@@ -567,7 +586,7 @@ export default function ActivityList() {
         <DialogContent>
           <DialogTitle>Success</DialogTitle>
           <DialogDescription>
-            The activity was deleted successfully.
+            The program was deleted successfully.
           </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
