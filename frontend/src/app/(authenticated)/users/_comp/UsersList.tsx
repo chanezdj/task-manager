@@ -59,6 +59,7 @@ export default function UsersTable() {
     setOpenDeleteDialog,
     canDelete,
     canEdit,
+    canView,
     showActionsColumn,
     handleViewUser,
     currentPage,
@@ -104,6 +105,7 @@ export default function UsersTable() {
 
   {/* Select + Columns button */}
   <div className="flex items-center space-x-2">
+  {canView && (
     <SelectComponent
       options={allServices.map((service) => ({
         value: service.id,
@@ -115,7 +117,7 @@ export default function UsersTable() {
       isSearchable
       className="h-10 text-sm"
     />
-
+    )}
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
          

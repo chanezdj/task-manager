@@ -51,7 +51,7 @@ export function useUserAction() {
     (permissions.includes("delete-user") ||
       permissions.includes("delete-my-users"));
   const showActionsColumn = canDelete || canEdit;
-
+  const canView= !loadingp && permissions.includes("view-user");
   const handleUpdateUser = (userId: string) => {
     router.push(`/users/update/${userId}`);
   };
@@ -158,6 +158,7 @@ export function useUserAction() {
     deletedUser,
     canEdit,
     canDelete,
+    canView,
     showActionsColumn,
     handleViewUser,
     currentPage,
