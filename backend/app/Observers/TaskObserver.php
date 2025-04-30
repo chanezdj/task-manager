@@ -14,6 +14,7 @@ class TaskObserver
     {
         $this->updateActivityMandays($task);
         $this->updateActivityWeight($task);
+        $this->updateActivityEndDate($task);
     }
        /**
      * Handle the Task "deleted" event.
@@ -22,6 +23,7 @@ class TaskObserver
     {
         $this->updateActivityMandays($task);
         $this->updateActivityWeight($task);
+        $this->updateActivityEndDate($task);
 
     }
 
@@ -56,6 +58,27 @@ class TaskObserver
                 }
             }
         }
+        protected function updateActivityEndDate(Task $task)
+        {
+            if ($task->activity_id) {
+                $activity = $task->activity()->with('tasks')->first();
+
+                if (!$activity) return;
+
+                $endDates = $activity->tasks->pluck('end_date');
+
+                $activity->end_date = $endDates->contains(null) ? null : $endDates->max();
+                $activity->save();
+            }
+        }
+        public function updated(Task $task)
+{
+    $this->updateActivityMandays($task);
+    $this->updateActivityWeight($task);
+    $this->updateActivityEndDate($task);
+}
+
+
 
 
    

@@ -183,7 +183,7 @@ export default function ActivityFormPage() {
 
                   {/* Status et End Date */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                       <Label htmlFor="end_date">End Date</Label>
                       <Input
                         {...register("end_date")}
@@ -196,7 +196,7 @@ export default function ActivityFormPage() {
                           {errors.end_date.message}
                         </p>
                       )}
-                    </div>
+                    </div> */}
                     <div className="space-y-2">
                       <Label htmlFor="launch_date">Launch Date</Label>
                       <Input
