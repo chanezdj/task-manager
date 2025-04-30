@@ -26,7 +26,7 @@ export function useUserAction() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletedUser, setDeletedUser] = useState<User | null>(null);
   const [allServices, setAllServices] = useState<Service[]>([]);
-  const [selectedService,setserviceSelected]= useState();
+  const [selectedService, setserviceSelected] = useState();
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
@@ -41,7 +41,7 @@ export function useUserAction() {
     service: true,
     roles: true,
   });
-  const { permissions,user, loadingp } = useAuth();
+  const { permissions, user, loadingp } = useAuth();
   const canEdit =
     !loadingp &&
     (permissions.includes("edit-user") ||
@@ -58,27 +58,28 @@ export function useUserAction() {
   const handleViewUser = (userId: string) => {
     router.push(`/users/show/${userId}`);
   };
-   useEffect(() => {
-       if (user && user.service.id) {
-         setserviceSelected (user.service.id);
-      
-       }
-     }, [user]);
-   
+  useEffect(() => {
+    if (user && user.service.id) {
+      setserviceSelected(user.service.id);
+    }
+  }, [user]);
+
   const router = useRouter();
 
   useEffect(() => {
     async function fetchUsers() {
       setLoading(true);
-      const [ServicesRes,result] =
-                await Promise.all([
-                  listServiceAction(),
-                  listUsersAction(currentPage, perPage),
-                ]);
-                
+      //console.log("selected ", selectedService);
+      const [ServicesRes, result] = await Promise.all([
+        listServiceAction(),
+        listUsersAction(currentPage, perPage, {
+          service_id: selectedService,
+        }),
+      ]);
+
       const ServicesData = ServicesRes.data.data;
       setAllServices(ServicesData);
-      
+
       if (result.success && Array.isArray(result.data.data)) {
         setUsers(result.data.data);
         setFilteredUsers(result.data.data);
@@ -90,7 +91,7 @@ export function useUserAction() {
       setLoading(false);
     }
     fetchUsers();
-  }, [currentPage, perPage]);
+  }, [currentPage, perPage, selectedService]);
 
   // Filter users based on search
   useEffect(() => {
@@ -214,10 +215,6 @@ export function useUpdateUser() {
         const userData = userRes.data.data;
 
         const rolesData = rolesRes.data.data;
-       
-
-
-
 
         // Récupérer les anciennes valeurs
         setValue("firstname", userData.firstname);

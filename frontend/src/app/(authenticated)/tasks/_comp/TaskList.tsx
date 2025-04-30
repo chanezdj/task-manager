@@ -76,9 +76,9 @@ export default function TasksTable() {
     canCreate,
     showActionsColumn,
     handleViewTask,
-    selectedService,
+
     perPage,
-    setserviceSelected,
+
     setPerPage,
     currentPage,
     totalPages,
@@ -158,7 +158,7 @@ export default function TasksTable() {
             <Filter className="w-4 h-4" />
             {showFilters ? "Hide Filters" : "Show Filters"}
           </Button>
-           
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="h-9">
@@ -303,20 +303,18 @@ export default function TasksTable() {
               />
             </div>
             <div className="space-y-1">
-            <SelectComponent
-                        options={allServices.map((service) => ({
-                          value: service.id,
-                          label: service.name,
-                        }))}
-                        value={selectedService || null}
-                        onChange={(value) => setserviceSelected(value)}
-                        placeholder="Select service"
-                        isSearchable
-                        className="h-10 text-sm"
-                      />
-                      </div>
-           
-             
+              <SelectComponent
+                options={allServices.map((service) => ({
+                  value: service.id,
+                  label: service.name,
+                }))}
+                value={filtersDraft.service_id || null}
+                onChange={(value) => handleFilterChange("service_id", value)}
+                placeholder="Select service"
+                isSearchable
+                className="h-10 text-sm"
+              />
+            </div>
           </div>
         </div>
       )}

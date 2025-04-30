@@ -34,6 +34,12 @@ class TaskController extends Controller
         // if ($request->filled('year') ) {
         //     $query->whereYear('start_date', $request->year);
         // }
+        if ($request->filled('service_id')) {
+            $query->whereHas('activity', function ($q) use ($request) {
+                $q->where('service_id', $request->service_id);
+            });
+        }
+        
 
        
         if ($request->filled('activity_title')) {

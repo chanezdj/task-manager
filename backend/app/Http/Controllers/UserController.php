@@ -20,20 +20,26 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
         $perPage = $request->input('per_page', 5); 
+    
+        $query = User::with('service', 'roles');
+    
         if ($user->hasPermission('view-user')) {
-            // L'utilisateur peut voir tous les utilisateurs
-            $users = User::with('service', 'roles')->paginate($perPage);
+            // Si un filtre par service est fourni, on l’applique
+            if ($request->filled('service_id')) {
+                $query->where('service_id', $request->service_id);
+            }
         } elseif ($user->hasPermission('view-my-users')) {
-            // L'utilisateur ne peut voir que les utilisateurs de son service
-            $users = User::where('service_id', $user->service_id)->with('service', 'roles')->paginate($perPage);
+            // Ne montrer que les utilisateurs du même service que celui de l'utilisateur connecté
+            $query->where('service_id', $user->service_id);
         } else {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
-
+    
+        $users = $query->paginate($perPage);
         return UserResource::collection($users);
     }
+    
 
     /**
      * Afficher un utilisateur spécifique.

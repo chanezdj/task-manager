@@ -21,7 +21,7 @@ export function useActivityList(typeFilter?: string) {
   const pathname = usePathname();
   const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
   const [allServices, setAllServices] = useState<Service[]>([]);
-  //const [selectedService,setserviceSelected]= useState();
+
   const [allStatus, setAllStatus] = useState<Service[]>([]);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +75,6 @@ export function useActivityList(typeFilter?: string) {
   });
   useEffect(() => {
     if (user && user.service.id) {
-      //setserviceSelected (user.service.id);
       setFiltersDraft((prev) => ({
         ...prev,
         service_id: user.service.id,

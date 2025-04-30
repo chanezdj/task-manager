@@ -13,11 +13,9 @@ import {
   Edit,
   Trash,
   Plus,
-  Eye,
   LoaderIcon,
   Gauge,
   Filter,
-  Download,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -50,7 +48,6 @@ import ExportButton from "@/components/export";
 
 export default function ActivityList() {
   const {
-    activities,
     loading,
     error,
     allServices,
@@ -69,8 +66,7 @@ export default function ActivityList() {
     setActivityToDelete,
     visibleColumns,
     setVisibleColumns,
-    search,
-    setSearch,
+
     canCreate,
     canDelete,
     canEdit,
@@ -86,7 +82,7 @@ export default function ActivityList() {
     setShowFilters,
     applyFilters,
     perPage,
-    filters,
+
     setPerPage,
   } = useActivityList();
 

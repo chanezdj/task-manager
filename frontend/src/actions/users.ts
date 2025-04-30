@@ -3,9 +3,10 @@
 import { UserApi } from "@/api/endPoints/users";
 import { redirect } from "next/navigation";
 
-export async function listUsersAction(page = 1, perPage = 10) {
+export async function listUsersAction(page = 1, perPage = 10, filters = {}) {
   try {
-    const response = await UserApi.list(page, perPage);
+    console.log("selectd ", filters);
+    const response = await UserApi.list(page, perPage, filters);
 
     return { success: true, data: response.data };
   } catch (error) {

@@ -21,27 +21,17 @@ import { listActivitiesAction } from "@/actions/activities";
 
 import { TaskData, taskSchema } from "./model";
 import { useAuth } from "@/context/AuthContext";
-import next from "next";
 
 import { listTypeActivities } from "@/actions/typeActivities";
-import { set } from "date-fns";
+
 import { listServiceAction } from "@/actions/services";
 
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
-  function useDebouncedValue<T>(value: T, delay: number): T {
-    const [debouncedValue, setDebouncedValue] = useState(value);
 
-    useEffect(() => {
-      const timeout = setTimeout(() => setDebouncedValue(value), delay);
-      return () => clearTimeout(timeout);
-    }, [value, delay]);
-
-    return debouncedValue;
-  }
   const router = useRouter();
-  const [search, setSearch] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
@@ -51,14 +41,14 @@ export function useTaskAction() {
   const [totalPages, setTotalPages] = useState(1);
   const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
   const [allUsers, setAllUsers] = useState<Service[]>([]);
-   const [allServices, setAllServices] = useState<Service[]>([]);
-    const [selectedService,setserviceSelected]= useState();
+  const [allServices, setAllServices] = useState<Service[]>([]);
+
   const [allStatus, setAllStatus] = useState<Service[]>([]);
   const [allChannels, setAllChannels] = useState<Service[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-    const {user } = useAuth();
+  const { user } = useAuth();
   const [visibleColumns, setVisibleColumns] = useState({
     title: true,
     description: true,
@@ -99,10 +89,6 @@ export function useTaskAction() {
   const canCreate = !loadingp && permissions.includes("create-task");
   const showActionsColumn = canDelete || canEdit;
 
-  // const selectedService = watch("service_id");
-  // const selectedActivityType = watch("type_activity_id");
-  // const selectedStatus = watch("status_id");
-
   const handleUpdateTask = (taskId: string) => {
     router.push(`/tasks/update/${taskId}`);
   };
@@ -128,26 +114,38 @@ export function useTaskAction() {
   };
   useEffect(() => {
     if (user && user.service.id) {
-      setserviceSelected (user.service.id);
-   
+      setFiltersDraft((prev) => ({
+        ...prev,
+        service_id: user.service.id,
+      }));
+      setFilters((prev) => ({
+        ...prev,
+        service_id: user.service.id,
+      }));
     }
   }, [user]);
 
   useEffect(() => {
     async function fetchTasks() {
       setLoading(true);
-      //console.log("filtre par ", filters);
-      const [UsersRes, activityTypeRes, statusesRes, channelRes, result, ServicesRes] =
-        await Promise.all([
-          listUsersAction(),
-          listTypeActivities(),
-          listStatusAction(),
-          listChannelAction(),
-          
-          listTaskAction(filters, undefined, currentPage, perPage),
-          listServiceAction(),
-        ]);
-                    
+      // console.log("filtre par ", filters);
+      const [
+        UsersRes,
+        activityTypeRes,
+        statusesRes,
+        channelRes,
+        result,
+        ServicesRes,
+      ] = await Promise.all([
+        listUsersAction(),
+        listTypeActivities(),
+        listStatusAction(),
+        listChannelAction(),
+
+        listTaskAction(filters, undefined, currentPage, perPage),
+        listServiceAction(),
+      ]);
+
       const ServicesData = ServicesRes.data.data;
       setAllServices(ServicesData);
       const UsersData = UsersRes.data.data;
@@ -184,27 +182,6 @@ export function useTaskAction() {
     }
   };
 
-  // Filter users based on search
-  useEffect(() => {
-    if (!search) {
-      setFilteredTasks(tasks);
-    } else {
-      const lowercasedSearch = search.toLowerCase();
-      setFilteredTasks(
-        tasks.filter(
-          (task) =>
-            task.activity.title.toLowerCase().includes(lowercasedSearch) ||
-            task.user.lastname.toLowerCase().includes(lowercasedSearch) ||
-            task.user.firstname.toLowerCase().includes(lowercasedSearch) ||
-            task.title.toLowerCase().includes(lowercasedSearch) ||
-            task.status.name.toLowerCase().includes(lowercasedSearch) ||
-            task.activity.type_activity.name
-              .toLowerCase()
-              .includes(lowercasedSearch)
-        )
-      );
-    }
-  }, [search, tasks]);
   const handleDeleteTask = async (taskId: string) => {
     setLoading(true);
     const result = await deleteTaskAction(taskId);
@@ -226,7 +203,7 @@ export function useTaskAction() {
   return {
     tasks,
     filteredTasks,
-    setserviceSelected,
+
     loading,
     allUsers,
     allStatus,
@@ -236,7 +213,7 @@ export function useTaskAction() {
     allChannels,
     showFilters,
     allServices,
-    selectedService,
+
     setShowFilters,
     setVisibleColumns,
     handleUpdateTask,
@@ -306,7 +283,7 @@ export function useUpdateTask() {
       mandays: 0,
     },
   });
-  
+
   const selectedChannels = watch("channels");
   const selectedStatus = watch("status_id");
   const selectedPriority = watch("priority_id");
@@ -322,7 +299,6 @@ export function useUpdateTask() {
             listStatusAction(),
             listPriorityAction(),
             listUsersAction(),
-          
           ]);
 
         const channelData = channelsRes.data;
