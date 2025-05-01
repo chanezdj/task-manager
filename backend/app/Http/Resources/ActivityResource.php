@@ -33,8 +33,8 @@ class ActivityResource extends JsonResource
                 'color' => $this->status->color,
             ]),
             'type_activity' => new TypeActivityResource($this->whenLoaded('typeActivity')), 
-            'created_at' => Carbon::parse($this->created_at)->format('Y-m-d \T\i\m\e H:i:s'),
-            'updated_at' => Carbon::parse($this->updated_at)->format('Y-m-d \T\i\m\e H:i:s'),
+            'created_at' => Carbon::parse($this->created_at)->format('Y-m-d'),
+            'updated_at' => Carbon::parse($this->updated_at)->format('Y-m-d'),
         ];
         }
 }

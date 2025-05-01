@@ -63,20 +63,6 @@ export default function DetailsTasks({ activityId }) {
   } = useTasks(activityId);
   const { user, loadingp } = useAuth();
 
-  // Fonction pour obtenir une couleur aléatoire basée sur le nom du channel
-  const getChannelColor = (channelName) => {
-    const colors = [
-      "bg-blue-100 text-blue-800",
-      "bg-green-100 text-green-800",
-      "bg-purple-100 text-purple-800",
-      "bg-yellow-100 text-yellow-800",
-      "bg-pink-100 text-pink-800",
-      "bg-indigo-100 text-indigo-800",
-    ];
-    const index = channelName.length % colors.length;
-    return colors[index];
-  };
-
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-4">
@@ -177,9 +163,7 @@ export default function DetailsTasks({ activityId }) {
                           <Badge
                             key={channel.id}
                             variant="outline"
-                            className={`${getChannelColor(
-                              channel.name
-                            )} text-xs py-0.5 px-2 rounded-full capitalize`}
+                            className={`bg-pink-100 text-pink-800`}
                           >
                             {channel.name}
                           </Badge>

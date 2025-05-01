@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import GanttChart from "@/app/(authenticated)/myactivities/_comp/Ganttask";
 
 import { useTasks } from "../../view-model";
-import { Loader2 } from "lucide-react";
+import { LoaderIcon } from "lucide-react";
 
 export default function ActivityTasksPage() {
   const params = useParams();
@@ -13,7 +13,7 @@ export default function ActivityTasksPage() {
   if (loading || !dataFetched) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
-        <Loader2 className="animate-spin w-6 h-6 text-gray-600" />
+        <LoaderIcon className="animate-spin w-6 h-6 text-gray-600" />
         <span className="ml-2">Loading...</span>
       </div>
     );
