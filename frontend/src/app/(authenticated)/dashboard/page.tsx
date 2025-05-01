@@ -9,6 +9,7 @@ import TypeWeightChart from "@/app/(authenticated)/dashboard/_comp/ByTypeWeight"
 import { LoaderIcon } from "lucide-react";
 import { Select, SelectItem } from "@/components/ui/select";
 import SelectComponent from "@/components/Selectcomponents";
+import ExportPDFButton from "./_comp/exportdashboard";
 
 export default function DashboardPage() {
   const {
@@ -51,6 +52,9 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap gap-4 items-center">
+        <div className="flex justify-end">
+    <ExportPDFButton />
+  </div>
           <SelectComponent
             options={allServices.map((service) => ({
               value: service.id,
@@ -76,7 +80,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* Main Dashboard Grid */}
+      <div id="dashboard-to-export">
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
         {/* Full-width Timeline */}
         <section className="xl:col-span-3 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
@@ -143,11 +147,11 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        {/* Bottom Section */}
-        <section className="xl:col-span-3 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+        
+        <section  id="activity-analysis" className="xl:col-span-3 bg-white p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
           <div className="mb-5 pb-3 border-b border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900">
-              Activity Analysis
+              Program Analysis
             </h2>
           </div>
           <div className="h-[450px]">
@@ -165,6 +169,7 @@ export default function DashboardPage() {
             )}
           </div>
         </section>
+      </div>
       </div>
     </div>
   );
