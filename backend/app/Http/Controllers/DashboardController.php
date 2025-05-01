@@ -16,12 +16,15 @@ class DashboardController extends Controller
     public function srByMonth(Request $request)
     {
         $year = $request->input('year', now()->year);
+        $serviceId = $request->input('service_id');
     
         $data = Activity::selectRaw('EXTRACT(MONTH FROM start_date) as month, COUNT(*) as total')
             ->whereHas('typeActivity', function ($q) {
                 $q->where('name', 'SR');
             })
             ->whereYear('start_date', $year)
+            ->when($serviceId, fn($q) => $q->where('service_id', $serviceId))
+
             ->groupByRaw('EXTRACT(MONTH FROM start_date)')
             ->orderBy('month')
             ->get();
@@ -36,11 +39,13 @@ class DashboardController extends Controller
     public function srByWeight(Request $request)
     {
         $year = $request->input('year', now()->year);
+        $serviceId=$request->input('service_id');
         $data = Activity::selectRaw('weight_id, COUNT(*) as total, SUM(mandays) as total_mandays')
             ->whereHas('typeActivity', function ($q) {
                 $q->where('name', 'SR');
             })
             ->whereYear('start_date', $year)
+            ->when($serviceId, fn($q) => $q->where('service_id', $serviceId))
             ->groupBy('weight_id')
             ->with('weight') // pour récupérer les noms dans le frontend
             ->get()
@@ -55,13 +60,19 @@ class DashboardController extends Controller
 
         return response()->json($data);
     }
-    public function srByStatus(Request $request){
+
+
+
+    public function srByStatus(Request $request)
+    {
         $year =$request->input('year',now()->year);
+        $serviceId=$request->input('service_id');
         $data=Activity::selectRaw('status_id ,COUNT(*) as total')
         ->whereHas('typeActivity',function($q){
             $q->where('name','SR');
         })
         ->whereYear('start_date', $year)
+        ->when($serviceId, fn($q) => $q->where('service_id', $serviceId))
         ->groupBy('status_id')
         ->with('status') // pour récupérer les noms dans le frontend
         ->get()
@@ -73,83 +84,88 @@ class DashboardController extends Controller
             ];
         });
 
-    return response()->json($data);
-
-
-
+        return response()->json($data);
     }
 
     /**
      * 3. SRs par canal (channels) — via tâches associées aux activités
      */
     public function srByChannel(Request $request)
-{
-    $year = $request->input('year', now()->year);
+    {
+        $year = $request->input('year', now()->year);
+        $serviceId=$request->input('service_id');
 
-    // SRs avec canal
-    $withChannel = DB::table('activities')
-        ->join('tasks', 'activities.id', '=', 'tasks.activity_id')
-        ->join('channel_task', 'tasks.id', '=', 'channel_task.task_id')
-        ->join('channels', 'channel_task.channel_id', '=', 'channels.id')
-        ->join('type_activities', 'activities.type_activity_id', '=', 'type_activities.id')
-        ->where('type_activities.name', 'SR')
-        ->whereYear('activities.start_date', $year)
-        ->select('channels.name as channel', DB::raw('COUNT(DISTINCT tasks.id) as total'))
-        ->groupBy('channels.name');
+        // SRs avec canal
+        $withChannel = DB::table('activities')
+            ->join('tasks', 'activities.id', '=', 'tasks.activity_id')
+            ->join('channel_task', 'tasks.id', '=', 'channel_task.task_id')
+            ->join('channels', 'channel_task.channel_id', '=', 'channels.id')
+            ->join('type_activities', 'activities.type_activity_id', '=', 'type_activities.id')
+            ->where('type_activities.name', 'SR')
+            ->whereYear('activities.start_date', $year)
+            ->select('channels.name as channel', DB::raw('COUNT(DISTINCT tasks.id) as total'))
+            ->groupBy('channels.name');
 
-    // SRs sans canal
-    $withoutChannel = DB::table('activities')
-        ->join('type_activities', 'activities.type_activity_id', '=', 'type_activities.id')
-        ->leftJoin('tasks', 'activities.id', '=', 'tasks.activity_id')
-        ->leftJoin('channel_task', 'tasks.id', '=', 'channel_task.task_id')
-        ->where('type_activities.name', 'SR')
-        ->whereYear('activities.start_date', $year)
-        ->whereNull('channel_task.channel_id')
-        ->select(DB::raw("'without' as channel"), DB::raw('COUNT(DISTINCT activities.id) as total'));
+        // SRs sans canal
+        $withoutChannel = DB::table('activities')
+            ->join('type_activities', 'activities.type_activity_id', '=', 'type_activities.id')
+            ->leftJoin('tasks', 'activities.id', '=', 'tasks.activity_id')
+            ->leftJoin('channel_task', 'tasks.id', '=', 'channel_task.task_id')
+            ->where('type_activities.name', 'SR')
+            ->whereYear('activities.start_date', $year)
+            ->whereNull('channel_task.channel_id')
+            ->select(DB::raw("'without' as channel"), DB::raw('COUNT(DISTINCT activities.id) as total'));
 
 
-    // Union des deux requêtes
-    $data = $withChannel->unionAll($withoutChannel)->get();
+            if ($serviceId) {
+                $withChannel->where('activities.service_id', $serviceId);
+                $withoutChannel->where('activities.service_id', $serviceId);
+            }
+            
+        // Union des deux requêtes
+        $data = $withChannel->unionAll($withoutChannel)->get();
 
-    return response()->json($data);
-}
-public function projectsByYear(Request $request)
-{
-    $year = $request->input('year'); // si pas fourni, retourne tous
-
-    $query = Activity::select('title', 'start_date', 'due_date', 'end_date', 'launch_date', 'status_id')
-        ->whereHas('typeActivity', function ($q) {
-            $q->where('name', 'project');
-        })
-        ->with('status'); // Joindre la table `status` pour récupérer le `name`
-
-    // Filtrer par année si précisé
-    if ($year) {
-        $query->whereYear('start_date', $year);
+        return response()->json($data);
     }
+    /**
+     * 3. by year  — via projects 
+     */
+    public function projectsByYear(Request $request)
+    {
+        $year = $request->input('year'); // si pas fourni, retourne tous
+        $serviceId=$request->input('service_id');
 
-    $projects = $query
-        ->orderBy('start_date')
-        ->get()
-        ->map(function ($item) {
+        $query = Activity::select('title', 'start_date', 'due_date', 'end_date', 'launch_date', 'status_id')
+            ->whereHas('typeActivity', function ($q) {
+                $q->where('name', 'project');
+            })
+            ->with('status')
+            ->whereYear('start_date', $year)
+            ->when($serviceId, fn($q) => $q->where('service_id', $serviceId));
+      
 
-           
+        $projects = $query
+            ->orderBy('start_date')
+            ->get()
+            ->map(function ($item) {
 
-            return [
-                'id' => $item->id,
-                'name' => $item->title,
-                'start' => $item->start_date,
-                'due_date' => $item->due_date,
-                'end_date' => $item->end_date,
-                'launch_date' => $item->launch_date,
-                'status' => $item->status->name, // Récupère le `name` du status
-                'color'=>$item->status->color,
-                'year' => Carbon::parse($item->start_date)->format('Y'),
-            ];
-        });
+            
 
-    return response()->json($projects);
-}
+                return [
+                    'id' => $item->id,
+                    'name' => $item->title,
+                    'start' => $item->start_date,
+                    'due_date' => $item->due_date,
+                    'end_date' => $item->end_date,
+                    'launch_date' => $item->launch_date,
+                    'status' => $item->status->name, // Récupère le `name` du status
+                    'color'=>$item->status->color,
+                    'year' => Carbon::parse($item->start_date)->format('Y'),
+                ];
+            });
+
+        return response()->json($projects);
+    }
 
     public function activitiesByTypeAndWeight(Request $request)
     {
@@ -159,6 +175,7 @@ public function projectsByYear(Request $request)
         // Récupère l'ID de l'utilisateur à partir de la requête, si présent
         $userId = $request->input('user_id');
 
+        $serviceId=$request->input('service_id');
         // Récupérer tous les poids existants
         $weights = Weight::all()->keyBy('name'); // On garde toutes les infos de poids, clé = name
 
@@ -176,7 +193,8 @@ public function projectsByYear(Request $request)
             ->join('type_activities as ta', 'activities.type_activity_id', '=', 'ta.id')
             ->join('weights', 'activities.weight_id', '=', 'weights.id')
             ->join('tasks', 'activities.id', '=', 'tasks.activity_id')
-           ->whereYear('activities.start_date', $year) // Filtrage par année
+           ->whereYear('activities.start_date', $year)
+           ->when($serviceId, fn($q) => $q->where('service_id', $serviceId)) // Filtrage par année
             ->when($userId, function ($query) use ($userId) {
                 $query->where('tasks.user_id', $userId); // Filtrage par utilisateur si user_id est présent
             })

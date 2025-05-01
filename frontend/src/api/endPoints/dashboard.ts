@@ -11,33 +11,52 @@ export const DASHBOARD_ENDPOINTS = {
 };
 
 export const DashboardApi = {
-  srByMonth: (year?: number) =>
+  srByMonth: (year?: number, service_id?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.srByMonth, {
-      params: year ? { year } : {},
+      params: {
+        ...(year && { year }),
+        ...(service_id && { service_id }),
+      },
     }),
 
-  srByWeight: (year?: number) =>
+  srByWeight: (year?: number, service_id?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.srByWeight, {
-      params: year ? { year } : {},
-    }),
-  srByStatus: (year?: number) =>
-    axiosClient.get(DASHBOARD_ENDPOINTS.srByStatus, {
-      params: year ? { year } : {},
+      params: {
+        ...(year && { year }),
+        ...(service_id && { service_id }),
+      },
     }),
 
-  srByChannel: (year?: number) =>
+  srByStatus: (year?: number, service_id?: number) =>
+    axiosClient.get(DASHBOARD_ENDPOINTS.srByStatus, {
+      params: {
+        ...(year && { year }),
+        ...(service_id && { service_id }),
+      },
+    }),
+
+  srByChannel: (year?: number, service_id?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.srByChannel, {
-      params: year ? { year } : {},
+      params: {
+        ...(year && { year }),
+        ...(service_id && { service_id }),
+      },
     }),
-  projectByYear: (year?: number) =>
+
+  projectByYear: (year?: number, service_id?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.ProjectsByYear, {
-      params: year ? { year } : {},
+      params: {
+        ...(year && { year }),
+        ...(service_id && { service_id }),
+      },
     }),
-  AllByUser: (year?: number, user_id?: number) =>
+
+  AllByUser: (year?: number, user_id?: number, service_id?: number) =>
     axiosClient.get(DASHBOARD_ENDPOINTS.AllByUser, {
       params: {
         ...(year && { year }),
         ...(user_id && { user_id }),
+        ...(service_id && { service_id }),
       },
     }),
 };

@@ -23,20 +23,23 @@ export function useDashboard() {
   const [projectByYear, setProjectByYear] = useState([]);
   const [loading, setLoading] = useState(true);
   const [allServices, setAllServices] = useState<Service[]>([]);
-  const {user } = useAuth();
-  const [selectedService,setserviceSelected]= useState();
+  const { user } = useAuth();
+  const [selectedService, setserviceSelected] = useState<number | undefined>(
+    undefined
+  );
+
   const [year, setYear] = useState(new Date().getFullYear());
   const [users, setUsers] = useState<User[]>([]);
 
   const [loadingByUser, setLoadingByUser] = useState(false);
   useEffect(() => {
     if (user && user.service.id) {
-      setserviceSelected (user.service.id);
-   
+      setserviceSelected(user.service.id);
     }
   }, [user]);
 
   useEffect(() => {
+    if (selectedService === undefined) return;
     async function fetchData() {
       try {
         setLoading(true);
@@ -48,16 +51,15 @@ export function useDashboard() {
           projectRes,
           //typeWeightRes,
           usersRes,
-          ServicesRes
-
+          ServicesRes,
         ] = await Promise.all([
-          getSRByMonthAction(year),
-          getSRByWeightAction(year),
-          getSRByChannelAction(year),
-          getSRByStatus(year),
-          getProjectByYearAction(year),
+          getSRByMonthAction(year, selectedService),
+          getSRByWeightAction(year, selectedService),
+          getSRByChannelAction(year, selectedService),
+          getSRByStatus(year, selectedService),
+          getProjectByYearAction(year, selectedService),
           // AllByUserAction(year, userId),
-          
+
           listUsersAction(),
           listServiceAction(),
         ]);
@@ -119,13 +121,13 @@ export function useDashboard() {
 
     fetchData();
     console.log(userId);
-  }, [year]);
+  }, [year, selectedService]);
 
   useEffect(() => {
     async function fetchByTypeWeight() {
       try {
         setLoadingByUser(true);
-        const res = await AllByUserAction(year, userId); // 👈 seule action ciblée
+        const res = await AllByUserAction(year, userId, selectedService); // 👈 seule action ciblée
 
         if (res.success) {
           setByTypeWeight(res.data);
@@ -138,7 +140,7 @@ export function useDashboard() {
     }
 
     fetchByTypeWeight();
-  }, [userId, year]); // ✅ met à jour uniquement quand l'user ou l'année change
+  }, [userId, year, selectedService]); // ✅ met à jour uniquement quand l'user ou l'année change
 
   return {
     srByMonth,
