@@ -80,7 +80,7 @@ const TypeWeightChart: React.FC<TypeWeightChartProps> = ({
         <button
           onClick={() => onUserChange(null)}
           className={`px-3 py-1 rounded ${
-            selectedUserId === null ? "bg-red-600 text-white" : "bg-gray-200"
+            selectedUserId === null ? "bg-red-600 text-white" : "bg-gray-200 dark:bg-gray-700 dark:text-white"
           }`}
         >
           All users
@@ -93,7 +93,7 @@ const TypeWeightChart: React.FC<TypeWeightChartProps> = ({
               className={`px-3 py-1 rounded ${
                 selectedUserId === user.id
                   ? "bg-red-600 text-white"
-                  : "bg-gray-200"
+                  : "bg-gray-200 dark:bg-gray-700 dark:text-white"
               }`}
             >
               {user.firstname} {user.lastname}

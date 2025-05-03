@@ -330,12 +330,12 @@ export default function TasksTable() {
               <TableRow>
                 {visibleColumns.type_activity && (
                   <TableHead className="font-bold text-gray-600 text-xs">
-                    Type Activity
+                    Type Program
                   </TableHead>
                 )}
                 {visibleColumns.activity && (
                   <TableHead className="font-bold text-gray-600 text-xs">
-                    Activity
+                    Program
                   </TableHead>
                 )}
                 {visibleColumns.user && (

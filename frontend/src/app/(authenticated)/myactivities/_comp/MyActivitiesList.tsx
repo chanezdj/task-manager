@@ -73,9 +73,11 @@ export default function MyActivitiesList({
             {title}
           </h1>
           <p className="text-muted-foreground">
-            {activities?.length || 0}{" "}
-            {activities?.length === 1 ? "activity" : "activities"} found
-          </p>
+  {activities?.length === 0
+    ? "Not found"
+    : `${activities?.length} ${activities?.[0]?.type_activity?.name}${activities?.length > 1 ? 's' : ''} found`}
+</p>
+
         </div>
 
         <div className="flex items-center gap-2 mt-2 sm:mt-0">

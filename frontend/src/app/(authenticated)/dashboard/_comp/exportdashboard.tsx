@@ -2,6 +2,7 @@
 
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
+import { Download } from "lucide-react";
 
 export default function ExportPDFButton() {
   const exportToPDF = async () => {
@@ -42,10 +43,12 @@ export default function ExportPDFButton() {
 
   return (
     <button
-      onClick={exportToPDF}
-      className="px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition"
-    >
-      Export
-    </button>
+    onClick={exportToPDF}
+    className="flex items-center justify-center gap-2 px-4 dark:text-gray-900 py-2 w-28 bg-gray-300 text-gary rounded hover:bg-gray-700 transition"
+  >
+    <Download className="h-4 w-4" />
+    <span className="text-sm font-medium">Export</span>
+  </button>
+  
   );
 }
