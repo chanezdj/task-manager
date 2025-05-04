@@ -385,7 +385,7 @@ export default function RoleList() {
           <DialogContent>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete the role "{deletedRole?.name}"?
+              Are you sure you want to delete the role {deletedRole?.name}?
               This action cannot be undone.
             </DialogDescription>
             <DialogFooter>
@@ -406,7 +406,7 @@ export default function RoleList() {
           <DialogContent>
             <DialogTitle>Success</DialogTitle>
             <DialogDescription>
-              The role "{deletedRole?.name}" has been successfully deleted.
+              The role {deletedRole?.name} has been successfully deleted.
             </DialogDescription>
             <DialogFooter>
               <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>
