@@ -121,7 +121,7 @@ export default function ActivityList() {
     <div className="p-6 w-full">
       {/* En-tête */}
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-gray-800">All Programs</h1>
+        <h1 className="text-2xl font-bold text-gray-800">All Activities</h1>
         <div className="flex items-center gap-2">
           {canCreate && (
             <Button
@@ -130,7 +130,7 @@ export default function ActivityList() {
               className="bg-black text-white hover:bg-gray-800 border border-gray-300 h-9"
             >
               <Plus className="w-4 h-4 mr-2" />
-              New Program
+              New Activity
             </Button>
           )}
           <ExportButton
@@ -333,7 +333,7 @@ export default function ActivityList() {
                   )}
                   {visibleColumns.TypeActivityId && (
                     <TableHead className="font-bold text-gray-600 text-xs">
-                      Type Program
+                      Type Activity
                     </TableHead>
                   )}
                   {visibleColumns.Description && (
@@ -552,7 +552,7 @@ export default function ActivityList() {
         <DialogContent>
           <DialogTitle>Confirm Deletion</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this program ? This action cannot be
+            Are you sure you want to delete this activity ? This action cannot be
             undone.
           </DialogDescription>
           <DialogFooter>
@@ -582,7 +582,7 @@ export default function ActivityList() {
         <DialogContent>
           <DialogTitle>Success</DialogTitle>
           <DialogDescription>
-            The program was deleted successfully.
+            The activity was deleted successfully.
           </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>

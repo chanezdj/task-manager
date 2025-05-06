@@ -76,7 +76,7 @@ export default function TasksTable() {
     canCreate,
     showActionsColumn,
     handleViewTask,
-
+    selectedService,
     perPage,
 
     setPerPage,
@@ -303,17 +303,17 @@ export default function TasksTable() {
               />
             </div>
             <div className="space-y-1">
-              <SelectComponent
-                options={allServices.map((service) => ({
-                  value: service.id,
-                  label: service.name,
-                }))}
-                value={filtersDraft.service_id || null}
-                onChange={(value) => handleFilterChange("service_id", value)}
-                placeholder="Select service"
-                isSearchable
-                className="h-10 text-sm"
-              />
+            <SelectComponent
+      options={allServices.map((service) => ({
+        value: service.id,
+        label: service.name,
+      }))}
+      value={selectedService || null}
+      onChange={(value) => setserviceSelected(value)}
+      placeholder="Select service"
+      isSearchable
+      className="h-10 text-sm"
+    />
             </div>
           </div>
         </div>
@@ -330,12 +330,12 @@ export default function TasksTable() {
               <TableRow>
                 {visibleColumns.type_activity && (
                   <TableHead className="font-bold text-gray-600 text-xs">
-                    Type Program
+                    Type Activity
                   </TableHead>
                 )}
                 {visibleColumns.activity && (
                   <TableHead className="font-bold text-gray-600 text-xs">
-                    Program
+                   Activity
                   </TableHead>
                 )}
                 {visibleColumns.user && (
@@ -371,6 +371,12 @@ export default function TasksTable() {
                 {visibleColumns.status && (
                   <TableHead className="font-bold text-gray-600 text-xs">
                     Status
+                  </TableHead>
+                )}
+                   
+                {visibleColumns.status && (
+                  <TableHead className="font-bold text-gray-600 text-xs">
+                    Priority
                   </TableHead>
                 )}
                 {visibleColumns.channels && (
@@ -468,6 +474,9 @@ export default function TasksTable() {
                         {task.status?.name ?? "-"}
                       </span>
                     </TableCell>
+                  )}
+                   {visibleColumns.due_date && (
+                    <TableCell className="text-sm">{task.priority.name}</TableCell>
                   )}
                   {visibleColumns.channels && (
                     <TableCell>

@@ -49,7 +49,7 @@ export default function CommentList({ activityId }) {
   return (
     <div className="mt-0 ml-0 mr-0 p-6 bg-white dark:bg-gray-900 shadow-md rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col h-[600px]">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 text-center uppercase tracking-wide">
-        {comments.length > 0 ? comments[0].activity.title : "Program"}{" "}
+        {comments.length > 0 ? comments[0].activity.title : "Activity"}{" "}
         Repository
       </h2>
       {loadingp ? (
@@ -64,7 +64,7 @@ export default function CommentList({ activityId }) {
             )}
             {!loading && !error && comments.length === 0 && (
               <p className="text-gray-500 dark:text-gray-400">
-                No comments for this program.
+                No comments for this activity.
               </p>
             )}
 

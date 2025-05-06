@@ -49,17 +49,17 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
     {
       href: "/myactivities/mysrs",
       icon: <FileCheck2 size={20} />,
-      label: "SRs",
+      label: "Services-request",
     },
     {
       href: "/myactivities/myqtd",
       icon: <Workflow size={20} />,
-      label: "Daily Programs",
+      label: "Daily Activities",
     },
     {
       href: "/activities",
       icon: <CalendarCheck size={20} />,
-      label: "All Programs",
+      label: "All activities",
     },
     {
       href: "/users",

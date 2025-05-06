@@ -351,7 +351,7 @@ export function useUpdateTask() {
           setValue("due_date", taskData.due_date);
           setValue("end_date", taskData.end_date);
           setValue("status_id", taskData.status.id);
-          //setValue("priority_id", taskData.priority.id);
+          setValue("priority_id", taskData.priority.id);
 
           setValue("progress", taskData.progress);
           setValue("mandays", taskData.mandays);

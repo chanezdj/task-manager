@@ -233,7 +233,7 @@ export default function TaskFormPage({
                   )}
                 </div>
 
-                {/*<div className="space-y-2">
+                <div className="space-y-2">
                     <Label htmlFor="priority_id">Priority*</Label>
                     <SelectComponent
                       options={allPriorities.map((p) => ({
@@ -251,7 +251,7 @@ export default function TaskFormPage({
                       className="w-full text-base"
                       error={errors.priority_id?.message}
                     />
-                  </div>*/}
+                  </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* End Date */}
