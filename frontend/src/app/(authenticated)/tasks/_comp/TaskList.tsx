@@ -76,7 +76,7 @@ export default function TasksTable() {
     canCreate,
     showActionsColumn,
     handleViewTask,
-    selectedService,
+
     perPage,
 
     setPerPage,
@@ -104,6 +104,7 @@ export default function TasksTable() {
     Status: task.status?.name ?? "",
     Progress: task.progress,
     Mandays: task.mandays,
+    Priority: task.priority?.name ?? "Unprioritized ",
 
     Actor: task.user?.firstname
       ? `${task.user.firstname} ${task.user.lastname}`
@@ -123,6 +124,7 @@ export default function TasksTable() {
     "Status",
     "Progress",
     "Mandays",
+    "Priority",
     "Channel",
     "Actor",
   ];
@@ -303,17 +305,17 @@ export default function TasksTable() {
               />
             </div>
             <div className="space-y-1">
-            <SelectComponent
-      options={allServices.map((service) => ({
-        value: service.id,
-        label: service.name,
-      }))}
-      value={selectedService || null}
-      onChange={(value) => setserviceSelected(value)}
-      placeholder="Select service"
-      isSearchable
-      className="h-10 text-sm"
-    />
+              <SelectComponent
+                options={allServices.map((service) => ({
+                  value: service.id,
+                  label: service.name,
+                }))}
+                value={filtersDraft.service_id || null}
+                onChange={(value) => handleFilterChange("service_id", value)}
+                placeholder="Select service"
+                isSearchable
+                className="h-10 text-sm"
+              />
             </div>
           </div>
         </div>
@@ -335,7 +337,7 @@ export default function TasksTable() {
                 )}
                 {visibleColumns.activity && (
                   <TableHead className="font-bold text-gray-600 text-xs">
-                   Activity
+                    Activity
                   </TableHead>
                 )}
                 {visibleColumns.user && (
@@ -373,8 +375,8 @@ export default function TasksTable() {
                     Status
                   </TableHead>
                 )}
-                   
-                {visibleColumns.status && (
+
+                {visibleColumns.priority && (
                   <TableHead className="font-bold text-gray-600 text-xs">
                     Priority
                   </TableHead>
@@ -419,7 +421,7 @@ export default function TasksTable() {
                     </TableCell>
                   )}
                   {visibleColumns.user && (
-                    <TableCell className="text-sm">
+                    <TableCell className="font-bold">
                       {task.user
                         ? `${task.user.firstname} ${task.user.lastname}`
                         : "Unassigned"}
@@ -475,16 +477,19 @@ export default function TasksTable() {
                       </span>
                     </TableCell>
                   )}
-                   {visibleColumns.due_date && (
-                    <TableCell className="text-sm">{task.priority.name}</TableCell>
+                  {visibleColumns.priority && (
+                    <TableCell className="text-sm">
+                      {task.priority?.name ?? "Unprioritized"}
+                    </TableCell>
                   )}
+
                   {visibleColumns.channels && (
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         {task.channels?.length > 0 ? (
                           task.channels.map((channel) => (
                             <Badge
-                              key={channel.id}
+                              key={`${task.id}-${channel.id}`}
                               variant="outline"
                               className="bg-pink-100 text-pink-800 text-xs py-0.5 px-2 rounded-full capitalize"
                             >
@@ -492,7 +497,7 @@ export default function TasksTable() {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <span className="text-gray-400">no channels</span>
                         )}
                       </div>
                     </TableCell>

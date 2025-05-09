@@ -55,7 +55,7 @@ export default function SRByChannelChart({ data = [] }: Props) {
         />
         <Bar
           dataKey="value"
-          fill="#10b981"
+          fill="#0edcd8"
           radius={[0, 8, 8, 0]}
           animationDuration={2000}
         >

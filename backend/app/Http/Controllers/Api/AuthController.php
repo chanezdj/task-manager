@@ -22,7 +22,7 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        Log::info("data",$request->all());
+       // Log::info("data",$request->all());
         $userData = $request->validated();
         
         $user = User::create($userData);

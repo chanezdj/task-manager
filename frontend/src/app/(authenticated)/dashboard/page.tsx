@@ -40,147 +40,147 @@ export default function DashboardPage() {
 
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
-   <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm py-5 border-b border-gray-300 dark:border-gray-700">
-  <div>
-    <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-      Program Analytics Dashboard
-    </h1>
-    <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-      program of year performance overview
-    </p>
-  </div>
+      <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm py-5 border-b border-gray-300 dark:border-gray-700">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+            Program Analytics Dashboard
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+            program of year performance overview
+          </p>
+        </div>
 
-  <div className="flex flex-col gap-2">
-    {/* Export en haut */}
-    <div className="flex justify-end">
-      <ExportPDFButton />
-    </div>
+        <div className="flex flex-col gap-2">
+          {/* Export en haut */}
+          <div className="flex justify-end">
+            <ExportPDFButton />
+          </div>
 
-    {/* Ligne horizontale : Select + Year */}
-    <div className="flex flex-wrap items-center gap-4">
-      <SelectComponent
-        options={allServices.map((service) => ({
-          value: service.id,
-          label: service.name,
-        }))}
-        value={selectedService || null}
-        onChange={(value) => setserviceSelected(value)}
-        placeholder="Select service"
-        isSearchable
-        className="h-10 text-sm"
-      />
+          {/* Ligne horizontale : Select + Year */}
+          <div className="flex flex-wrap items-center gap-4">
+            <SelectComponent
+              options={allServices.map((service) => ({
+                value: service.id,
+                label: service.name,
+              }))}
+              value={selectedService || null}
+              onChange={(value) => setserviceSelected(value)}
+              placeholder="Select service"
+              isSearchable
+              className="h-10 text-sm"
+            />
 
-      <div className="flex items-center gap-2">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-          Year:
-        </label>
-        <input
-          type="number"
-          value={year}
-          onChange={(e) => setYear(parseInt(e.target.value))}
-          className="w-28 px-3 py-2 border-2 border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
-          min={2000}
-          max={3000}
-        />
-      </div>
-    </div>
-  </div>
-</header>
-
-
-
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Year:
+              </label>
+              <input
+                type="number"
+                value={year}
+                onChange={(e) => setYear(parseInt(e.target.value))}
+                className="w-28 px-3 py-2 border-2 border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                min={2000}
+                max={3000}
+              />
+            </div>
+          </div>
+        </div>
+      </header>
 
       <div id="dashboard-to-export">
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-        {/* Full-width Timeline */}
-        <section className="xl:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-  <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
-    <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
-      <span className="bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-3 py-1.5 rounded-md text-sm font-medium">
-                TIMELINE
-              </span>
-              Project Evolution
-            </h2>
-          </div>
-          <div className="h-[400px]">
-            <ProjectTimelineChart data={projectByYear} />
-          </div>
-        </section>
-
-        {/* First Row: Monthly SR + Status */}
-        <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-  <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
-    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-
-                Monthly SR Development
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+          {/* Full-width Timeline */}
+          <section className="xl:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+            <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+                <span className="bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-3 py-1.5 rounded-md text-sm font-medium">
+                  TIMELINE
+                </span>
+                Project Evolution
               </h2>
             </div>
-            <div className="h-[350px]">
-              <SRByMonthChart data={srByMonth} />
+            <div className="h-[400px]">
+              {" "}
+              {/* Supprimer min-width ici */}
+              <ProjectTimelineChart data={projectByYear} />
             </div>
           </section>
 
-          <section className="md:col-span-1 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-  <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
-    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                SR Status Distribution
-              </h2>
-            </div>
-            <div className="h-[350px]">
-              <SRByStatusChart data={srByStatus} />
-            </div>
-          </section>
-        </div>
-
-        {/* Second Row: Channels + Weight */}
-        <div className="xl:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-        <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-  <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
-    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Communication Channels
-              </h2>
-            </div>
-            <div className="h-[300px]">
-              <SRByChannelChart data={srByChannel} />
-            </div>
-          </section>
-
-          <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-  <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
-    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                SR Weight Distribution
-              </h2>
-            </div>
-            <div className="h-[300px]">
-              <SRByWeightChart data={srByWeight} />
-            </div>
-          </section>
-        </div>
-
-        
-        <section id="activity-analysis" className="xl:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-  <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
-    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Programm Analysis
-            </h2>
-          </div>
-          <div className="h-[450px]">
-            {loadingByUser ? (
-              <div className="flex justify-center items-center h-full">
-                <LoaderIcon className="w-8 h-8 animate-spin text-emerald-600" />
+          {/* First Row: Monthly SR + Status */}
+          <div className="xl:col-span-5 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+              <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  Monthly SR Development
+                </h2>
               </div>
-            ) : (
-              <TypeWeightChart
-                data={byTypeWeight}
-                users={users}
-                selectedUserId={userId}
-                onUserChange={setUserId}
-              />
-            )}
+              <div className="h-[350px]">
+                <SRByMonthChart data={srByMonth} />
+              </div>
+            </section>
+
+            <section className="md:col-span-1 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+              <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  SR Status Distribution
+                </h2>
+              </div>
+              <div className="h-[350px]">
+                <SRByStatusChart data={srByStatus} />
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
+
+          {/* Second Row: Channels + Weight */}
+          <div className="xl:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+              <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  SR By Channels
+                </h2>
+              </div>
+              <div className="h-[300px]">
+                <SRByChannelChart data={srByChannel} />
+              </div>
+            </section>
+
+            <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+              <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  SR Weight Distribution
+                </h2>
+              </div>
+              <div className="h-[300px]">
+                <SRByWeightChart data={srByWeight} />
+              </div>
+            </section>
+          </div>
+
+          <section
+            id="activity-analysis"
+            className="xl:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
+          >
+            <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                Program Analysis
+              </h2>
+            </div>
+            <div className="h-[450px]">
+              {loadingByUser ? (
+                <div className="flex justify-center items-center h-full">
+                  <LoaderIcon className="w-8 h-8 animate-spin text-emerald-600" />
+                </div>
+              ) : (
+                <TypeWeightChart
+                  data={byTypeWeight}
+                  users={users}
+                  selectedUserId={userId}
+                  onUserChange={setUserId}
+                />
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

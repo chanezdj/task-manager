@@ -67,7 +67,7 @@ export default function SRByMonthChart({ data }: Props) {
         />
         <Bar
           dataKey="value"
-          fill="#6366f1"
+          fill="#007874"
           radius={[8, 8, 0, 0]}
           animationDuration={2000}
         >

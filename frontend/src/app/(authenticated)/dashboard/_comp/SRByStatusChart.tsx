@@ -49,7 +49,7 @@ export default function SRByStatusChart({ data }: Props) {
           data={data}
           cx="50%"
           cy="50%"
-          labelLine={true}
+          labelLine={false}
           label={renderCustomizedLabel}
           outerRadius={80}
           fill="#8884d8"
