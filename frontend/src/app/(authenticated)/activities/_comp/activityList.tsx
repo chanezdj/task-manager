@@ -66,10 +66,13 @@ export default function ActivityList() {
     setActivityToDelete,
     visibleColumns,
     setVisibleColumns,
-
+    canCreateOnly,
+    canEditOnly,
+    canDeleteOnly,
     canCreate,
     canDelete,
     canEdit,
+    actor_id,
     showActionsColumn,
     currentPage,
     totalPages,
@@ -82,6 +85,7 @@ export default function ActivityList() {
     setShowFilters,
     applyFilters,
     perPage,
+    showOnly,
 
     setPerPage,
   } = useActivityList();
@@ -123,7 +127,7 @@ export default function ActivityList() {
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-800">All Activities</h1>
         <div className="flex items-center gap-2">
-          {canCreate && (
+          {(canCreate || canCreateOnly) && (
             <Button
               onClick={handleCreateActivity}
               variant="outline"
@@ -381,7 +385,7 @@ export default function ActivityList() {
                       Service
                     </TableHead>
                   )}
-                  {showActionsColumn && (
+                  {(showActionsColumn || showOnly) && (
                     <TableHead className="text-right font-bold text-gray-600 text-xs">
                       Actions
                     </TableHead>
@@ -487,7 +491,8 @@ export default function ActivityList() {
                         {activity.service.name}
                       </TableCell>
                     )}
-                    {showActionsColumn && (
+                    {(showActionsColumn ||
+                      (showOnly && actor_id == activity.service.id)) && (
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -496,7 +501,9 @@ export default function ActivityList() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            {canEdit && (
+                            {(canEdit ||
+                              (canEditOnly &&
+                                actor_id == activity.service.id)) && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -508,7 +515,9 @@ export default function ActivityList() {
                                 Edit
                               </DropdownMenuItem>
                             )}
-                            {canDelete && (
+                            {(canDelete ||
+                              (canDeleteOnly &&
+                                actor_id == activity.service.id)) && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -552,8 +561,8 @@ export default function ActivityList() {
         <DialogContent>
           <DialogTitle>Confirm Deletion</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this activity ? This action cannot be
-            undone.
+            Are you sure you want to delete this activity ? This action cannot
+            be undone.
           </DialogDescription>
           <DialogFooter>
             <Button

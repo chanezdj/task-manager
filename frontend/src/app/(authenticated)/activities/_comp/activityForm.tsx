@@ -1,5 +1,8 @@
 import { useRouter } from "next/navigation";
-import { useActivityForm } from "@/app/(authenticated)/activities/view-model";
+import {
+  useActivityForm,
+  useActivityList,
+} from "@/app/(authenticated)/activities/view-model";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -24,6 +27,7 @@ export default function ActivityFormPage() {
     allStatus,
     selectedStatus,
   } = useActivityForm();
+  const { canCreateOnly, canEditOnly } = useActivityList();
 
   const router = useRouter();
 
@@ -162,6 +166,10 @@ export default function ActivityFormPage() {
                       menuPlacement="bottom"
                       className="w-full text-base"
                       error={errors.service_id?.message}
+                      isDisabled={
+                        (canEditOnly && isUpdate) ||
+                        (canCreateOnly && !isUpdate)
+                      }
                     />
                   </div>
 

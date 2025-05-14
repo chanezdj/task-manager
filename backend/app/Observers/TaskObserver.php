@@ -50,7 +50,9 @@ class TaskObserver
     
                 // Détermine le poids de l'activité en fonction des mandays
                 $weight = Weight::where('from', '<=', $totalMandays)->where('to', '>=', $totalMandays)->first();
-    
+                if (!$weight) {
+                    $weight = Weight::orderBy('to', 'desc')->first();
+                }
                 if ($weight) {
                     // Met à jour le weight_id de l'activité
                     $activity->weight_id = $weight->id;

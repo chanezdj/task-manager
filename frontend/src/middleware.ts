@@ -37,12 +37,18 @@ export async function middleware(request: NextRequest) {
     }
   }
   if (pathname.startsWith("/activities/update/")) {
-    if (!userPermissionsArray.includes("edit-activity")) {
+    if (
+      !userPermissionsArray.includes("edit-activity") &&
+      !userPermissionsArray.includes("edit-my-activity")
+    ) {
       return NextResponse.redirect(new URL("/errors/403", request.url));
     }
   }
   if (pathname.startsWith("/activities/create/")) {
-    if (!userPermissionsArray.includes("create-activity")) {
+    if (
+      !userPermissionsArray.includes("create-activity") &&
+      !userPermissionsArray.includes("create-my-activity")
+    ) {
       return NextResponse.redirect(new URL("/errors/403", request.url));
     }
   }

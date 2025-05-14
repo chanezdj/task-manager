@@ -40,8 +40,15 @@ export function useActivityList(typeFilter?: string) {
   const canEdit = !loadingp && permissions.includes("edit-activity");
   const canDelete = !loadingp && permissions.includes("delete-activity");
   const canCreate = !loadingp && permissions.includes("create-activity");
+  const actor_id = !loadingp && user.service_id;
+  const canCreateOnly =
+    !loadingp && !canCreate && permissions.includes("create-my-activity");
+  const canEditOnly =
+    !loadingp && !canEdit && permissions.includes("edit-my-activity");
+  const canDeleteOnly =
+    !loadingp && !canDelete && permissions.includes("delete-my-activity");
   const showActionsColumn = canDelete || canEdit;
-
+  const showOnly = canEditOnly || canDeleteOnly;
   const [visibleColumns, setVisibleColumns] = useState({
     ID: false,
     Title: true,
@@ -237,6 +244,7 @@ export function useActivityList(typeFilter?: string) {
     setActivityToDelete,
     filteredActivities,
     search,
+    actor_id,
     setSearch,
     openSuccessDialog,
     setOpenSuccessDialog,
@@ -246,8 +254,12 @@ export function useActivityList(typeFilter?: string) {
     setVisibleColumns,
     canEdit,
     canCreate,
+    canCreateOnly,
+    canDeleteOnly,
+    canEditOnly,
     canDelete,
     showActionsColumn,
+    showOnly,
     currentPage,
     filtersDraft,
     applyFilters,
@@ -269,7 +281,9 @@ export function useActivityForm() {
   const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { loadingp, user } = useAuth();
 
+  const service_id = (!loadingp && user?.service_id) ?? null;
   const {
     register,
     handleSubmit,
@@ -328,6 +342,8 @@ export function useActivityForm() {
           );
 
           setValue("type_activity_id", activityData.type_activity.id);
+        } else {
+          setValue("service_id", service_id);
         }
       } catch (err) {
         console.error("Erreur lors du chargement des données :", err);
@@ -337,7 +353,7 @@ export function useActivityForm() {
     }
 
     fetchData();
-  }, [id, isUpdate, setValue]);
+  }, [id, isUpdate, service_id]);
 
   async function onSubmit(data: ActivityData) {
     setIsSubmitting(true);
@@ -345,7 +361,7 @@ export function useActivityForm() {
       let res; // Déclare `res` avant le bloc conditionnel
 
       if (isUpdate) {
-        console.log("is called update", data);
+        //console.log("is called update", data);
         res = await updateActivityAction(id, data);
       } else {
         res = await createActivityAction(data);

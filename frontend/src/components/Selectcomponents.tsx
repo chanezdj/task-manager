@@ -14,6 +14,7 @@ type SelectComponentProps = {
   menuPosition?: "fixed" | "absolute";
   menuPortalTarget?: HTMLElement | null;
   placeholder?: string;
+  isDisabled?: boolean;
 };
 
 const SelectComponent: React.FC<SelectComponentProps> = ({
@@ -28,6 +29,7 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
   menuPosition = "absolute",
   menuPortalTarget,
   placeholder,
+  isDisabled = false,
 }) => {
   const { theme } = useTheme();
   const isDarkMode = theme === "dark";
@@ -62,6 +64,7 @@ const SelectComponent: React.FC<SelectComponentProps> = ({
         menuPlacement={menuPlacement}
         menuPosition={menuPosition}
         menuPortalTarget={menuPortalTarget}
+        isDisabled={isDisabled}
         styles={{
           control: (provided, state) => ({
             ...provided,
