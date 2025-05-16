@@ -42,16 +42,19 @@ export function useUserAction() {
     roles: true,
   });
   const { permissions, user, loadingp } = useAuth();
-  const canEdit =
-    !loadingp &&
-    (permissions.includes("edit-user") ||
-      permissions.includes("edit-my-users"));
-  const canDelete =
-    !loadingp &&
-    (permissions.includes("delete-user") ||
-      permissions.includes("delete-my-users"));
+  const actor = user?.id ?? null;
+  const actor_id = user?.service_id ?? null;
+  const canEdit = !loadingp && permissions.includes("edit-user");
+  const canDelete = !loadingp && permissions.includes("delete-user");
+
+  const canEditOnly =
+    !loadingp && !canEdit && permissions.includes("edit-my-users");
+  const canDeleteOnly =
+    !loadingp && !canDelete && permissions.includes("delete-my-users");
+
+  const showOnly = canEditOnly || canDeleteOnly;
   const showActionsColumn = canDelete || canEdit;
-  const canView= !loadingp && permissions.includes("view-user");
+  const canView = !loadingp && permissions.includes("view-user");
   const handleUpdateUser = (userId: string) => {
     router.push(`/users/update/${userId}`);
   };
@@ -159,6 +162,11 @@ export function useUserAction() {
     canEdit,
     canDelete,
     canView,
+    actor_id,
+    actor,
+    canDeleteOnly,
+    canEditOnly,
+    showOnly,
     showActionsColumn,
     handleViewUser,
     currentPage,

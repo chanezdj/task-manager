@@ -30,6 +30,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoadingp(true);
       const data = await checkSession();
       if (data) {
+        // console.log(data);
         setUser(data);
         setPermissions(
           Array.isArray(data.permissions)
