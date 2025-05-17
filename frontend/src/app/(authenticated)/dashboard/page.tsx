@@ -39,7 +39,9 @@ export default function DashboardPage() {
     );
 
   return (
-    <div className="p-6 space-y-8 max-w-7xl mx-auto">
+    <div className="p-6 space-y-8 w-full">
+      {" "}
+      {/* Suppression de max-w-7xl */}
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm py-5 border-b border-gray-300 dark:border-gray-700">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
@@ -86,11 +88,10 @@ export default function DashboardPage() {
           </div>
         </div>
       </header>
-
-      <div id="dashboard-to-export">
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-          {/* Full-width Timeline */}
-          <section className="xl:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+      <div id="dashboard-to-export" className="w-full">
+        <div className="grid grid-cols-1 gap-8 w-full">
+          {/* Full-width Timeline - 100% */}
+          <section className="w-full bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
             <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
                 <span className="bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-3 py-1.5 rounded-md text-sm font-medium">
@@ -99,73 +100,69 @@ export default function DashboardPage() {
                 Project Evolution
               </h2>
             </div>
-            <div className="h-[400px]">
-              {" "}
-              {/* Supprimer min-width ici */}
+            <div className="h-[400px] w-full">
               <ProjectTimelineChart data={projectByYear} />
             </div>
           </section>
 
-          {/* First Row: Monthly SR + Status */}
-          <div className="xl:col-span-5 grid grid-cols-1 md:grid-cols-3 gap-8">
-            <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+          {/* First Row: Monthly Service-Request (60%) + Status (40%) */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 w-full">
+            <section className="lg:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
               <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Monthly SR Development
+                  Monthly Service request Development
                 </h2>
               </div>
-              <div className="h-[350px]">
+              <div className="h-[350px] w-full">
                 <SRByMonthChart data={srByMonth} />
               </div>
             </section>
 
-            <section className="md:col-span-1 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+            <section className="lg:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
               <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  SR Status Distribution
+                  Service-Request Status Distribution
                 </h2>
               </div>
-              <div className="h-[350px]">
+              <div className="h-[350px] w-full">
                 <SRByStatusChart data={srByStatus} />
               </div>
             </section>
           </div>
 
-          {/* Second Row: Channels + Weight */}
-          <div className="xl:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+          {/* Second Row: Channels (60%) + Weight (40%) */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 w-full">
+            <section className="lg:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
               <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  SR By Channels
+                  Service-Request By Channels
                 </h2>
               </div>
-              <div className="h-[300px]">
+              <div className="h-[300px] w-full">
                 <SRByChannelChart data={srByChannel} />
               </div>
             </section>
 
-            <section className="md:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+            <section className="lg:col-span-2 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
               <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  SR Weight Distribution
+                  Service-Request Weight Distribution
                 </h2>
               </div>
-              <div className="h-[300px]">
+              <div className="h-[300px] w-full">
                 <SRByWeightChart data={srByWeight} />
               </div>
             </section>
           </div>
 
-          <section
-            id="activity-analysis"
-            className="xl:col-span-3 bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
-          >
+          {/* Full-width Program Analysis - 100% */}
+          <section className="w-full bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
             <div className="mb-5 pb-3 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Program Analysis
+                Overview of Activities by Type and Weight (Global / by Actor)
               </h2>
             </div>
-            <div className="h-[450px]">
+            <div className="h-[450px] w-full">
               {loadingByUser ? (
                 <div className="flex justify-center items-center h-full">
                   <LoaderIcon className="w-8 h-8 animate-spin text-emerald-600" />

@@ -3,7 +3,11 @@
 import { UserApi } from "@/api/endPoints/users";
 import { redirect } from "next/navigation";
 
-export async function listUsersAction(page = 1, perPage = 10, filters = {}) {
+export async function listUsersAction(
+  page = null,
+  perPage = null,
+  filters = {}
+) {
   try {
     console.log("selectd ", filters);
     const response = await UserApi.list(page, perPage, filters);

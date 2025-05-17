@@ -50,7 +50,7 @@ import ExportButton from "@/components/export";
 export default function TasksTable() {
   const {
     filteredTasks,
-
+    actor_id,
     loading,
     error,
     visibleColumns,
@@ -520,44 +520,47 @@ export default function TasksTable() {
                       {task.mandays ?? 0} days{" "}
                     </TableCell>
                   )}
-                  {showActionsColumn && (
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canEdit && (
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleUpdateTask(task.id);
-                              }}
-                              className="text-blue-500 text-sm"
-                            >
-                              <Edit className="w-4 h-4 mr-2" />
-                              Update
-                            </DropdownMenuItem>
-                          )}
-                          {canDelete && (
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setTaskToDelete(task);
-                                setOpenDeleteDialog(true);
-                              }}
-                              className="text-red-500 text-sm"
-                            >
-                              <Trash className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  )}
+                  {showActionsColumn &&
+                    task.activity?.service_id == actor_id && (
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canEdit &&
+                              task.activity?.service_id == actor_id && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateTask(task.id);
+                                  }}
+                                  className="text-blue-500 text-sm"
+                                >
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Update
+                                </DropdownMenuItem>
+                              )}
+                            {canDelete &&
+                              task.activity?.service_id == actor_id && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setTaskToDelete(task);
+                                    setOpenDeleteDialog(true);
+                                  }}
+                                  className="text-red-500 text-sm"
+                                >
+                                  <Trash className="w-4 h-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    )}
                 </TableRow>
               ))}
             </TableBody>

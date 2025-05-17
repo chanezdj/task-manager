@@ -20,7 +20,7 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $perPage = $request->input('per_page', 5); 
+     
     
         $query = User::with('service', 'roles');
     
@@ -36,7 +36,12 @@ class UserController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
     
-        $users = $query->paginate($perPage);
+        if ($request->filled('page') && $request->filled('per_page')) {
+            return UserResource::collection($query->paginate($request->per_page));
+        } else {
+            // Sinon, retourner toutes les activités sans pagination
+            return UserResource::collection($query->get());
+        }
         return UserResource::collection($users);
     }
     

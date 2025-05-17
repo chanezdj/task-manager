@@ -60,7 +60,7 @@ export function useDashboard() {
           getProjectByYearAction(year, selectedService),
           // AllByUserAction(year, userId),
 
-          listUsersAction(),
+          listUsersAction(null, null, { service_id: selectedService }),
           listServiceAction(),
         ]);
         const ServicesData = ServicesRes.data.data;

@@ -56,6 +56,7 @@ class TaskResource extends JsonResource
                     'id' => $this->activity->typeActivity->id,
                     'name' => $this->activity->typeActivity->name,
                 ]),
+                'service_id'=>$this->activity->service_id,
             ]),
 
             // ✅ Channels (plusieurs à la fois)

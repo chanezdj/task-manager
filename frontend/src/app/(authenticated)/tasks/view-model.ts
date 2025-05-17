@@ -58,7 +58,7 @@ export function useTaskAction() {
   const [error, setError] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const { user } = useAuth();
+
   const [visibleColumns, setVisibleColumns] = useState({
     title: true,
     description: true,
@@ -93,11 +93,12 @@ export function useTaskAction() {
     channel_id: undefined,
   });
 
-  const { permissions, loadingp } = useAuth();
+  const { permissions, loadingp, user } = useAuth();
   const canEdit = !loadingp && permissions.includes("edit-task");
   const canDelete = !loadingp && permissions.includes("delete-task");
   const canCreate = !loadingp && permissions.includes("create-task");
   const showActionsColumn = canDelete || canEdit;
+  const actor_id = !loadingp && user.service_id;
 
   // const selectedService = watch("service_id");
   // const selectedActivityType = watch("type_activity_id");
@@ -151,7 +152,7 @@ export function useTaskAction() {
         result,
         ServicesRes,
       ] = await Promise.all([
-        listUsersAction(),
+        listUsersAction(null, null, { service_id: filters.service_id }),
         listTypeActivities(),
         listStatusAction(),
         listChannelAction(),
@@ -163,7 +164,7 @@ export function useTaskAction() {
       const ServicesData = ServicesRes.data.data;
       setAllServices(ServicesData);
       const UsersData = UsersRes.data.data;
-      console.log(UsersData);
+
       const activityTypeData = activityTypeRes.data;
       const StatusData = statusesRes.data;
       const channelData = channelRes.data;
@@ -174,6 +175,7 @@ export function useTaskAction() {
 
       if (result.success) {
         setTasks(result.data.data);
+        console.log("task", result.data.data);
         setFilteredTasks(result.data.data);
         setTotalPages(result.data.meta.last_page);
       } else {
@@ -258,6 +260,7 @@ export function useTaskAction() {
     setFilters,
     applyFilters,
     filtersDraft,
+    actor_id,
     setTaskToDelete,
     setOpenDeleteDialog,
     setOpenSuccessDialog,
@@ -293,6 +296,7 @@ export function useUpdateTask() {
   const [allChannels, setAllChannels] = useState<Role[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   // React Hook Form avec validation Zod
   const {
     setValue,
@@ -308,7 +312,7 @@ export function useUpdateTask() {
       start_date: "",
       due_date: "",
       end_date: "",
-      deadline: "",
+
       status_id: undefined,
       priority_id: undefined,
       user_id: undefined,
@@ -324,16 +328,20 @@ export function useUpdateTask() {
   const selectedPriority = watch("priority_id");
   const selectedUser = watch("user_id");
   const selectedActivity = watch("activity_id");
+  const { user, loadingp } = useAuth();
+  const actor_id = !loadingp && user?.service_id;
+
   useEffect(() => {
     async function fetchData() {
       try {
+        const filters = user?.service_id ? { service_id: user.service_id } : {};
         const [channelsRes, actvityRes, statusRes, priorityRes, usersRes] =
           await Promise.all([
             listChannelAction(),
-            listActivitiesAction(),
+            listActivitiesAction(null, null, actor_id),
             listStatusAction(),
             listPriorityAction(),
-            listUsersAction(),
+            listUsersAction(null, null, filters),
           ]);
 
         const channelData = channelsRes.data;
@@ -347,6 +355,7 @@ export function useUpdateTask() {
         setAllStatus(statusData);
         setAllPriorities(prioritiesData);
         setAllUsers(userData);
+        //console.log("new ", userData);
 
         if (isUpdate) {
           // console.log("is update yes ", isUpdate);
@@ -384,7 +393,7 @@ export function useUpdateTask() {
   }, [taskId, setValue]);
 
   async function onSubmit(data: TaskData) {
-    console.log("Submitting data:", data);
+    //console.log("Submitting data:", data);
     setIsSubmitting(true);
     try {
       if (isUpdate) {
