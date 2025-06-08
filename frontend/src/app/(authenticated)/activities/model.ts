@@ -20,3 +20,19 @@ export const ActivitySchema = z
 
 // Define TypeScript type based on schema
 export type ActivityData = z.infer<typeof ActivitySchema>;
+export type ActivityDetailsType = {
+  id: number;
+  title: string;
+  description: string;
+  start_date: string;
+  due_date: string;
+  end_date: string;
+  launch_date: string;
+  created_at: string;
+  updated_at: string;
+  mandays: number;
+  type_activity: { name: string };
+  service: { id: number; name: string };
+  status: { id: number; name: string; color: string };
+  weight: { id: number; name: string; color: string }; //peut etre null
+};

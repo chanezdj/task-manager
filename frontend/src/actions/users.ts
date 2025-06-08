@@ -2,30 +2,34 @@
 
 import { UserApi } from "@/api/endPoints/users";
 import { redirect } from "next/navigation";
-
+import { AxiosError } from "axios";
+interface ApiErrorResponse {
+  message?: string;
+  errors?: Record<string, string[]>;
+  [key: string]: unknown;
+}
 export async function listUsersAction(
-  page = null,
-  perPage = null,
+  page?: number,
+  perPage?: number,
   filters = {}
 ) {
   try {
-    console.log("selectd ", filters);
+    //console.log("selectd ", filters);
     const response = await UserApi.list(page, perPage, filters);
 
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    console.error(
-      "❌ Erreur lors de la récupération des utilisateurs :",
-      error
-    );
+
     return {
       success: false,
       error:
-        error.response?.data?.message ||
-        "Erreur lors du chargement des utilisateurs.",
+        error.response?.data?.message || "Erreur lors du chargement des users.",
     };
   }
 }
@@ -34,40 +38,38 @@ export async function listNotificationsAction() {
     const response = await UserApi.listNotif();
 
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    console.error(
-      "❌ Erreur lors de la récupération des utilisateurs :",
-      error
-    );
+
     return {
       success: false,
       error:
-        error.response?.data?.message ||
-        "Erreur lors du chargement des utilisateurs.",
+        error.response?.data?.message || "Erreur lors du chargement des users.",
     };
   }
 }
 export async function markAsSeenAction(id: number | string) {
   try {
     await UserApi.markAsSeen(id);
-    console.log(`✅ Notification ${id} marquée comme lue.`);
+    //console.log(`✅ Notification ${id} marquée comme lue.`);
     return { success: true };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
       redirect("/errors/403");
     }
-    console.error(
-      `❌ Erreur lors du marquage de la notification ${id} comme lue :`,
-      error
-    );
+
     return {
       success: false,
       error:
-        error.response?.data?.message ||
-        "Erreur lors du marquage de la notification comme lue.",
+        error.response?.data?.message || "Erreur lors du chargement des users.",
     };
   }
 }
@@ -77,19 +79,18 @@ export async function getUserByIdAction(id: number | string) {
     const response = await UserApi.show(id);
 
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    console.error(
-      `❌ Erreur lors de la récupération de l'utilisateur ${id} :`,
-      error
-    );
+
     return {
       success: false,
       error:
-        error.response?.data?.message ||
-        "Erreur lors de la récupération de l'utilisateur.",
+        error.response?.data?.message || "Erreur lors du chargement des users.",
     };
   }
 }
@@ -99,19 +100,18 @@ export async function listRolesAction() {
     const response = await UserApi.listroles();
 
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    console.error(
-      "❌ Erreur lors de la récupération des utilisateurs :",
-      error
-    );
+
     return {
       success: false,
       error:
-        error.response?.data?.message ||
-        "Erreur lors du chargement des utilisateurs.",
+        error.response?.data?.message || "Erreur lors du chargement des users.",
     };
   }
 }
@@ -137,42 +137,40 @@ export async function updateUserAction(id: number | string, userData: object) {
     // console.log("✅ Utilisateur mis à jour :", response.data);
 
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    if (error.response?.status === 403) {
-      return {
-        success: false,
-        message: "Vous n'avez pas la permission de modifier cet utilisateur.",
-      };
-    }
-    if (error.response) {
-      console.error("Détails de la réponse d'erreur :", error.response.data);
-    }
-    return { success: false, message: "Erreur inattendue." };
+
+    return {
+      success: false,
+      error:
+        error.response?.data?.message || "Erreur lors du chargement des users.",
+    };
   }
 }
 
 export async function deleteUserAction(id: number | string) {
   try {
-    console.log(`🗑️ Suppression de l'utilisateur ${id}...`);
+    //console.log(`🗑️ Suppression de l'utilisateur ${id}...`);
     await UserApi.delete(id);
-    console.log("✅ Utilisateur supprimé.");
+    //console.log("✅ Utilisateur supprimé.");
     return { success: true };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération des users :", error);
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    console.error(
-      `❌ Erreur lors de la suppression de l'utilisateur ${id} :`,
-      error
-    );
+
     return {
       success: false,
       error:
-        error.response?.data?.message ||
-        "Erreur lors de la suppression de l'utilisateur.",
+        error.response?.data?.message || "Erreur lors du chargement des users.",
     };
   }
 }

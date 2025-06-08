@@ -1,15 +1,29 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/Button"
-import { Download, ChevronDown } from "lucide-react"
-import { exportCSV, exportExcel, exportPDF, exportWord } from "@/components/export"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/Button";
+import { Download, ChevronDown } from "lucide-react";
+import {
+  exportCSV,
+  exportExcel,
+  exportPDF,
+  exportWord,
+} from "@/components/export";
+import { TaskData } from "@/app/(authenticated)/tasks/model";
+import { ActivityData } from "@/app/(authenticated)/activities/model";
 
-type ExportDropdownProps = {
-  data: any[]
-  filename: string
-  type: "tasks" | "activities"
-}
+type ExportDropdownProps =
+  | { type: "tasks"; data: TaskData[]; filename: string }
+  | { type: "activities"; data: ActivityData[]; filename: string };
 
-export const ExportDropdown = ({ data, filename, type }: ExportDropdownProps) => {
+export const ExportDropdown = ({
+  data,
+  filename,
+  type,
+}: ExportDropdownProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -37,5 +51,5 @@ export const ExportDropdown = ({ data, filename, type }: ExportDropdownProps) =>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
+  );
+};

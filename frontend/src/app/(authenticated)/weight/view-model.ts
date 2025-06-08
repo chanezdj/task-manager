@@ -1,49 +1,44 @@
-// src/app/(your-path)/weights/view-model.ts
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+
 import {
   listWeightsAction,
   createWeightAction,
   updateWeightAction,
   deleteWeightAction,
 } from "@/actions/weights";
-import { WeightData, WeightSchema } from "./model";
+import { WeightData, Weight, WeightSchema } from "./model"; // Attention à bien exporter Weight dans model.ts
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/context/AuthContext";
 
-
 // 🧠 Actions spécifiques poids
 export function useWeightActions() {
-  const router = useRouter();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteWeightId, setDeleteWeightId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
-   const { permissions, loadingp } = useAuth();
-    const canEdit = !loadingp && permissions.includes("edit-weights");
-    const canDelete = !loadingp && permissions.includes("delete-weights");
-    const canCreate = !loadingp && permissions.includes("create-weights");
-    const showActionsColumn = canDelete || canEdit;
- 
+  const { permissions, loadingp } = useAuth();
 
- 
- 
+  const canEdit = !loadingp && permissions.includes("edit-weights");
+  const canDelete = !loadingp && permissions.includes("delete-weights");
+  const canCreate = !loadingp && permissions.includes("create-weights");
+  const showActionsColumn = canDelete || canEdit;
+
   const confirmDeleteWeight = (id: number) => {
     setDeleteWeightId(id);
     setOpenDeleteDialog(true);
   };
 
   const deleteWeight = async () => {
-    if (deleteWeightId) {
-      try {
-        await deleteWeightAction(deleteWeightId);
-        setOpenSuccessDialog(true);
-        window.location.reload();
-      } catch (err) {
-        console.error("Erreur suppression poids :", err);
-      }
+    if (deleteWeightId === null) return;
+    try {
+      await deleteWeightAction(deleteWeightId);
+      setOpenSuccessDialog(true);
+      window.location.reload(); // idéalement, faire un update local des états plutôt que reload complet
+    } catch (err) {
+      console.error("Erreur suppression poids :", err);
+    } finally {
       setOpenDeleteDialog(false);
       setDeleteWeightId(null);
     }
@@ -60,14 +55,13 @@ export function useWeightActions() {
     canEdit,
     showActionsColumn,
     canCreate,
-   
   };
 }
 
 // 📋 Liste des poids
 export function useWeightList() {
-  const [weights, setWeights] = useState([]);
-  const [filteredWeights, setFilteredWeights] = useState([]);
+  const [weights, setWeights] = useState<Weight[]>([]);
+  const [filteredWeights, setFilteredWeights] = useState<Weight[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -82,15 +76,21 @@ export function useWeightList() {
   useEffect(() => {
     async function fetchWeights() {
       setLoading(true);
-      const result = await listWeightsAction();
+      try {
+        const result = await listWeightsAction();
 
-      if (result.success && Array.isArray(result.data)) {
-        setWeights(result.data);
-        setFilteredWeights(result.data);
-      } else {
-        setError(result.error || "Erreur lors du chargement des poids.");
+        if (result.success && Array.isArray(result.data)) {
+          setWeights(result.data);
+          setFilteredWeights(result.data);
+        } else {
+          setError(result.error || "Erreur lors du chargement des poids.");
+        }
+      } catch (err) {
+        setError("Erreur réseau ou serveur.");
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
 
     fetchWeights();
@@ -102,9 +102,7 @@ export function useWeightList() {
     } else {
       const lower = search.toLowerCase();
       setFilteredWeights(
-        weights.filter((w: any) =>
-          w.name.toLowerCase().includes(lower)
-        )
+        weights.filter((w) => w.name.toLowerCase().includes(lower))
       );
     }
   }, [search, weights]);
@@ -123,16 +121,9 @@ export function useWeightList() {
 }
 
 // 📥 Formulaire de création / modification
-export function useWeightDialog(weight?: {
-  id: number;
-  name: string;
-  color: string;
-  from: number;
-  to: number;
-} | null) {
-  const isUpdate = !!weight;
+export function useWeightDialog(weight: Weight | null = null) {
+  const isUpdate = Boolean(weight);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const {
     register,
@@ -170,6 +161,7 @@ export function useWeightDialog(weight?: {
       } else {
         await createWeightAction(data);
       }
+      // Ideally update local state or refetch, here reload page
       window.location.reload();
       onOpenChange(false);
       onSuccess();

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import SelectComponent from "@/components/Selectcomponents";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Loader2, LoaderIcon } from "lucide-react";
 
 interface TaskFormProps {
@@ -234,24 +234,24 @@ export default function TaskFormPage({
                 </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="priority_id">Priority*</Label>
-                    <SelectComponent
-                      options={allPriorities.map((p) => ({
-                        value: p.id,
-                        label: p.name,
-                      }))}
-                      value={selectedPriority}
-                      onChange={(value) => setValue("priority_id", value)}
-                      placeholder="Select priority"
-                      menuPortalTarget={
-                        typeof document !== "undefined" ? document.body : null
-                      }
-                      menuPosition="fixed"
-                      menuPlacement="bottom"
-                      className="w-full text-base"
-                      error={errors.priority_id?.message}
-                    />
-                  </div>
+                  <Label htmlFor="priority_id">Priority*</Label>
+                  <SelectComponent
+                    options={allPriorities.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                    }))}
+                    value={selectedPriority}
+                    onChange={(value) => setValue("priority_id", value)}
+                    placeholder="Select priority"
+                    menuPortalTarget={
+                      typeof document !== "undefined" ? document.body : null
+                    }
+                    menuPosition="fixed"
+                    menuPlacement="bottom"
+                    className="w-full text-base"
+                    error={errors.priority_id?.message}
+                  />
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* End Date */}

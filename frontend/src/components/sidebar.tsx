@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Settings,
   CheckCircle,
-  ArrowUpCircle,
   GitBranch,
   ListTodo,
   Workflow,

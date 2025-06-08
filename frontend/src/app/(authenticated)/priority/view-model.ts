@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 
 // Actions API pour la gestion des priorités
 import {
@@ -20,15 +19,14 @@ import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les priorités
 export function usePriorityActions() {
-  const router = useRouter();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletePriorityId, setDeletePriorityId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
-   const { permissions, loadingp } = useAuth();
-      const canEdit = !loadingp && permissions.includes("edit-priority");
-      const canDelete = !loadingp && permissions.includes("delete-priority");
-      const canCreate = !loadingp && permissions.includes("create-priority");
-      const showActionsColumn = canDelete || canEdit;
+  const { permissions, loadingp } = useAuth();
+  const canEdit = !loadingp && permissions.includes("edit-priority");
+  const canDelete = !loadingp && permissions.includes("delete-priority");
+  const canCreate = !loadingp && permissions.includes("create-priority");
+  const showActionsColumn = canDelete || canEdit;
 
   // Fonction pour confirmer la suppression d'une priorité
   const confirmDeletePriority = (id: number) => {
@@ -68,7 +66,9 @@ export function usePriorityActions() {
 // 📌 Gestion de la liste des priorités
 export function usePriorityList() {
   const [priorities, setPriorities] = useState<PriorityData[]>([]);
-  const [filteredPriorities, setFilteredPriorities] = useState<PriorityData[]>([]);
+  const [filteredPriorities, setFilteredPriorities] = useState<PriorityData[]>(
+    []
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState<string>("");
@@ -116,11 +116,11 @@ export function usePriorityList() {
 }
 
 // 📌 Gestion du formulaire de priorité (ajout / mise à jour)
-export function usePriorityDialog(priority?: { id: number; name: string } | null) {
+export function usePriorityDialog(
+  priority?: { id: number; name: string } | null
+) {
   const isUpdate = !!priority; // Vérifie si nous sommes en mode mise à jour ou ajout
   const [isLoading, setIsLoading] = useState(false);
-
-  const router = useRouter();
 
   const {
     register,

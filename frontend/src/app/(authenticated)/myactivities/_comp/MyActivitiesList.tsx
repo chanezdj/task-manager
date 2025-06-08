@@ -1,15 +1,11 @@
 "use client";
 import Link from "next/link";
 import { format } from "date-fns";
-import fr from "date-fns/locale/fr";
+import { fr } from "date-fns/locale"; //
 import {
   CalendarDays,
-  AlarmClock,
   Layers,
-  Loader2,
-  Flag,
   Gauge,
-  Activity,
   Clock,
   Hourglass,
   Eye,
@@ -17,13 +13,7 @@ import {
 import { useActivityList } from "../../activities/view-model";
 import PaginationComponent from "@/components/Pagination";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 import { Input } from "@/components/ui/input";
 
@@ -76,7 +66,6 @@ export default function MyActivitiesList({
             {activities?.length || 0}{" "}
             {activities?.length === 1 ? "activity" : "activities"} found
           </p>
-
         </div>
 
         <div className="flex items-center gap-2 mt-2 sm:mt-0">

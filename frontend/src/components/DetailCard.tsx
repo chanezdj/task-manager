@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LucideIcon, Lock } from "lucide-react";
+import { LucideIcon } from "lucide-react";
 
 interface DetailsCardProps {
   title: string;

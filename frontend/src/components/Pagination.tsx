@@ -4,21 +4,31 @@ import {
   PaginationItem,
   PaginationNext,
   PaginationPrevious,
-  PaginationEllipasis,
 } from "@/components/ui/pagination";
-
+type PaginationComponentProps = {
+  currentPage: number;
+  totalPages: number;
+  prevPage?: () => void;
+  nextPage?: () => void;
+  setCurrentPage: (page: number) => void;
+};
 export default function PaginationComponent({
   currentPage,
   totalPages,
   prevPage,
   nextPage,
   setCurrentPage,
-}) {
+}: PaginationComponentProps) {
   return (
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious onClick={prevPage} disabled={currentPage === 1} />
+          <PaginationPrevious
+            onClick={prevPage}
+            className={
+              currentPage === 1 ? "opacity-50 cursor-default" : "cursor-pointer"
+            }
+          />
         </PaginationItem>
 
         {[...Array(totalPages)].map((_, index) => {
@@ -42,7 +52,11 @@ export default function PaginationComponent({
         <PaginationItem>
           <PaginationNext
             onClick={nextPage}
-            disabled={currentPage === totalPages}
+            className={
+              currentPage === totalPages
+                ? "opacity-50 cursor-default"
+                : "cursor-pointer"
+            }
           />
         </PaginationItem>
       </PaginationContent>

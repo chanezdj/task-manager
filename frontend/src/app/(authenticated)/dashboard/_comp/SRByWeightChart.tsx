@@ -7,20 +7,35 @@ import {
   Cell,
   ResponsiveContainer,
   Legend,
+  TooltipProps,
 } from "recharts";
 
+interface DataItem {
+  label: string;
+  total: number;
+  total_mandays: number;
+  color: string;
+}
+
 interface Props {
-  data: {
-    label: string;
-    total: number;
-    total_mandays: number;
-    color: string;
-  }[];
+  data: DataItem[];
 }
 
 export default function SRByWeightChart({ data }: Props) {
   const total = data.reduce((sum, item) => sum + item.total, 0);
-  //const totalMandays = data.reduce((sum, item) => sum + item.total_mandays, 0);
+
+  const tooltipFormatter: TooltipProps<number, string>["formatter"] = (
+    value,
+    name,
+    props
+  ) => {
+    if (!props || !props.payload) return [value, name];
+
+    const totalMandays = props.payload.total_mandays ?? 0;
+    const percent = ((Number(value) / total) * 100).toFixed(1);
+
+    return [`${totalMandays} mandays`, ` ${percent}% : ${value} SRs `];
+  };
 
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -43,21 +58,16 @@ export default function SRByWeightChart({ data }: Props) {
             <Cell key={`cell-${index}`} fill={entry.color} stroke="#fff" />
           ))}
         </Pie>
+
         <Tooltip
-          formatter={(value: number, name: string, props: any) => {
-            const { payload } = props;
-            const percent = ((Number(value) / total) * 100).toFixed(1);
-            return [
-              `${payload.total_mandays} mandays`,
-              ` ${percent}% : ${value} SRs `,
-            ];
-          }}
+          formatter={tooltipFormatter}
           contentStyle={{
             borderRadius: "8px",
             boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
             border: "none",
           }}
         />
+
         <Legend
           layout="horizontal"
           verticalAlign="bottom"

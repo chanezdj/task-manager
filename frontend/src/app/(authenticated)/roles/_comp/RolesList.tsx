@@ -37,7 +37,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -56,8 +55,15 @@ import {
 } from "@/components/ui/collapsible";
 
 export default function RoleList() {
-  const { filteredRoles, loading, error, search, setSearch, deletedRole } =
-    useRoleList();
+  const {
+    filteredRoles,
+    loading,
+    error,
+    search,
+    setSearch,
+    deletedRole,
+    setDeletedRole,
+  } = useRoleList();
   const {
     handleUpdateRole,
     handleCreateRole,
@@ -72,6 +78,11 @@ export default function RoleList() {
     showActionsColumn,
     canCreate,
   } = useRoleActions();
+  interface Permission {
+    id: number;
+    name: string;
+    display_name?: string; // optionnel
+  }
 
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
@@ -91,15 +102,20 @@ export default function RoleList() {
   };
 
   // Fonction pour grouper les permissions par catégorie
-  const groupPermissionsByCategory = (permissions) => {
-    return permissions.reduce((acc, permission) => {
-      const category = permission.display_name || "Other";
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-      acc[category].push(permission);
-      return acc;
-    }, {});
+  const groupPermissionsByCategory = (
+    permissions: Permission[]
+  ): Record<string, Permission[]> => {
+    return permissions.reduce(
+      (acc: Record<string, Permission[]>, permission) => {
+        const category = permission.display_name || "Other";
+        if (!acc[category]) {
+          acc[category] = [];
+        }
+        acc[category].push(permission);
+        return acc;
+      },
+      {}
+    );
   };
 
   // Fonction pour afficher les permissions de manière compacte
@@ -203,10 +219,10 @@ export default function RoleList() {
               />
             </div>
             {canCreate && (
-            <Button onClick={handleCreateRole} className="ml-auto">
-              <Plus className="w-5 h-5 mr-2" />
-              New Role
-            </Button>
+              <Button onClick={handleCreateRole} className="ml-auto">
+                <Plus className="w-5 h-5 mr-2" />
+                New Role
+              </Button>
             )}
 
             <DropdownMenu>
@@ -259,9 +275,9 @@ export default function RoleList() {
                   {visibleColumns.Permissions && (
                     <TableHead>Permissions</TableHead>
                   )}
-                   {showActionsColumn && (
-                  <TableHead className="text-right">Actions</TableHead>
-                   )}
+                  {showActionsColumn && (
+                    <TableHead className="text-right">Actions</TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -335,37 +351,40 @@ export default function RoleList() {
                           )}
                         </TableCell>
                       )}
-                            {showActionsColumn && (
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="w-5 h-5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                          {canEdit && (
-                            <DropdownMenuItem
-                              onClick={() => handleUpdateRole(role.id)}
-                              className="cursor-pointer"
-                            >
-                              <Edit className="w-4 h-4 mr-2 text-blue-500" />
-                              Edit
-                            </DropdownMenuItem>
-                          )}
-                            {canDelete && (
-                            <DropdownMenuItem
-                              onClick={() => confirmDeleteRole(role.id)}
-                              className="cursor-pointer"
-                            >
-                              <Trash className="w-4 h-4 mr-2 text-red-500" />
-                              Delete
-                            </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                            )}
+                      {showActionsColumn && (
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="w-5 h-5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {canEdit && (
+                                <DropdownMenuItem
+                                  onClick={() => handleUpdateRole(role.id)}
+                                  className="cursor-pointer"
+                                >
+                                  <Edit className="w-4 h-4 mr-2 text-blue-500" />
+                                  Edit
+                                </DropdownMenuItem>
+                              )}
+                              {canDelete && (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setDeletedRole(role);
+                                    confirmDeleteRole(role);
+                                  }}
+                                  className="cursor-pointer"
+                                >
+                                  <Trash className="w-4 h-4 mr-2 text-red-500" />
+                                  Delete
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      )}
                     </TableRow>
                   );
                 })}
@@ -385,8 +404,8 @@ export default function RoleList() {
           <DialogContent>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete the role {deletedRole?.name}?
-              This action cannot be undone.
+              Are you sure you want to delete the role {deletedRole?.name}? This
+              action cannot be undone.
             </DialogDescription>
             <DialogFooter>
               <Button

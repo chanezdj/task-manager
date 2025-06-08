@@ -15,7 +15,7 @@ export default function NotFoundPage() {
         <Image
           src={error}
           alt="404 Not Found"
-          width={ 800}
+          width={800}
           height={800}
           className="object-contain"
         />
@@ -23,11 +23,11 @@ export default function NotFoundPage() {
 
       {/* Right side - Text content */}
       <div className="flex flex-col items-start justify-center w-1/2 space-y-6 pl-4">
-      <h1 className="text-5xl font-bold">
-  <span className="text-violet-500">Oops!</span> Page not found
-</h1>
+        <h1 className="text-5xl font-bold">
+          <span className="text-violet-500">Oops!</span> Page not found
+        </h1>
         <p className="text-xl text-gray-700">
-          The page you're looking for doesn't exist or might have been moved.
+          The page you are looking for does not exist or might have been moved.
         </p>
         <Button
           className="mt-4 bg-violet-500 text-white hover:bg-blue-700"

@@ -2,23 +2,33 @@
 
 import { typeActivityApi } from "@/api/endPoints/typeActivites";
 import { redirect } from "next/navigation";
-
+import { AxiosError } from "axios";
+interface ApiErrorResponse {
+  message?: string;
+  errors?: Record<string, string[]>;
+  [key: string]: unknown;
+}
 export async function listTypeActivities() {
   try {
     const response = await typeActivityApi.list();
 
     return { success: true, data: response.data.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error(
+      "❌ Erreur lors de la récupération des TYPE ACTVITY :",
+      error
+    );
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    if (error.response) {
-      // Correction ici
-      console.log("err typeActivites", error.response.data);
-    }
+
     return {
       success: false,
-      error: "Erreur lors de la récupération des types d'activités.",
+      error:
+        error.response?.data?.message ||
+        "Erreur lors du chargement des TYPE ACTVITY.",
     };
   }
 }
@@ -27,21 +37,24 @@ export async function listTypeActivities() {
 export async function getTypeActivityByIdAction(id: number | string) {
   try {
     const response = await typeActivityApi.show(id);
-    console.log("activity id :", id, "response", response.data.data);
+    //console.log("activity id :", id, "response", response.data.data);
     return { success: true, data: response.data };
-  } catch (error) {
-    if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
-    }
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
     console.error(
-      `❌ Erreur lors de la récupération de l'TypeActivity ${id} :`,
+      "❌ Erreur lors de la récupération des TYPE ACTVITY :",
       error
     );
+
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la récupération de l'TypeActivity.",
+        "Erreur lors du chargement des TYPE ACTVITY.",
     };
   }
 }
@@ -56,19 +69,22 @@ export async function updateTypeActivityAction(
     const response = await typeActivityApi.update(id, userData);
     //console.log("✅ TypeActivity mis à jour :", response.data);
     return { success: true, data: response.data };
-  } catch (error) {
-    if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
-    }
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
     console.error(
-      `❌ Erreur lors de la mise à jour de l'TypeActivity ${id} :`,
+      "❌ Erreur lors de la récupération des TYPE ACTVITY :",
       error
     );
+
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la mise à jour de l'TypeActivity.",
+        "Erreur lors du chargement des TYPE ACTVITY.",
     };
   }
 }
@@ -80,39 +96,48 @@ export async function createTypeActivityAction(TypeActivityData: {
     const response = await typeActivityApi.create(TypeActivityData);
     // console.log("✅ TypeActivity créé :", response.data);
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error(
+      "❌ Erreur lors de la récupération des TYPE ACTVITY :",
+      error
+    );
+
     if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
+      redirect("/errors/403");
     }
-    console.error("❌ Erreur lors de la création du TypeActivity :", error);
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la création du TypeActivity.",
+        "Erreur lors du chargement des TYPE ACTVITY.",
     };
   }
 }
 
 export async function deleteTypeActivityAction(id: number | string) {
   try {
-    console.log(`🗑️ Suppression de l'TypeActivity ${id}...`);
+    //console.log(`🗑️ Suppression de l'TypeActivity ${id}...`);
     await typeActivityApi.delete(id);
-    console.log("✅ TypeActivity supprimé.");
+    //console.log("✅ TypeActivity supprimé.");
     return { success: true };
-  } catch (error) {
-    if (error.response?.status === 403) {
-      redirect("/errors/403"); // 🚀 Redirection vers la page 403
-    }
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
     console.error(
-      `❌ Erreur lors de la suppression de l'TypeActivity ${id} :`,
+      "❌ Erreur lors de la récupération des TYPE ACTVITY :",
       error
     );
+
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la suppression de l'TypeActivity.",
+        "Erreur lors du chargement des TYPE ACTVITY.",
     };
   }
 }

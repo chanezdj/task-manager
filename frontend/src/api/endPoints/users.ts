@@ -24,7 +24,7 @@ export const UserApi = {
     axiosClient.post(END_POINTS.markAsSeen(id)),
   listNotif: () => axiosClient.get(END_POINTS.listNotif),
 
-  list: (page = null, perPage = null, filters = {}) =>
+  list: (page?: number, perPage?: number, filters = {}) =>
     axiosClient.get(END_POINTS.list, {
       params: {
         ...(page !== null ? { page } : {}),

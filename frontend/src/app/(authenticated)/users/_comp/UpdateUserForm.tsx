@@ -60,11 +60,13 @@ const UpdateUserForm = () => {
                 <label htmlFor="roles">Roles</label>
                 <SelectComponent
                   options={allRoles.map((role) => ({
-                    value: role.id,
+                    value: role.id as number,
                     label: role.name,
                   }))}
-                  value={selectedRoles}
-                  onChange={(value) => setValue("roles", value)}
+                  value={selectedRoles ?? null}
+                  onChange={(value) =>
+                    setValue("roles", Array.isArray(value) ? value : [])
+                  }
                   placeholder="Select roles"
                   isMulti
                   menuPortalTarget={

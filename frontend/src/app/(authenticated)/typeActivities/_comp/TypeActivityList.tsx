@@ -5,7 +5,7 @@ import {
 } from "@/app/(authenticated)/typeActivities/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { SetStateAction, useState } from "react";
 import {
   MoreVertical,
   Search,
@@ -13,7 +13,6 @@ import {
   Edit,
   Trash,
   Plus,
-  LucideAlignVerticalDistributeStart,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -32,7 +31,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -56,11 +54,15 @@ export default function TypeActivityList() {
     canCreate,
   } = useTypeActivityActions();
 
-  const [visibleColumns, setVisibleColumns] = useState({
+  type ColumnKey = "Name" | "CreatedAt" | "UpdatedAt";
+  const [visibleColumns, setVisibleColumns] = useState<
+    Record<ColumnKey, boolean>
+  >({
     Name: true,
     CreatedAt: true,
     UpdatedAt: true,
   });
+
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedTypeActivity, setSelectedTypeActivity] = useState<{
     id: number;
@@ -72,7 +74,9 @@ export default function TypeActivityList() {
     setOpenDialog(true);
   };
 
-  const openEditDialog = (activity) => {
+  const openEditDialog = (
+    activity: SetStateAction<{ id: number; name: string } | null>
+  ) => {
     setSelectedTypeActivity(activity);
     setOpenDialog(true);
   };
@@ -110,7 +114,7 @@ export default function TypeActivityList() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
+            {(Object.keys(visibleColumns) as ColumnKey[]).map((key) => (
               <DropdownMenuCheckboxItem
                 key={key}
                 checked={visibleColumns[key]}
@@ -171,13 +175,13 @@ export default function TypeActivityList() {
                               className="text-blue-500"
                             >
                               <Edit className="w-4 h-4 mr-2" />
-                             Edit
+                              Edit
                             </DropdownMenuItem>
                           )}
                           {canDelete && (
                             <DropdownMenuItem
                               onClick={() =>
-                                confirmDeleteTypeActivity(activity.id)
+                                confirmDeleteTypeActivity(activity.id as number)
                               }
                               className="text-red-500"
                             >

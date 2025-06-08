@@ -51,8 +51,8 @@ export async function generateActivityReport(activityId: number) {
   const doc = new jsPDF();
 
   // Colors
-  const primaryColor = [41, 128, 185];
-  const secondaryColor = [52, 152, 219];
+  // const primaryColor = [41, 128, 185];
+  // const secondaryColor = [52, 152, 219];
   const lightGray = [245, 245, 245];
   const darkGray = [64, 64, 64];
   const white = [255, 255, 255];

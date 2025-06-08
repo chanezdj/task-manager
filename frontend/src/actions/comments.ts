@@ -2,19 +2,31 @@
 
 import { CommentApi } from "@/api/endPoints/comments";
 import { redirect } from "next/navigation";
-
+import { AxiosError } from "axios";
+interface ApiErrorResponse {
+  message?: string;
+  errors?: Record<string, string[]>;
+  [key: string]: unknown;
+}
 // 📌 Récupérer tous les commentaires
 export async function listCommentAction(activityId: number | string) {
   try {
     const response = await CommentApi.list(activityId);
     //console.log("respone", response.data.data);
     return { success: true, data: response.data.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+
+    // Gestion des erreurs 403
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+
+    console.error("Erreur:", error);
+
     return {
       success: false,
-      error:
-        error.response?.data?.message ||
-        "Erreur lors du chargement des commentaires.",
+      error: error.response?.data?.message || "Message d'erreur listcomment",
     };
   }
 }
@@ -38,17 +50,24 @@ export async function createCommentAction(commentData: {
         formData.append("files[]", file); // ✅ Ajout correct des fichiers
       });
     }
-    console.log("form data ", formData);
+    //console.log("form data ", formData);
 
     const response = await CommentApi.create(formData); // ✅ Pas besoin de headers ici, ils sont déjà gérés dans l'API
 
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+
+    // Gestion des erreurs 403
+    if (error.response?.status === 403) {
+      redirect("/errors/403");
+    }
+
+    console.error("Erreur:", error);
+
     return {
       success: false,
-      error:
-        error.response?.data?.message ||
-        "Erreur lors de l'ajout du commentaire.",
+      error: error.response?.data?.message || "Message d'erreur CREATE comment",
     };
   }
 }
@@ -59,19 +78,19 @@ export async function deleteCommentAction(id: number | string) {
     console.log(`🗑️ Suppression de l'activité ${id}...`);
     await CommentApi.delete(id);
     return { success: true };
-  } catch (error) {
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+
+    // Gestion des erreurs 403
     if (error.response?.status === 403) {
       redirect("/errors/403");
     }
-    console.error(
-      `❌ Erreur lors de la suppression de l'activité ${id} :`,
-      error
-    );
+
+    console.error("Erreur  Delete comment:", error);
+
     return {
       success: false,
-      error:
-        error.response?.data?.message ||
-        "Erreur lors de la suppression de l'activité.",
+      error: error.response?.data?.message || "Message d'erreur Delete comment",
     };
   }
 }

@@ -7,12 +7,12 @@ export default function ActivityPage() {
   const { id } = useParams(); // Récupérer l'ID de l'activité
 
   if (!id) {
-    return <div>Erreur: ID d'activité manquant</div>;
+    return <div>Erreur: activity id manquant</div>;
   }
 
   return (
     <div className="p-4">
-      <CommentList activityId={id} />
+      <CommentList activityId={id as string} />
     </div>
   );
 }

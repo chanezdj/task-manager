@@ -10,21 +10,19 @@ import {
   Clock,
   Layers,
   Gauge,
-  GaugeCircle,
-  GaugeCircleIcon,
-  Hourglass,
   CalendarClock,
   HourglassIcon,
 } from "lucide-react";
 import { getActivityByIdAction } from "@/actions/activities";
 import DetailsCard from "@/components/DetailCard";
+import { ActivityDetailsType } from "../model";
 
 interface ActivityDetailsProps {
   activityId: number;
 }
 
 export default function ActivityDetails({ activityId }: ActivityDetailsProps) {
-  const [activity, setActivity] = useState<any>(null);
+  const [activity, setActivity] = useState<ActivityDetailsType | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

@@ -11,7 +11,6 @@ import {
   Edit,
   Trash,
   Plus,
-  User,
   Users,
 } from "lucide-react";
 import {
@@ -31,7 +30,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -48,7 +46,7 @@ import {
 
 export default function ServiceList() {
   const {
-    services,
+    //services,
     loading,
     error,
     handleUpdateService,
@@ -92,7 +90,7 @@ export default function ServiceList() {
           {canCreate && (
             <Button
               onClick={handleCreateService}
-               variant="outline"
+              variant="outline"
               className="bg-black text-white dark:text-white hover:bg-gray-200 border border-gray-300"
             >
               <Plus className="w-5 h-5 mr-2" />
@@ -214,8 +212,10 @@ export default function ServiceList() {
                                       </TooltipTrigger>
                                       <TooltipContent>
                                         <p>{user.email}</p>
-                                        {user.name && (
-                                          <p className="text-sm">{user.name}</p>
+                                        {user.firstname && (
+                                          <p className="text-sm">
+                                            {user.firstname}
+                                          </p>
                                         )}
                                       </TooltipContent>
                                     </Tooltip>

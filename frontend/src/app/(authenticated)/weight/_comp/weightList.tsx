@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -50,8 +49,8 @@ export default function WeightList() {
     deleteWeight,
     openDeleteDialog,
     setOpenDeleteDialog,
-    canDelete,
-    canEdit,
+    // canDelete,
+    // canEdit,
     showActionsColumn,
     canCreate,
   } = useWeightActions();
@@ -95,14 +94,14 @@ export default function WeightList() {
           />
         </div>
         {canCreate && (
-        <Button
-          onClick={openCreateDialog}
-          variant="outline"
-          className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Weight
-        </Button>
+          <Button
+            onClick={openCreateDialog}
+            variant="outline"
+            className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Weight
+          </Button>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -142,7 +141,7 @@ export default function WeightList() {
                 {visibleColumns.To && <TableHead>To</TableHead>}
                 {visibleColumns.Color && <TableHead>Color</TableHead>}
                 {showActionsColumn && (
-                <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 )}
               </TableRow>
             </TableHeader>
@@ -161,34 +160,34 @@ export default function WeightList() {
                       />
                     </TableCell>
                   )}
-                     {showActionsColumn && (
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => openEditDialog(weight)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit
-                        </DropdownMenuItem>
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => openEditDialog(weight)}
+                            className="text-blue-500"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </DropdownMenuItem>
 
-                        <DropdownMenuItem
-                          onClick={() => confirmDeleteWeight(weight.id)}
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                     )}
+                          <DropdownMenuItem
+                            onClick={() => confirmDeleteWeight(weight.id)}
+                            className="text-red-500"
+                          >
+                            <Trash className="w-4 h-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

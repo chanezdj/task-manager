@@ -22,3 +22,71 @@ export const taskSchema = z
   });
 
 export type TaskData = z.infer<typeof taskSchema>;
+export type TaskType = {
+  id: number;
+  title: string;
+  description: string | null;
+  start_date: string | null; // date au format ISO ou null
+  due_date: string | null;
+  end_date: string | null;
+  mandays: number | null;
+  progress: number | null;
+
+  user?: {
+    id: number;
+    firstname: string;
+    lastname: string;
+  } | null;
+
+  status?: {
+    id: number;
+    name: string;
+    color: string;
+  } | null;
+
+  priority?: {
+    id: number;
+    name: string;
+  } | null;
+
+  activity?: {
+    id: number;
+    title: string;
+    description: string | null;
+    start_date: string | null;
+    due_date: string | null;
+    type_activity?: {
+      id: number;
+      name: string;
+    } | null;
+    service_id?: number | null;
+  } | null;
+
+  channels?: {
+    id: number;
+    name: string;
+  }[];
+
+  created_at: string;
+  updated_at: string;
+
+  users_history?: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    email: string;
+    assigned_at: string;
+  }[];
+
+  statuses_history?: {
+    id: number;
+    name: string;
+    changed_at: string;
+  }[];
+
+  priorities_history?: {
+    id: number;
+    name: string;
+    changed_at: string;
+  }[];
+};

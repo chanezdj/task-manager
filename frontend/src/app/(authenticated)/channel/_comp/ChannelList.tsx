@@ -1,6 +1,6 @@
 "use client";
 import {
-  useChannelList,  // Changez ici pour ChannelList
+  useChannelList, // Changez ici pour ChannelList
   useChannelActions, // Changez ici pour ChannelActions
 } from "@/app/(authenticated)/channel/view-model"; // Changer en channel
 import { Button } from "@/components/ui/Button";
@@ -31,16 +31,17 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import ChannelDialog from "./ChannelDialog"; // Renommer le fichier en ChannelDialog
+import { ChannelType } from "../model";
 
 export default function ChannelList() {
-  const { filteredChannels, loading, error, search, setSearch } = useChannelList(); // Modifier en ChannelList
+  const { filteredChannels, loading, error, search, setSearch } =
+    useChannelList(); // Modifier en ChannelList
   const {
     openSuccessDialog,
     setOpenSuccessDialog,
@@ -70,7 +71,7 @@ export default function ChannelList() {
     setOpenDialog(true);
   };
 
-  const openEditDialog = (channel) => {
+  const openEditDialog = (channel: ChannelType) => {
     setSelectedChannel(channel);
     setOpenDialog(true);
   };
@@ -91,14 +92,14 @@ export default function ChannelList() {
           />
         </div>
         {canCreate && (
-         <Button
-          onClick={openCreateDialog}
-          variant="outline"
-          className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Channel
-        </Button>
+          <Button
+            onClick={openCreateDialog}
+            variant="outline"
+            className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Channel
+          </Button>
         )}
 
         <DropdownMenu>
@@ -108,20 +109,23 @@ export default function ChannelList() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
-              <DropdownMenuCheckboxItem
-                key={key}
-                checked={visibleColumns[key]}
-                onCheckedChange={() =>
-                  setVisibleColumns((prev) => ({
-                    ...prev,
-                    [key]: !prev[key],
-                  }))
-                }
-              >
-                {key}
-              </DropdownMenuCheckboxItem>
-            ))}
+            {Object.keys(visibleColumns).map((key) => {
+              const typedKey = key as keyof typeof visibleColumns;
+              return (
+                <DropdownMenuCheckboxItem
+                  key={key}
+                  checked={visibleColumns[typedKey]}
+                  onCheckedChange={() =>
+                    setVisibleColumns((prev) => ({
+                      ...prev,
+                      [typedKey]: !prev[typedKey],
+                    }))
+                  }
+                >
+                  {key}
+                </DropdownMenuCheckboxItem>
+              );
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -138,7 +142,7 @@ export default function ChannelList() {
                 {visibleColumns.CreatedAt && <TableHead>Created At</TableHead>}
                 {visibleColumns.UpdatedAt && <TableHead>Updated At</TableHead>}
                 {showActionsColumn && (
-                <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 )}
               </TableRow>
             </TableHeader>
@@ -152,38 +156,39 @@ export default function ChannelList() {
                   {visibleColumns.UpdatedAt && (
                     <TableCell>{channel.updated_at}</TableCell>
                   )}
-                   {showActionsColumn && (
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                      {canEdit && (
-                        <DropdownMenuItem
-                          onClick={() => openEditDialog(channel)}
-                          className="text-blue-500"
-                        >
-                           
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit
-                        </DropdownMenuItem>
-                           )}
-                           {canDelete && (
-                        <DropdownMenuItem
-                          onClick={() => confirmDeleteChannel(channel.id)} // Modifier en confirmDeleteChannel
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                           )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                   )}
+                  {showActionsColumn && (
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => openEditDialog(channel)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                confirmDeleteChannel(channel.id as number)
+                              } // Modifier en confirmDeleteChannel
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

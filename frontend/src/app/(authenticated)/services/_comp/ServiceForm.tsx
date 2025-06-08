@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import SelectComponent from "@/components/Selectcomponents";
-import { LoaderIcon } from "lucide-react";
+import { Loader2, LoaderIcon } from "lucide-react";
 
 export default function ServiceFormPage() {
   const {
@@ -80,7 +80,9 @@ export default function ServiceFormPage() {
                     label: `${user.firstname} ${user.lastname}`,
                   }))}
                   value={selectedUsers}
-                  onChange={(value) => setValue("users", value)}
+                  onChange={(value) =>
+                    setValue("users", Array.isArray(value) ? value : [])
+                  }
                   placeholder="Select users"
                   isMulti
                   className="w-full text-base"

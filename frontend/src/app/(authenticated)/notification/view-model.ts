@@ -2,14 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { listNotificationsAction, markAsSeenAction } from "@/actions/users";
-import { useRouter } from "next/navigation";
 
 export const useNotificationsViewModel = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+
   const fetchNotifications = useCallback(async () => {
     setIsLoading(true);
     try {

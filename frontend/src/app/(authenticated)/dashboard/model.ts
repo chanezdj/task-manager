@@ -11,3 +11,30 @@ export const dashboardUserSchema = z.object({
 });
 
 export type DashboardUserData = z.infer<typeof dashboardUserSchema>;
+
+interface WeightData {
+  name: string;
+  total: number;
+  color: string;
+}
+
+export type ByTypeWeightData = {
+  SR: WeightData[];
+  PROJECT: WeightData[];
+  OTHERS: WeightData[];
+};
+export type User = {
+  id: number;
+  firstname: string;
+  lastname: string;
+};
+export type Task = {
+  id?: number;
+  name?: string;
+  start?: string;
+  end_date?: string;
+  due_date?: string;
+  launch_date?: string;
+  color?: string;
+  status?: string;
+};

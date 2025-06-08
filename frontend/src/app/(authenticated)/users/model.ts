@@ -1,24 +1,38 @@
-export type User = {
+import { z } from "zod";
+
+// ----- Interfaces typescript -----
+
+export interface RoleData {
+  id: number;
+  name: string;
+}
+
+export interface User {
   id: number;
   registration_number: string;
   firstname: string;
   lastname: string;
   email: string;
-  position: string;
+  position?: string;
+  avatar?: string;
+  service_id: number;
+
   service?: {
     id: number;
     name: string;
   };
-  roles: { id: number; name: string }[];
-};
 
-import { z } from "zod";
+  roles?: RoleData[];
 
-// Schéma de validation avec Zod
+  permissions?: string[];
+}
+
+// ----- Schéma Zod pour validation de formulaire -----
+
 export const userSchema = z.object({
   email: z.string().email("Adresse e-mail invalide."),
   roles: z.array(z.number()).min(1, "Sélectionnez au moins un rôle."),
 });
 
-// Type TypeScript basé sur le schéma Zod
+// Type dérivé pour formulaire ou update
 export type UserData = z.infer<typeof userSchema>;

@@ -12,17 +12,27 @@ import { listServiceAction } from "@/actions/services";
 import { listUsersAction } from "@/actions/users";
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState } from "react";
+import { ByTypeWeightData } from "./model";
+import { ServiceData } from "../services/model";
+import { User } from "./model";
+import { Task } from "./model";
 
 export function useDashboard() {
-  const [byTypeWeight, setByTypeWeight] = useState({});
-  const [userId, setUserId] = useState<number>();
+  const [byTypeWeight, setByTypeWeight] = useState<ByTypeWeightData>({
+    SR: [],
+    PROJECT: [],
+    OTHERS: [],
+  });
+
+  const [userId, setUserId] = useState<number | null>(null);
+
   const [srByMonth, setSrByMonth] = useState([]);
   const [srByWeight, setSrByWeight] = useState([]);
   const [srByChannel, setSrByChannel] = useState([]);
   const [srByStatus, setSrByStatus] = useState([]);
   const [projectByYear, setProjectByYear] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [allServices, setAllServices] = useState<ServiceData[]>([]);
   const { user } = useAuth();
   const [selectedService, setserviceSelected] = useState<number | undefined>(
     undefined
@@ -76,7 +86,7 @@ export function useDashboard() {
         if (projectRes.success) {
           //console.log(projectRes.data);
           const formattedTasks = projectRes.data.map(
-            (task: any, index: number) => {
+            (task: Task, index: number) => {
               const startDate = task.start ? new Date(task.start) : new Date();
               const endDate = task.end_date
                 ? new Date(task.end_date)
@@ -91,7 +101,8 @@ export function useDashboard() {
               return {
                 id: task.id || index,
                 name: task.name || "Sans titre",
-                start: new Date(task.start),
+                start: new Date(task.start ?? Date.now()),
+
                 end: endDate,
                 endtolip: task.end_date,
                 due: task.due_date,
@@ -120,14 +131,18 @@ export function useDashboard() {
     }
 
     fetchData();
-    console.log(userId);
+    //console.log(userId);
   }, [year, selectedService]);
 
   useEffect(() => {
     async function fetchByTypeWeight() {
       try {
         setLoadingByUser(true);
-        const res = await AllByUserAction(year, userId, selectedService); // 👈 seule action ciblée
+        const res = await AllByUserAction(
+          year,
+          userId ?? undefined,
+          selectedService
+        );
 
         if (res.success) {
           setByTypeWeight(res.data);

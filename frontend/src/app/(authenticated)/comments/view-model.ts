@@ -7,18 +7,11 @@ import {
   deleteCommentAction,
 } from "@/actions/comments";
 import { useAuth } from "@/context/AuthContext";
+import { Comment } from "./model";
 
 export const useComments = (activityId: string) => {
   const { user } = useAuth();
-  const [comments, setComments] = useState<
-    {
-      id: number;
-      content: string;
-      user: { id: number; first_name: string; last_name: string };
-      created_at: string;
-      files?: string[];
-    }[]
-  >([]);
+  const [comments, setComments] = useState<Comment[]>([]);
 
   const [newComment, setNewComment] = useState<string>("");
   const [newFiles, setNewFiles] = useState<File[]>([]);
@@ -29,12 +22,12 @@ export const useComments = (activityId: string) => {
     null
   );
   const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
-  const [commentToDelete, setCommentToDelete] = useState(null);
+  const [commentToDelete, setCommentToDelete] = useState<number | null>(null);
   const [showDialog, setShowDialog] = useState(false);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
-     const { permissions, loadingp } = useAuth();
-     const canCreate = !loadingp && permissions.includes("create-comment");
-     const canDelete = !loadingp && permissions.includes("delete-comment");
+  const { permissions, loadingp } = useAuth();
+  const canCreate = !loadingp && permissions.includes("create-comment");
+  const canDelete = !loadingp && permissions.includes("delete-comment");
   // Récupérer les commentaires
   useEffect(() => {
     if (!activityId) return;
@@ -44,20 +37,22 @@ export const useComments = (activityId: string) => {
       setError(null);
 
       const response = await listCommentAction(activityId);
-      console.log("✅ Réponse complète de l'API :", response);
+      //console.log("✅ Réponse complète de l'API :", response);
 
       if (response.success) {
         console.log("✅ Commentaires reçus :", response.data);
 
         // Vérification et normalisation des fichiers reçus
-        const normalizedComments = response.data.map((comment: any) => ({
+        const normalizedComments = response.data.map((comment: Comment) => ({
           ...comment,
           files: Array.isArray(comment.files) ? comment.files : [],
         }));
 
         setComments(normalizedComments);
       } else {
-        setError(response.error);
+        setError(
+          response.error ? response.error : "Erreur lors de vu du commentaire."
+        );
       }
       setLoading(false);
     };
@@ -103,6 +98,7 @@ export const useComments = (activityId: string) => {
         setError(response.error || "Erreur lors de l'ajout du commentaire.");
       }
     } catch (err) {
+      console.error("❌ Erreur création commentaire :", err);
       setError("Une erreur est survenue lors de la création du commentaire.");
     } finally {
       setIsSubmitting(false);
@@ -138,6 +134,7 @@ export const useComments = (activityId: string) => {
         setError(response.error || "Erreur lors de la suppression.");
       }
     } catch (err) {
+      console.error("❌ Erreur création commentaire :", err);
       setError(
         "Une erreur est survenue lors de la suppression du commentaire."
       );
@@ -175,6 +172,5 @@ export const useComments = (activityId: string) => {
     setOpenSuccessDialog,
     canCreate,
     canDelete,
-    
   };
 };

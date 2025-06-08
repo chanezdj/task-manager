@@ -10,8 +10,6 @@ import {
   CalendarDays,
   CalendarCheck,
   CalendarX,
-  AlarmClock,
-  BadgeCheck,
   Activity,
   RadioTower,
   Layers,
@@ -40,7 +38,7 @@ interface UserHistoryItem {
 }
 
 interface Task {
-  mandays: any;
+  mandays: number;
   title: string;
   description: string;
   start_date: string;
@@ -50,8 +48,15 @@ interface Task {
   status: TaskHistoryItem | null;
   priority: TaskHistoryItem | null;
   user: { id: number; firstname: string; lastname: string } | null;
-  activity: { id: number; name: string } | null;
-  type_activity: { id: number; name: string } | null;
+  activity: {
+    id: number;
+    title: string;
+    // description: string;
+    // start_date: string;
+    // due_date: string;
+    type_activity: { id: number; name: string } | null;
+    service_id: number;
+  } | null;
   channels: { id: number; name: string }[];
   users_history: UserHistoryItem[];
   statuses_history: TaskHistoryItem[];
@@ -193,20 +198,16 @@ export default function DetailTask({ taskId }: TaskDetailsProps) {
               ])}
             />
 
-          
-<TableHistorique
-  title="Priorities"
-  columns={["Name", "Changed At"]}
-  data={task.priorities_history.map((priority) => [
-    <span className="font-semibold" key={priority.id}>
-      {priority.name}
-    </span>,
-    priority.changed_at,
-  ])}
-/>
-
-
-           
+            <TableHistorique
+              title="Priorities"
+              columns={["Name", "Changed At"]}
+              data={task.priorities_history.map((priority) => [
+                <span className="font-semibold" key={priority.id}>
+                  {priority.name}
+                </span>,
+                priority.changed_at,
+              ])}
+            />
 
             <TableHistorique
               title="Statuses"

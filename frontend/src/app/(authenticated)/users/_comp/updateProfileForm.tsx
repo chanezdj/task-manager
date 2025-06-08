@@ -21,9 +21,9 @@ const UpdateProfileForm = () => {
   } = useUpdateProfile();
   const router = useRouter();
 
-  const handleServiceChange = (value: number | null) => {
-    setValue("service_id", value);
-  };
+  // const handleServiceChange = (value: number | null) => {
+  //   setValue("service_id", value ?? 0);
+  // };
 
   return (
     //<div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4">
@@ -50,7 +50,7 @@ const UpdateProfileForm = () => {
               setValue={setValue}
               selectedService={selectedService}
               allServices={allServices}
-              handleServiceChange={handleServiceChange}
+              //handleServiceChange={handleServiceChange}
             />
 
             {/* Boutons */}

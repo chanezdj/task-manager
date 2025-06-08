@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 // Actions API
 import {
@@ -11,14 +10,17 @@ import {
   deleteTypeActivityAction,
   // getTypeActivityByIdAction,
 } from "@/actions/typeActivities";
-import { ActivityData, ActivitySchema } from "./model";
+import {
+  TypeActivity,
+  TypeActivitySchema,
+  TypeActivityFormData,
+} from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les types d'activités
 export function useTypeActivityActions() {
-  const router = useRouter();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteTypeActivityId, setDeleteTypeActivityId] = useState<
     number | null
@@ -65,22 +67,14 @@ export function useTypeActivityActions() {
 
 // 📌 Gestion de la liste des types d'activités
 export function useTypeActivityList() {
-  const [typeActivities, setTypeActivities] = useState([]);
-  const [filteredTypeActivities, setFilteredTypeActivities] = useState([]);
+  const [typeActivities, setTypeActivities] = useState<TypeActivity[]>([]);
+  const [filteredTypeActivities, setFilteredTypeActivities] = useState<
+    TypeActivity[]
+  >([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [visibleColumns, setVisibleColumns] = useState({
-    ID: true,
-    Title: true,
-    Description: true,
-    StartDate: true,
-    DueDate: true,
-    EndDate: true,
-    Status: true,
-    ServiceID: true,
-    TypeActivityID: true,
-  });
 
   useEffect(() => {
     async function fetchTypeActivities() {
@@ -121,8 +115,6 @@ export function useTypeActivityList() {
     search,
     setSearch,
     setTypeActivities,
-    visibleColumns,
-    setVisibleColumns,
   };
 }
 export function useTypeActivityDialog(
@@ -132,15 +124,13 @@ export function useTypeActivityDialog(
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const router = useRouter();
-
   const {
     register,
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<ActivityData>({
-    resolver: zodResolver(ActivitySchema),
+  } = useForm<TypeActivityFormData>({
+    resolver: zodResolver(TypeActivitySchema),
     defaultValues: {
       name: typeActivity?.name || "",
     },
@@ -154,7 +144,7 @@ export function useTypeActivityDialog(
 
   // ✅ Ajout de `onOpenChange` et `onSuccess` en paramètres
   async function onSubmit(
-    data: ActivityData,
+    data: TypeActivityFormData,
     onOpenChange: (isOpen: boolean) => void,
     onSuccess: () => void
   ) {

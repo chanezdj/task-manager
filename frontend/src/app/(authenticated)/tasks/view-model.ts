@@ -21,31 +21,26 @@ import { listActivitiesAction } from "@/actions/activities";
 
 import { TaskData, taskSchema } from "./model";
 import { useAuth } from "@/context/AuthContext";
-import next from "next";
 
 import { listTypeActivities } from "@/actions/typeActivities";
-import { set } from "date-fns";
+
 import { listServiceAction } from "@/actions/services";
+import { ActivityDetailsType } from "../activities/model";
+import { UserData } from "@/lib/definitions/ModelUser";
+import { StatusData } from "../status/model";
+import { PriorityData } from "../priority/model";
+import { ChannelData } from "../channel/model";
 
 export function useTaskAction() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
-  function useDebouncedValue<T>(value: T, delay: number): T {
-    const [debouncedValue, setDebouncedValue] = useState(value);
 
-    useEffect(() => {
-      const timeout = setTimeout(() => setDebouncedValue(value), delay);
-      return () => clearTimeout(timeout);
-    }, [value, delay]);
-
-    return debouncedValue;
-  }
   const router = useRouter();
-  const [search, setSearch] = useState("");
+  //const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-  const [deletedTask, setDeletedTask] = useState<Task | null>(null);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
@@ -175,7 +170,7 @@ export function useTaskAction() {
 
       if (result.success) {
         setTasks(result.data.data);
-        console.log("task", result.data.data);
+        //console.log("task", result.data.data);
         setFilteredTasks(result.data.data);
         setTotalPages(result.data.meta.last_page);
       } else {
@@ -199,26 +194,26 @@ export function useTaskAction() {
   };
 
   // Filter users based on search
-  useEffect(() => {
-    if (!search) {
-      setFilteredTasks(tasks);
-    } else {
-      const lowercasedSearch = search.toLowerCase();
-      setFilteredTasks(
-        tasks.filter(
-          (task) =>
-            task.activity.title.toLowerCase().includes(lowercasedSearch) ||
-            task.user.lastname.toLowerCase().includes(lowercasedSearch) ||
-            task.user.firstname.toLowerCase().includes(lowercasedSearch) ||
-            task.title.toLowerCase().includes(lowercasedSearch) ||
-            task.status.name.toLowerCase().includes(lowercasedSearch) ||
-            task.activity.type_activity.name
-              .toLowerCase()
-              .includes(lowercasedSearch)
-        )
-      );
-    }
-  }, [search, tasks]);
+  //useEffect(() => {
+  //   if (!search) {
+  //     setFilteredTasks(tasks);
+  //   } else {
+  //     const lowercasedSearch = search.toLowerCase();
+  //     setFilteredTasks(
+  //       tasks.filter(
+  //         (task) =>
+  //           task.activity.title.toLowerCase().includes(lowercasedSearch) ||
+  //           task.user.lastname.toLowerCase().includes(lowercasedSearch) ||
+  //           task.user.firstname.toLowerCase().includes(lowercasedSearch) ||
+  //           task.title.toLowerCase().includes(lowercasedSearch) ||
+  //           task.status.name.toLowerCase().includes(lowercasedSearch) ||
+  //           task.activity.type_activity.name
+  //             .toLowerCase()
+  //             .includes(lowercasedSearch)
+  //       )
+  //     );
+  //   }
+  // }, [search, tasks]);
   const handleDeleteTask = async (taskId: string) => {
     setLoading(true);
     const result = await deleteTaskAction(taskId);
@@ -267,7 +262,7 @@ export function useTaskAction() {
     taskToDelete,
     openDeleteDialog,
     openSuccessDialog,
-    deletedTask,
+
     canEdit,
     canDelete,
     canCreate,
@@ -279,6 +274,7 @@ export function useTaskAction() {
     currentPage,
     prevPage,
     nextPage,
+
     setCurrentPage,
     totalPages,
   };
@@ -289,11 +285,11 @@ export function useUpdateTask() {
   const isUpdate = !!taskId;
 
   const router = useRouter();
-  const [allActivities, setAllActvities] = useState<Activity[]>([]);
-  const [allUsers, setAllUsers] = useState<Activity[]>([]);
-  const [allStatus, setAllStatus] = useState<Activity[]>([]);
-  const [allPriorities, setAllPriorities] = useState<Activity[]>([]);
-  const [allChannels, setAllChannels] = useState<Role[]>([]);
+  const [allActivities, setAllActvities] = useState<ActivityDetailsType[]>([]);
+  const [allUsers, setAllUsers] = useState<UserData[]>([]);
+  const [allStatus, setAllStatus] = useState<StatusData[]>([]);
+  const [allPriorities, setAllPriorities] = useState<PriorityData[]>([]);
+  const [allChannels, setAllChannels] = useState<ChannelData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -383,14 +379,14 @@ export function useUpdateTask() {
           );
         }
       } catch (err) {
-        //console.error("Erreur lors du chargement des données :", err);
+        console.error("Erreur lors du chargement des données :", err);
       } finally {
         setIsLoading(false);
       }
     }
 
     fetchData();
-  }, [taskId, setValue]);
+  }, [taskId, setValue, actor_id, isUpdate, user.service_id]);
 
   async function onSubmit(data: TaskData) {
     //console.log("Submitting data:", data);

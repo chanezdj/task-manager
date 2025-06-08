@@ -7,6 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   serviceSchema,
   ServiceData,
+  User,
+  Service,
 } from "@/app/(authenticated)/services/model";
 import { listUsersAction } from "@/actions/users";
 import {
@@ -21,9 +23,10 @@ import { useAuth } from "@/context/AuthContext";
 // Hook pour gérer le formulaire de création/mise à jour d'un service
 export function useServiceForm() {
   const { id } = useParams();
+  const stringId = id as string;
   const router = useRouter();
   const isUpdate = !!id;
-  const [allUsers, setAllUsers] = useState<{ id: number; email: string }[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const {
@@ -31,7 +34,7 @@ export function useServiceForm() {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ServiceData>({
     resolver: zodResolver(serviceSchema),
     defaultValues: {
@@ -50,11 +53,11 @@ export function useServiceForm() {
         console.log("users servis", usersRes.data.data);
 
         if (isUpdate) {
-          const serviceRes = await getServiceByIdAction(id);
+          const serviceRes = await getServiceByIdAction(stringId);
           const serviceData = serviceRes.data.data;
 
           setValue("name", serviceData.name);
-          setValue("users", serviceData.users?.map((u: any) => u.id) || []);
+          setValue("users", serviceData.users?.map((u: User) => u.id) || []);
         }
       } catch (err) {
         console.error("Erreur lors du chargement des données :", err);
@@ -64,12 +67,12 @@ export function useServiceForm() {
     }
 
     fetchData();
-  }, [id, isUpdate, setValue]);
+  }, [id, isUpdate, setValue, stringId]);
 
   async function onSubmit(data: ServiceData) {
     try {
       if (isUpdate) {
-        await updateServiceAction(id, data);
+        await updateServiceAction(stringId, data);
       } else {
         await createServiceAction(data);
       }
@@ -89,6 +92,7 @@ export function useServiceForm() {
     isLoading,
     errors,
     isUpdate,
+    isSubmitting,
   };
 }
 
@@ -117,7 +121,7 @@ export function useServiceViewModel() {
       setLoading(true);
       try {
         const result = await listServiceAction();
-        console.log("📋 Données reçues :", result);
+        //console.log("📋 Données reçues :", result);
         if (result.success && Array.isArray(result.data.data)) {
           setServices(result.data.data);
         } else {

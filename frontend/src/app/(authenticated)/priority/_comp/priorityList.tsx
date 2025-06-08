@@ -31,7 +31,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -39,9 +38,9 @@ import {
 } from "@/components/ui/dialog";
 import PriorityDialog from "./priorityDialog"; // Renommer le fichier en PriorityDialog
 
-
 export default function PriorityList() {
-  const { filteredPriorities, loading, error, search, setSearch } = usePriorityList(); // Modifier en PriorityList
+  const { filteredPriorities, loading, error, search, setSearch } =
+    usePriorityList(); // Modifier en PriorityList
   const {
     openSuccessDialog,
     setOpenSuccessDialog,
@@ -92,14 +91,14 @@ export default function PriorityList() {
           />
         </div>
         {canCreate && (
-        <Button
-          onClick={openCreateDialog}
-          variant="outline"
-          className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          New Priority
-        </Button>
+          <Button
+            onClick={openCreateDialog}
+            variant="outline"
+            className="ml-auto bg-black text-white hover:bg-gray-200 border border-gray-300"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Priority
+          </Button>
         )}
 
         <DropdownMenu>
@@ -139,14 +138,16 @@ export default function PriorityList() {
                 {visibleColumns.CreatedAt && <TableHead>Created At</TableHead>}
                 {visibleColumns.UpdatedAt && <TableHead>Updated At</TableHead>}
                 {showActionsColumn && (
-                <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 )}
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredPriorities.map((priority) => (
                 <TableRow key={priority.id}>
-                  {visibleColumns.Name && <TableCell>{priority.name}</TableCell>}
+                  {visibleColumns.Name && (
+                    <TableCell>{priority.name}</TableCell>
+                  )}
                   {visibleColumns.CreatedAt && (
                     <TableCell>{priority.created_at}</TableCell>
                   )}
@@ -154,35 +155,35 @@ export default function PriorityList() {
                     <TableCell>{priority.updated_at}</TableCell>
                   )}
                   {showActionsColumn && (
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                      {canEdit && (
-                        <DropdownMenuItem
-                          onClick={() => openEditDialog(priority)}
-                          className="text-blue-500"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit
-                        </DropdownMenuItem>
-                      )}
-                       {canDelete && (
-                        <DropdownMenuItem
-                          onClick={() => confirmDeletePriority(priority.id)} // Modifier en confirmDeletePriority
-                          className="text-red-500"
-                        >
-                          <Trash className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                       )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canEdit && (
+                            <DropdownMenuItem
+                              onClick={() => openEditDialog(priority)}
+                              className="text-blue-500"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <DropdownMenuItem
+                              onClick={() => confirmDeletePriority(priority.id)} // Modifier en confirmDeletePriority
+                              className="text-red-500"
+                            >
+                              <Trash className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
                   )}
                 </TableRow>
               ))}

@@ -7,11 +7,11 @@ import {
   useState,
   useCallback,
 } from "react";
-import { checkSession } from "@/actions/auth";
+import { checkSession, UserSession } from "@/actions/auth";
 import { usePathname } from "next/navigation";
 
 const AuthContext = createContext<{
-  user: any;
+  user: UserSession | null;
   permissions: string[];
   hasPermission: (permission: string) => boolean;
   loadingp: boolean;
@@ -19,7 +19,7 @@ const AuthContext = createContext<{
 } | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<UserSession | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [loadingp, setLoadingp] = useState(true);
   const pathname = usePathname();

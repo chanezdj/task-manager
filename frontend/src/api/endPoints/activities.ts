@@ -9,7 +9,7 @@ export const END_POINTS = {
 };
 
 export const ActivityApi = {
-  list: (page = null, perPage = null, serviceId?: number, filters = {}) =>
+  list: (page?: number, perPage?: number, serviceId?: number, filters = {}) =>
     axiosClient.get(END_POINTS.list, {
       params: {
         ...(page !== null ? { page } : {}),

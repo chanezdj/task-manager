@@ -25,10 +25,10 @@ export function useRoleActions() {
   const [deleteRoleId, setDeleteRoleId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const { permissions, loadingp } = useAuth();
-    const canEdit = !loadingp && permissions.includes("edit-role");
-    const canDelete = !loadingp && permissions.includes("delete-role");
-    const canCreate = !loadingp && permissions.includes("create-role");
-    const showActionsColumn = canDelete || canEdit;
+  const canEdit = !loadingp && permissions.includes("edit-role");
+  const canDelete = !loadingp && permissions.includes("delete-role");
+  const canCreate = !loadingp && permissions.includes("create-role");
+  const showActionsColumn = canDelete || canEdit;
 
   const handleCreateRole = () => {
     router.push("/roles/create");
@@ -116,6 +116,7 @@ export function useRoleList() {
     loading,
     error,
     deletedRole,
+    setDeletedRole,
     search,
     setSearch,
     setRoles,
@@ -165,7 +166,7 @@ export function useRoleForm() {
           setValue("name", roleData.name);
           setValue(
             "permissions",
-            roleData.permissions?.map((p: any) => p.id) || []
+            roleData.permissions?.map((p: { id: number }) => p.id) || []
           );
         }
       } catch (err) {

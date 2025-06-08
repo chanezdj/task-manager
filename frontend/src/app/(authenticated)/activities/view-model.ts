@@ -8,28 +8,42 @@ import {
   createActivityAction,
 } from "@/actions/activities";
 import { useParams } from "next/navigation";
-import { ActivityData, ActivitySchema } from "./model";
+import { ActivityData, ActivityDetailsType, ActivitySchema } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { listServiceAction } from "@/actions/services";
 import { listTypeActivities } from "@/actions/typeActivities";
 import { useAuth } from "@/context/AuthContext";
 import { listStatusAction } from "@/actions/statuses";
+import { Service, ServiceData } from "../services/model";
+import { StatusType } from "../status/model";
+import { TypeActivity } from "../typeActivities/model";
+type FiltersType = {
+  title: string;
+  service_id?: number | undefined;
+  typeActivity_id?: number;
+  status_id?: number;
+  month: string;
+  year: number;
+};
 
 export function useActivityList(typeFilter?: string) {
   const router = useRouter();
   const pathname = usePathname();
-  const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
-  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [allActivitiesTypes, setAllActivitiesTypes] = useState<TypeActivity[]>(
+    []
+  );
+  const [allServices, setAllServices] = useState<ServiceData[]>([]);
 
-  const [allStatus, setAllStatus] = useState<Service[]>([]);
-  const [activities, setActivities] = useState([]);
+  const [allStatus, setAllStatus] = useState<StatusType[]>([]);
+  const [activities, setActivities] = useState<ActivityDetailsType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-  const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
+  const [activityToDelete, setActivityToDelete] =
+    useState<ActivityDetailsType | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const currentYear = new Date().getFullYear();
   const { permissions, loadingp, user } = useAuth();
@@ -40,7 +54,7 @@ export function useActivityList(typeFilter?: string) {
   const canEdit = !loadingp && permissions.includes("edit-activity");
   const canDelete = !loadingp && permissions.includes("delete-activity");
   const canCreate = !loadingp && permissions.includes("create-activity");
-  const actor_id = !loadingp && user.service_id;
+  const actor_id = !loadingp && user?.service_id;
   const canCreateOnly =
     !loadingp && !canCreate && permissions.includes("create-my-activity");
   const canEditOnly =
@@ -64,7 +78,7 @@ export function useActivityList(typeFilter?: string) {
     launch_date: true,
   });
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(<FiltersType>{
     title: "",
     service_id: undefined,
     typeActivity_id: undefined,
@@ -72,7 +86,7 @@ export function useActivityList(typeFilter?: string) {
     month: "",
     year: currentYear,
   });
-  const [filtersDraft, setFiltersDraft] = useState({
+  const [filtersDraft, setFiltersDraft] = useState<FiltersType>({
     title: "",
     service_id: undefined,
     typeActivity_id: undefined,
@@ -81,14 +95,14 @@ export function useActivityList(typeFilter?: string) {
     year: currentYear,
   });
   useEffect(() => {
-    if (user && user.service.id) {
+    if (user && user.service_id) {
       setFiltersDraft((prev) => ({
         ...prev,
-        service_id: user.service.id,
+        service_id: user.service_id,
       }));
       setFilters((prev) => ({
         ...prev,
-        service_id: user.service.id,
+        service_id: user.service_id,
       }));
     }
   }, [user]);
@@ -102,8 +116,8 @@ export function useActivityList(typeFilter?: string) {
         typeof pathname === "string" &&
         pathname.startsWith("/myactivities")
       ) {
-        if (user?.service?.id) {
-          serviceId = user.service.id;
+        if (user?.service_id) {
+          serviceId = user.service_id;
         }
 
         // if (pathname.includes("/myactivities/myprojects")) {
@@ -157,7 +171,7 @@ export function useActivityList(typeFilter?: string) {
     if (!loadingp && user) {
       fetchActivities();
     }
-  }, [currentPage, perPage, filters, user]);
+  }, [currentPage, perPage, filters, user, loadingp, pathname, typeFilter]);
 
   const nextPage = () => {
     if (currentPage < totalPages) {
@@ -170,19 +184,24 @@ export function useActivityList(typeFilter?: string) {
       setCurrentPage(currentPage - 1);
     }
   };
-  const handleFilterChange = (key, value) => {
+  const handleFilterChange = (
+    key: string | "date",
+    value: string | "date" | null
+  ) => {
     setFiltersDraft((prev) => {
       if (key === "date") {
-        const date = new Date(value);
+        const date = value ? new Date(value) : new Date(); // si null → date actuelle
         return {
           ...prev,
-          month: date.getMonth() + 1,
-          year: date.getFullYear(),
+          month: (date.getMonth() + 1).toString(), // string attendue
+          year: date.getFullYear(), // number attendu
         };
       }
+
       return { ...prev, [key]: value };
     });
   };
+
   const applyFilters = () => {
     setFilters(filtersDraft);
   };
@@ -203,13 +222,17 @@ export function useActivityList(typeFilter?: string) {
     router.push(`/activities/show/${id}`);
   };
 
-  const handleDeleteActivity = async () => {
+  const handleDeleteActivity = async (
+    activityToDelete: ActivityDetailsType
+  ) => {
     if (!activityToDelete) return;
     try {
-      console.log("delete called,", activityToDelete);
+      //console.log("delete called,", activityToDelete);
       const response = await deleteActivityAction(activityToDelete.id);
       setActivities((prev) =>
-        prev.filter((activity) => activity.id !== activityToDelete)
+        prev.filter(
+          (activity: ActivityDetailsType) => activity.id !== activityToDelete.id
+        )
       );
       if (response.success) {
       }
@@ -274,11 +297,14 @@ export function useActivityList(typeFilter?: string) {
 
 export function useActivityForm() {
   const { id } = useParams();
+
   const router = useRouter();
   const isUpdate = !!id;
   const [allServices, setAllServices] = useState<Service[]>([]);
   const [allStatus, setAllStatus] = useState<Service[]>([]);
-  const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
+  const [allActivitiesTypes, setAllActivitiesTypes] = useState<TypeActivity[]>(
+    []
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { loadingp, user } = useAuth();
@@ -326,7 +352,8 @@ export function useActivityForm() {
         setAllActivitiesTypes(activityTypeData);
 
         if (isUpdate) {
-          const activityRes = await getActivityByIdAction(id);
+          const effectiveId = Array.isArray(id) ? id[0] : id;
+          const activityRes = await getActivityByIdAction(effectiveId);
           const activityData = activityRes.data.data;
 
           setValue("title", activityData.title);
@@ -343,7 +370,9 @@ export function useActivityForm() {
 
           setValue("type_activity_id", activityData.type_activity.id);
         } else {
-          setValue("service_id", service_id);
+          if (typeof service_id === "number") {
+            setValue("service_id", service_id);
+          }
         }
       } catch (err) {
         console.error("Erreur lors du chargement des données :", err);
@@ -353,7 +382,7 @@ export function useActivityForm() {
     }
 
     fetchData();
-  }, [id, isUpdate, service_id]);
+  }, [id, isUpdate, service_id, setValue]);
 
   async function onSubmit(data: ActivityData) {
     setIsSubmitting(true);
@@ -362,30 +391,28 @@ export function useActivityForm() {
 
       if (isUpdate) {
         //console.log("is called update", data);
-        res = await updateActivityAction(id, data);
+        const effectiveId = Array.isArray(id) ? id[0] : id;
+        res = await updateActivityAction(effectiveId, data);
       } else {
         res = await createActivityAction(data);
       }
 
       // Vérifie si `res` est défini avant de l'utiliser
       if (res && res.success) {
-        console.log("✅ Mise à jour réussie :", res.data);
+        // console.log("✅ Mise à jour réussie :", res.data);
         router.push("/activities");
       } else {
-        console.error(
-          "❌ Erreur lors de la mise à jour :",
-          res?.error || "Réponse invalide"
-        );
-        if (res?.error?.response) {
-          console.log("Détails de la réponse : ", res?.error.response.data); // Affiche la réponse complète
-        }
+        console.log("❌ Erreur lors de la mise à jour :");
+        // if (res?.error?.response) {
+        //   console.log("Détails de la réponse : ", res?.error.response.data); // Affiche la réponse complète
+        // }
       }
       setIsSubmitting(false);
     } catch (err) {
       console.error("❌ Erreur dans onSubmit :", err);
-      if (err.response) {
-        console.log("Détails de l'erreur : ", err.response.data); // Affiche la réponse complète en cas d'erreur
-      }
+      // if (err.response) {
+      //   console.log("Détails de l'erreur : ", err.response.data); // Affiche la réponse complète en cas d'erreur
+      // }
     }
   }
 

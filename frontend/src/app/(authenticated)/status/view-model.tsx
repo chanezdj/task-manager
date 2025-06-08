@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 // Actions API
 import {
@@ -17,7 +16,6 @@ import { useAuth } from "@/context/AuthContext";
 
 // 📌 Gestion des actions sur les statuts
 export function useStatusActions() {
-  const router = useRouter();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deleteStatusId, setDeleteStatusId] = useState<number | null>(null);
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
@@ -62,8 +60,10 @@ export function useStatusActions() {
 
 // 📌 Gestion de la liste des statuts
 export function useStatusList() {
-  const [statuses, setStatuses] = useState([]);
-  const [filteredStatuses, setFilteredStatuses] = useState([]);
+  const [statuses, setStatuses] = useState<StatusData[] | null>(null);
+  const [filteredStatuses, setFilteredStatuses] = useState<StatusData[] | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -122,8 +122,6 @@ export function useStatusDialog(
 ) {
   const isUpdate = !!status;
   const [isLoading, setIsLoading] = useState(false);
-
-  const router = useRouter();
 
   const {
     register,

@@ -1,10 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useActivityList } from "@/app/(authenticated)/activities/view-model";
 import { Button } from "@/components/ui/Button";
-import { saveAs } from "file-saver";
-
 import { Input } from "@/components/ui/input";
 import {
   MoreVertical,
@@ -34,7 +31,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -139,7 +135,7 @@ export default function ActivityList() {
           )}
           <ExportButton
             data={exportData}
-            filename="activities"
+            fileName="activities"
             columns={columns}
           />
         </div>
@@ -254,7 +250,10 @@ export default function ActivityList() {
                 }))}
                 value={filtersDraft.typeActivity_id || null}
                 onChange={(value) =>
-                  handleFilterChange("typeActivity_id", value)
+                  handleFilterChange(
+                    "typeActivity_id",
+                    value !== null ? String(value) : null
+                  )
                 }
                 placeholder="Select type"
                 className="h-9 text-sm"
@@ -265,13 +264,18 @@ export default function ActivityList() {
             <div className="space-y-1">
               <SelectComponent
                 options={allServices.map((service) => ({
-                  value: service.id,
+                  value: service.id as number,
                   label: service.name,
                 }))}
                 value={filtersDraft.service_id || null}
-                onChange={(value) => handleFilterChange("service_id", value)}
+                onChange={(value) =>
+                  handleFilterChange(
+                    "service_id",
+                    value !== null ? String(value) : null
+                  )
+                }
                 placeholder="Select service"
-                isSearchable
+                //isSearchable
                 className="h-9 text-sm"
               />
             </div>
@@ -284,7 +288,12 @@ export default function ActivityList() {
                   label: status.name,
                 }))}
                 value={filtersDraft.status_id || null}
-                onChange={(value) => handleFilterChange("status_id", value)}
+                onChange={(value) =>
+                  handleFilterChange(
+                    "status_id",
+                    value !== null ? String(value) : null
+                  )
+                }
                 placeholder="Select status"
                 className="h-9 text-sm"
               />
@@ -295,7 +304,7 @@ export default function ActivityList() {
               <SelectMonth
                 value={filtersDraft.month || ""}
                 onSelect={(month) => handleFilterChange("month", month)}
-                className="h-9 text-sm"
+                //className="h-9 text-sm"
               />
             </div>
 

@@ -15,8 +15,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-
-export default function CommentList({ activityId }) {
+type CommentListProps = {
+  activityId: number | string;
+};
+export default function CommentList({ activityId }: CommentListProps) {
   const { user, loadingp } = useAuth();
   const {
     comments,
@@ -27,7 +29,7 @@ export default function CommentList({ activityId }) {
     error,
     isSubmitting,
     handleCreateComment,
-    handleDeleteComment,
+    //handleDeleteComment,
     openSuccessDialog,
     confirmDelete,
     setShowDialog,
@@ -36,9 +38,9 @@ export default function CommentList({ activityId }) {
     setOpenSuccessDialog,
     canCreate,
     canDelete,
-  } = useComments(activityId);
+  } = useComments(activityId as string);
 
-  const commentsEndRef = useRef(null);
+  const commentsEndRef = useRef<HTMLDivElement>(null); // Add proper type annotation
 
   useEffect(() => {
     if (commentsEndRef.current) {
@@ -89,7 +91,7 @@ export default function CommentList({ activityId }) {
                       {comment.content}
                     </p>
 
-                    {comment.files?.length > 0 && (
+                    {comment.files && comment.files?.length > 0 && (
                       <div className="mt-2">
                         <ul className="mt-1 space-y-1">
                           {comment.files.map((file) => (

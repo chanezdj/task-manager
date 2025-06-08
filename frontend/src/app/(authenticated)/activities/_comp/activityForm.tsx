@@ -64,7 +64,11 @@ export default function ActivityFormPage() {
                         label: type.name,
                       }))}
                       value={selectedActivityType}
-                      onChange={(value) => setValue("type_activity_id", value)}
+                      onChange={(value) => {
+                        if (typeof value === "number") {
+                          setValue("type_activity_id", value);
+                        }
+                      }}
                       placeholder="Select activity type"
                       menuPortalTarget={
                         typeof document !== "undefined" ? document.body : null
@@ -132,7 +136,11 @@ export default function ActivityFormPage() {
                           label: status.name,
                         }))}
                         value={selectedStatus}
-                        onChange={(value) => setValue("status_id", value)}
+                        onChange={(value) => {
+                          if (typeof value === "number") {
+                            setValue("status_id", value);
+                          }
+                        }}
                         placeholder="Select status"
                         menuPortalTarget={
                           typeof document !== "undefined" ? document.body : null
@@ -157,7 +165,11 @@ export default function ActivityFormPage() {
                         label: service.name,
                       }))}
                       value={selectedService}
-                      onChange={(value) => setValue("service_id", value)}
+                      onChange={(value) => {
+                        if (typeof value === "number") {
+                          setValue("service_id", value);
+                        }
+                      }}
                       placeholder="Select service"
                       menuPortalTarget={
                         typeof document !== "undefined" ? document.body : null

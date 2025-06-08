@@ -1,18 +1,25 @@
 "use server";
 
 import { PriorityApi } from "@/api/endPoints/priorities";
-
+import { AxiosError } from "axios";
+interface ApiErrorResponse {
+  message?: string;
+  errors?: Record<string, string[]>;
+  [key: string]: unknown;
+}
 export async function listPriorityAction() {
   try {
     const response = await PriorityApi.list();
     return { success: true, data: response.data };
-  } catch (error) {
-    console.error("❌ Erreur lors de la récupération des priorités :", error);
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération PRIORITIES :", error);
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors du chargement des priorités.",
+        "Erreur lors du chargement PRIORITIES.",
     };
   }
 }
@@ -21,16 +28,15 @@ export async function getPriorityByIdAction(id: number | string) {
   try {
     const response = await PriorityApi.show(id);
     return { success: true, data: response.data };
-  } catch (error) {
-    console.error(
-      `❌ Erreur lors de la récupération de la priorité ${id} :`,
-      error
-    );
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération PRIORITIES :", error);
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la récupération de la priorité.",
+        "Erreur lors du chargement PRIORITIES.",
     };
   }
 }
@@ -44,53 +50,53 @@ export async function updatePriorityAction(
     const response = await PriorityApi.update(id, priorityData);
     console.log("✅ Priorité mise à jour :", response.data);
     return { success: true, data: response.data };
-  } catch (error) {
-    console.error(
-      `❌ Erreur lors de la mise à jour de la priorité ${id} :`,
-      error
-    );
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération PRIORITIES :", error);
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la mise à jour de la priorité.",
+        "Erreur lors du chargement PRIORITIES.",
     };
   }
 }
 
 export async function createPriorityAction(priorityData: { name: string }) {
   try {
-    console.log("🆕 Création d'une priorité...");
+    //console.log("🆕 Création d'une priorité...");
     const response = await PriorityApi.create(priorityData);
-    console.log("✅ Priorité créée :", response.data);
+    //console.log("✅ Priorité créée :", response.data);
     return { success: true, data: response.data };
-  } catch (error) {
-    console.error("❌ Erreur lors de la création de la priorité :", error);
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération PRIORITIES :", error);
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la création de la priorité.",
+        "Erreur lors du chargement PRIORITIES.",
     };
   }
 }
 
 export async function deletePriorityAction(id: number | string) {
   try {
-    console.log(`🗑️ Suppression de la priorité ${id}...`);
+    //console.log(`🗑️ Suppression de la priorité ${id}...`);
     await PriorityApi.delete(id);
-    console.log("✅ Priorité supprimée.");
+    //console.log("✅ Priorité supprimée.");
     return { success: true };
-  } catch (error) {
-    console.error(
-      `❌ Erreur lors de la suppression de la priorité ${id} :`,
-      error
-    );
+  } catch (err) {
+    const error = err as AxiosError<ApiErrorResponse>;
+    console.error("❌ Erreur lors de la récupération PRIORITIES :", error);
+
     return {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors de la suppression de la priorité.",
+        "Erreur lors du chargement PRIORITIES.",
     };
   }
 }

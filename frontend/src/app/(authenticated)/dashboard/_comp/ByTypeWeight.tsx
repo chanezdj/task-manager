@@ -8,12 +8,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-// Typage pour un utilisateur
-interface User {
-  id: number;
-  firstname: string;
-  lastname: string;
-}
+import { User } from "../model";
 
 // Typage pour le graphique (inchangé)
 interface WeightData {
@@ -33,14 +28,26 @@ interface TypeWeightChartProps {
   selectedUserId: number | null;
 }
 
-const renderCustomizedLabel = (props: any) => {
-  const { x, y, width, height, value } = props;
+type CustomLabelProps = {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  value?: number | string;
+};
 
+const renderCustomizedLabel = ({
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+  value,
+}: CustomLabelProps) => {
   return (
     <text
       x={x + width / 2}
       y={y + height / 2}
-      fill="#fff" // Couleur blanche pour un meilleur contraste
+      fill="#fff"
       textAnchor="middle"
       dominantBaseline="middle"
       fontSize={18}
@@ -57,18 +64,28 @@ const TypeWeightChart: React.FC<TypeWeightChartProps> = ({
   selectedUserId,
 }) => {
   // console.log("users", users);
-  const formattedData = ["SR", "PROJECT", "OTHERS"].map((type) => {
-    const entries = data[type];
-    const row: Record<string, any> = { type };
-    entries.forEach((item) => {
-      row[item.name] = item.total;
-    });
-    return row;
-  });
+  type FormattedRow = {
+    type: "SR" | "PROJECT" | "OTHERS";
+    [key: string]: string | number;
+  };
+
+  const activityTypes = ["SR", "PROJECT", "OTHERS"] as const;
+  type ActivityType = (typeof activityTypes)[number];
+
+  const formattedData: FormattedRow[] = activityTypes.map(
+    (type: ActivityType) => {
+      const entries = data[type];
+      const row: FormattedRow = { type };
+      entries.forEach((item) => {
+        row[item.name] = item.total;
+      });
+      return row;
+    }
+  );
 
   const uniqueWeights = Array.from(
     new Set(
-      ["SR", "PROJECT", "OTHERS"].flatMap((type) =>
+      activityTypes.flatMap((type: ActivityType) =>
         data[type].map((w) => w.name)
       )
     )
@@ -80,7 +97,9 @@ const TypeWeightChart: React.FC<TypeWeightChartProps> = ({
         <button
           onClick={() => onUserChange(null)}
           className={`px-3 py-1 rounded ${
-            selectedUserId === null ? "bg-red-600 text-white" : "bg-gray-200 dark:bg-gray-700 dark:text-white"
+            selectedUserId === null
+              ? "bg-red-600 text-white"
+              : "bg-gray-200 dark:bg-gray-700 dark:text-white"
           }`}
         >
           All users

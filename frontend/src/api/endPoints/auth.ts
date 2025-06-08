@@ -10,10 +10,10 @@ export const END_POINTS = {
 };
 
 export const authApi = {
-  login: (data) => axiosClient.post(END_POINTS.login, data),
-  register: (data) => axiosClient.post(END_POINTS.register, data),
+  login: (data: object) => axiosClient.post(END_POINTS.login, data),
+  register: (data: object) => axiosClient.post(END_POINTS.register, data),
   checkUser: () => axiosClient.get(END_POINTS.check),
-  refresh: (data) => axiosClient.post(END_POINTS.refresh, data),
+  refresh: (data: object) => axiosClient.post(END_POINTS.refresh, data),
   logout: () => axiosClient.post(END_POINTS.logout),
-  profile: (data) => axiosClient.put(END_POINTS.profile, data),
+  profile: (data: object) => axiosClient.put(END_POINTS.profile, data),
 };

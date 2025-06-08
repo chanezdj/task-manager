@@ -1,7 +1,7 @@
 "use client";
 import { useTaskAction } from "@/app/(authenticated)/tasks/view-model";
 import { Button } from "@/components/ui/Button";
-import { MoreVertical, Edit, Trash, Eye, Plus } from "lucide-react";
+import { MoreVertical, Edit, Trash, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogFooter,
   DialogTitle,
@@ -30,15 +29,17 @@ import PaginationComponent from "@/components/Pagination";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-
-export default function DetailsTasks({ activityId }) {
+interface ActivityDetailsProps {
+  activityId: number;
+}
+export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
   const {
     handleDeleteTask,
     taskToDelete,
     setTaskToDelete,
     setOpenSuccessDialog,
     openSuccessDialog,
-    deletedTask,
+
     openDeleteDialog,
     setOpenDeleteDialog,
   } = useTaskAction();
@@ -48,7 +49,7 @@ export default function DetailsTasks({ activityId }) {
     handleViewTask,
     detailTask,
     loading,
-    error,
+    //error,
     canCreate,
     canDelete,
     canEdit,
@@ -256,10 +257,7 @@ export default function DetailsTasks({ activityId }) {
         <DialogContent>
           <DialogTitle>Confirm Deletion</DialogTitle>
           {taskToDelete && (
-            <p>
-              Are you sure you want to delete {taskToDelete.firstname}{" "}
-              {taskToDelete.lastname}?
-            </p>
+            <p>Are you sure you want to delete {taskToDelete.title} </p>
           )}
           <DialogFooter>
             <Button
@@ -287,8 +285,7 @@ export default function DetailsTasks({ activityId }) {
         <DialogContent>
           <DialogTitle>Success</DialogTitle>
           <DialogDescription>
-            The task {deletedTask?.title} of activity{" "}
-            {deletedTask?.activity.title} has been deleted successfully.
+            The task has been deleted successfully.
           </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>

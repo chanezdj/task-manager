@@ -1,9 +1,8 @@
 export type User = {
-    id: number;
-    email: string;
-    roles: string[];
+  id: number;
+  email: string;
+  roles: string[];
 };
-
 
 import { z } from "zod";
 
@@ -15,3 +14,8 @@ export const userSchema = z.object({
 
 // Type TypeScript basé sur le schéma Zod
 export type UserData = z.infer<typeof userSchema>;
+export type Role = {
+  id: number;
+  name: string;
+  permissions: string[];
+};

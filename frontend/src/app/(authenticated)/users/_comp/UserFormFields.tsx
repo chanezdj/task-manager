@@ -2,13 +2,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
 import SelectComponent from "@/components/Selectcomponents";
+import { UserData } from "@/lib/definitions/ModelUser";
 
 interface UserFormFieldsProps {
-  register: UseFormRegister<any>;
-  errors: FieldErrors<any>;
-  setValue: UseFormSetValue<any>;
+  register: UseFormRegister<UserData>;
+  errors: FieldErrors<UserData>;
+  setValue: UseFormSetValue<UserData>;
   selectedService: number | null;
-  allServices: any[];
+  allServices: { id: number; name: string }[];
 }
 
 const UserFormFields = ({

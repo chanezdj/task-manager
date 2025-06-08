@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Edit,
   Trash,
-  Eye,
   LoaderIcon,
 } from "lucide-react";
 
@@ -30,7 +29,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogFooter,
   DialogTitle,
@@ -59,7 +57,7 @@ export default function UsersTable() {
     setUserToDelete,
     setOpenSuccessDialog,
     openSuccessDialog,
-    deletedUser,
+
     openDeleteDialog,
     setOpenDeleteDialog,
     canDelete,
@@ -117,9 +115,13 @@ export default function UsersTable() {
                 label: service.name,
               }))}
               value={selectedService || null}
-              onChange={(value) => setserviceSelected(value)}
+              onChange={(value) => {
+                if (typeof value === "number" || value === null) {
+                  setserviceSelected(value);
+                }
+              }}
               placeholder="Select service"
-              isSearchable
+              //isSearchable
               className="h-10 text-sm"
             />
           )}
@@ -205,7 +207,7 @@ export default function UsersTable() {
                 {filteredUsers.map((user) => (
                   <TableRow
                     key={user.id}
-                    onClick={() => handleViewUser(user.id)}
+                    onClick={() => handleViewUser(user.id.toString())}
                     className="cursor-pointer hover:bg-gray-100"
                   >
                     {visibleColumns.registration_number && (
@@ -230,12 +232,12 @@ export default function UsersTable() {
                     )}
                     {visibleColumns.roles && (
                       <TableCell>
-                        {user.roles.map((role) => role.name).join(", ")}
+                        {user?.roles?.map((role) => role.name).join(", ")}
                       </TableCell>
                     )}
                     {(showActionsColumn ||
                       (showOnly &&
-                        actor_id == user.service.id &&
+                        actor_id == user?.service?.id &&
                         actor != user.id)) && (
                       <TableCell className="text-right">
                         <DropdownMenu>
@@ -246,11 +248,12 @@ export default function UsersTable() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             {(canEdit ||
-                              (canEditOnly && actor_id == user.service.id)) && (
+                              (canEditOnly &&
+                                actor_id == user?.service?.id)) && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation(); // Empêche la propagation du clic
-                                  handleUpdateUser(user.id);
+                                  handleUpdateUser(user.id.toString());
                                 }}
                                 className="text-blue-500"
                               >
@@ -260,7 +263,7 @@ export default function UsersTable() {
                             )}
                             {(canDelete ||
                               (canDeleteOnly &&
-                                actor_id == user.service.id)) && (
+                                actor_id == user?.service?.id)) && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation(); // Empêche la propagation du clic
@@ -315,7 +318,7 @@ export default function UsersTable() {
               variant="destructive"
               onClick={() => {
                 if (userToDelete) {
-                  handleDeleteUser(userToDelete.id);
+                  handleDeleteUser(userToDelete.id.toString());
                   setOpenDeleteDialog(false); // Fermer la boîte de dialogue après suppression
                   setUserToDelete(null); // Réinitialiser l'utilisateur à supprimer
                 }
@@ -330,8 +333,7 @@ export default function UsersTable() {
         <DialogContent>
           <DialogTitle>Success</DialogTitle>
           <DialogDescription>
-            The user {deletedUser?.firstname} {deletedUser?.lastname} has been
-            deleted successfully.
+            The user has been deleted successfully.
           </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>

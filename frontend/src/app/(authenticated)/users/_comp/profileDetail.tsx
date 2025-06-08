@@ -4,23 +4,25 @@ import { useEffect, useState } from "react";
 import { checkSession } from "@/actions/auth";
 import { getUserByIdAction } from "@/actions/users";
 import DetailsCard from "@/components/DetailCard";
-import { AtSign, Briefcase, Users, Key, Shield, Lock } from "lucide-react";
+import { Briefcase, Users, Key, Shield, Lock } from "lucide-react";
+import { User } from "../model"; // Assure-toi que ce chemin pointe bien vers le type User
 
 interface UserDetailsProps {
   userId?: number | null;
 }
 
 export default function UserCard({ userId = null }: UserDetailsProps) {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-
+  const permissions = user?.permissions ?? [];
+  const roles = user?.roles ?? [];
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
         const profile = userId
           ? await getUserByIdAction(userId)
           : await checkSession();
-        setUser(profile?.data?.data || profile);
+        setUser((profile?.data?.data as User) || (profile as User));
       } catch (error) {
         console.error("Erreur lors de la récupération des informations", error);
       } finally {
@@ -58,8 +60,8 @@ export default function UserCard({ userId = null }: UserDetailsProps) {
       icon: Shield,
       label: "Roles",
       value:
-        user.roles?.length > 0
-          ? user.roles.map((role: any) => role.name).join(", ")
+        roles?.length > 0
+          ? roles.map((role) => role.name).join(", ")
           : "No roles assigned",
       color: "text-yellow-600",
     },
@@ -80,14 +82,15 @@ export default function UserCard({ userId = null }: UserDetailsProps) {
           <hr className="my-6 border-t-2 border-gray-300 dark:border-gray-600 mt-4" />
         </div>
         {/* Permissions */}
-        <div className="w-full  border-gray-300 dark:border-gray-700 pt-4 mt-4">
+        <div className="w-full border-gray-300 dark:border-gray-700 pt-4 mt-4">
           <p className="flex items-center gap-3 text-lg font-bold text-gray-900 dark:text-gray-100">
             <Lock className="text-gray-600 dark:text-gray-400" size={22} />{" "}
             Permissions
           </p>
-          {user?.permissions?.length > 0 ? (
+
+          {permissions.length > 0 ? (
             <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 w-full">
-              {user.permissions.map((permission: string, index: number) => (
+              {permissions.map((permission, index) => (
                 <div
                   key={index}
                   className="bg-gray-100 dark:bg-gray-700 p-2 rounded-md shadow-sm text-center w-full"

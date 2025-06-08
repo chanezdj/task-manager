@@ -1,13 +1,20 @@
-import React, { PureComponent } from "react";
 import {
   PieChart,
   Pie,
-  Sector,
   Legend,
   Cell,
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+interface CustomizedLabelProps {
+  cx: number;
+  cy: number;
+  midAngle: number;
+  innerRadius: number;
+  outerRadius: number;
+  percent: number;
+  index: number;
+}
 
 const RADIAN = Math.PI / 180;
 const renderCustomizedLabel = ({
@@ -17,8 +24,7 @@ const renderCustomizedLabel = ({
   innerRadius,
   outerRadius,
   percent,
-  index,
-}) => {
+}: CustomizedLabelProps) => {
   const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
   const y = cy + radius * Math.sin(-midAngle * RADIAN);

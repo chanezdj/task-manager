@@ -4,17 +4,15 @@ import { useTaskAction } from "@/app/(authenticated)/tasks/view-model";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { saveAs } from "file-saver";
+
 import {
   MoreVertical,
   Search,
   ChevronDown,
   Edit,
   Trash,
-  Eye,
   Plus,
   Filter,
-  Download,
   LoaderIcon,
 } from "lucide-react";
 
@@ -35,7 +33,6 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogFooter,
   DialogTitle,
@@ -44,8 +41,9 @@ import {
 import PaginationComponent from "@/components/Pagination";
 import { Progress } from "@/components/ui/progress";
 import SelectComponent from "@/components/Selectcomponents";
-import { useState } from "react";
+
 import ExportButton from "@/components/export";
+import { ChannelType } from "../../channel/model";
 
 export default function TasksTable() {
   const {
@@ -66,7 +64,7 @@ export default function TasksTable() {
     allServices,
     setOpenSuccessDialog,
     openSuccessDialog,
-    deletedTask,
+
     openDeleteDialog,
     setOpenDeleteDialog,
     handleCreateTask,
@@ -110,7 +108,7 @@ export default function TasksTable() {
       ? `${task.user.firstname} ${task.user.lastname}`
       : "", // acteur assigné à la tâche
 
-    Channel: task.channels?.map((c) => c.name).join(", "),
+    Channel: task.channels?.map((c: ChannelType) => c.name).join(", "),
   }));
   const columns = [
     "ID",
@@ -144,7 +142,7 @@ export default function TasksTable() {
               New Task
             </Button>
           )}
-          <ExportButton data={exportData} filename="tasks" columns={columns} />
+          <ExportButton data={exportData} fileName="tasks" columns={columns} />
         </div>
       </div>
 
@@ -272,7 +270,7 @@ export default function TasksTable() {
                 value={filtersDraft.user_id || null}
                 onChange={(value) => handleFilterChange("user_id", value)}
                 placeholder="Select actor"
-                isSearchable
+                //isSearchable
                 className="h-9 text-sm"
               />
             </div>
@@ -313,7 +311,7 @@ export default function TasksTable() {
                 value={filtersDraft.service_id || null}
                 onChange={(value) => handleFilterChange("service_id", value)}
                 placeholder="Select service"
-                isSearchable
+                //isSearchable
                 className="h-10 text-sm"
               />
             </div>
@@ -487,7 +485,7 @@ export default function TasksTable() {
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         {task.channels?.length > 0 ? (
-                          task.channels.map((channel) => (
+                          task.channels.map((channel: ChannelType) => (
                             <Badge
                               key={`${task.id}-${channel.id}`}
                               variant="outline"
@@ -582,8 +580,8 @@ export default function TasksTable() {
           <DialogTitle>Confirm Deletion</DialogTitle>
           {taskToDelete && (
             <p>
-              Are you sure you want to delete {taskToDelete.firstname}{" "}
-              {taskToDelete.lastname}?
+              Are you sure you want to delete {taskToDelete.title} of activity{" "}
+              {taskToDelete?.activity.title} ?
             </p>
           )}
           <DialogFooter>
@@ -613,8 +611,7 @@ export default function TasksTable() {
         <DialogContent>
           <DialogTitle>Success</DialogTitle>
           <DialogDescription>
-            The task {deletedTask?.title} of activity{" "}
-            {deletedTask?.activity.title} has been deleted successfully.
+            The task has been deleted successfully.
           </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setOpenSuccessDialog(false)}>OK</Button>

@@ -7,7 +7,8 @@ import ProjectTimelineChart from "./_comp/ProjectByYearChart";
 import SRByStatusChart from "./_comp/SRByStatusChart";
 import TypeWeightChart from "@/app/(authenticated)/dashboard/_comp/ByTypeWeight";
 import { LoaderIcon } from "lucide-react";
-import { Select, SelectItem } from "@/components/ui/select";
+//import { Select, SelectItem } from "@/components/ui/select";
+
 import SelectComponent from "@/components/Selectcomponents";
 import ExportPDFButton from "./_comp/exportdashboard";
 
@@ -42,7 +43,7 @@ export default function DashboardPage() {
     <div className="p-6 space-y-8 w-full">
       {" "}
       {/* Suppression de max-w-7xl */}
-      <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm py-5 border-b border-gray-300 dark:border-gray-700">
+      <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 py-1 border-b border-gray-300 dark:border-gray-700">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
             Program Analytics Dashboard
@@ -62,13 +63,14 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-4">
             <SelectComponent
               options={allServices.map((service) => ({
-                value: service.id,
+                value: service.id as number,
                 label: service.name,
               }))}
-              value={selectedService || null}
-              onChange={(value) => setserviceSelected(value)}
+              value={selectedService ?? null}
+              onChange={(value) =>
+                setserviceSelected((value as number | null) ?? undefined)
+              }
               placeholder="Select service"
-              isSearchable
               className="h-10 text-sm"
             />
 
