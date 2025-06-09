@@ -9,7 +9,7 @@ import {
   updateStatusAction,
   deleteStatusAction,
 } from "@/actions/statuses";
-import { StatusData, StatusSchema } from "./model";
+import { StatusData, StatusSchema, StatusType } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/context/AuthContext";
@@ -60,8 +60,8 @@ export function useStatusActions() {
 
 // 📌 Gestion de la liste des statuts
 export function useStatusList() {
-  const [statuses, setStatuses] = useState<StatusData[] | null>(null);
-  const [filteredStatuses, setFilteredStatuses] = useState<StatusData[] | null>(
+  const [statuses, setStatuses] = useState<StatusType[] | null>(null);
+  const [filteredStatuses, setFilteredStatuses] = useState<StatusType[] | null>(
     null
   );
   const [loading, setLoading] = useState(true);
@@ -96,9 +96,10 @@ export function useStatusList() {
     } else {
       const lowercasedSearch = search.toLowerCase();
       setFilteredStatuses(
-        statuses.filter((status) =>
-          status.name.toLowerCase().includes(lowercasedSearch)
-        )
+        statuses &&
+          statuses.filter((status) =>
+            status.name.toLowerCase().includes(lowercasedSearch)
+          )
       );
     }
   }, [search, statuses]);

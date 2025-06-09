@@ -37,6 +37,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import StatusDialog from "./StatusDialog";
+import { StatusType } from "../model";
 
 export default function StatusList() {
   const { filteredStatuses, loading, error, search, setSearch } =
@@ -72,7 +73,7 @@ export default function StatusList() {
     setOpenDialog(true);
   };
 
-  const openEditDialog = (status) => {
+  const openEditDialog = (status: StatusType) => {
     setSelectedStatus(status);
     setOpenDialog(true);
   };
@@ -110,7 +111,9 @@ export default function StatusList() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
+            {(
+              Object.keys(visibleColumns) as (keyof typeof visibleColumns)[]
+            ).map((key) => (
               <DropdownMenuCheckboxItem
                 key={key}
                 checked={visibleColumns[key]}
@@ -131,7 +134,7 @@ export default function StatusList() {
       {loading && <p className="text-gray-500 text-center">Loading...</p>}
       {error && <p className="text-red-500 text-center">Error: {error}</p>}
 
-      {!loading && !error && filteredStatuses.length > 0 ? (
+      {!loading && !error && filteredStatuses && filteredStatuses.length > 0 ? (
         <div className="overflow-x-auto rounded-md border w-full">
           <Table className="table-auto w-full">
             <TableHeader className="bg-gray-100">
@@ -146,7 +149,7 @@ export default function StatusList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredStatuses.map((status) => (
+              {filteredStatuses?.map((status) => (
                 <TableRow key={status.id}>
                   {visibleColumns.Name && <TableCell>{status.name}</TableCell>}
                   {visibleColumns.color && (

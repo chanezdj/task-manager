@@ -7,7 +7,7 @@ import { LoaderIcon } from "lucide-react";
 
 export default function ActivityTasksPage() {
   const params = useParams();
-  const activityId = params?.id ? parseInt(params.id as string, 10) : undefined;
+  const activityId = params?.id as string;
   const { loading, dataFetched } = useTasks(activityId);
 
   if (loading || !dataFetched) {

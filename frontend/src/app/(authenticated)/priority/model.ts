@@ -9,3 +9,9 @@ export const PrioritySchema = z.object({
 
 // Type des données de priorité en TypeScript
 export type PriorityData = z.infer<typeof PrioritySchema>;
+export type PriorityType = {
+  id: number;
+  name: string;
+  created_at: string;
+  updated_at: string;
+};

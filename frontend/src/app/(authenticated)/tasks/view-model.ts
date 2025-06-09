@@ -19,7 +19,7 @@ import {
 } from "@/actions/task";
 import { listActivitiesAction } from "@/actions/activities";
 
-import { TaskData, taskSchema } from "./model";
+import { TaskData, taskSchema, TaskType } from "./model";
 import { useAuth } from "@/context/AuthContext";
 
 import { listTypeActivities } from "@/actions/typeActivities";
@@ -27,13 +27,15 @@ import { listTypeActivities } from "@/actions/typeActivities";
 import { listServiceAction } from "@/actions/services";
 import { ActivityDetailsType } from "../activities/model";
 import { UserData } from "@/lib/definitions/ModelUser";
-import { StatusData } from "../status/model";
-import { PriorityData } from "../priority/model";
-import { ChannelData } from "../channel/model";
+import { StatusType } from "../status/model";
+import { PriorityType } from "../priority/model";
+import { ChannelType } from "../channel/model";
+import { ServiceData } from "../services/model";
+import { TypeActivity } from "../typeActivities/model";
 
 export function useTaskAction() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
+  const [tasks, setTasks] = useState<TaskType[]>([]);
+  const [filteredTasks, setFilteredTasks] = useState<TaskType[]>([]);
 
   const router = useRouter();
   //const [search, setSearch] = useState("");
@@ -44,14 +46,16 @@ export function useTaskAction() {
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
-  const [allActivitiesTypes, setAllActivitiesTypes] = useState<Service[]>([]);
-  const [allUsers, setAllUsers] = useState<Service[]>([]);
-  const [allServices, setAllServices] = useState<Service[]>([]);
+  const [allActivitiesTypes, setAllActivitiesTypes] = useState<TypeActivity[]>(
+    []
+  );
+  const [allUsers, setAllUsers] = useState<UserData[]>([]);
+  const [allServices, setAllServices] = useState<ServiceData[]>([]);
   const [selectedService, setserviceSelected] = useState();
-  const [allStatus, setAllStatus] = useState<Service[]>([]);
-  const [allChannels, setAllChannels] = useState<Service[]>([]);
+  const [allStatus, setAllStatus] = useState<StatusType[]>([]);
+  const [allChannels, setAllChannels] = useState<ChannelType[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<TaskType | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -70,16 +74,27 @@ export function useTaskAction() {
     progress: false,
     mandays: false,
   });
-  const [filters, setFilters] = useState({
+  interface Filters {
+    [key: string]: string | undefined | number;
+
+    activity_title: string;
+    type_activity?: number;
+    user_id?: number;
+    status_id?: number;
+    service_id?: number;
+    channel_id?: number;
+  }
+
+  const [filters, setFilters] = useState<Filters>({
     activity_title: "",
     type_activity: undefined,
     user_id: undefined,
     status_id: undefined,
     service_id: undefined,
-
     channel_id: undefined,
   });
-  const [filtersDraft, setFiltersDraft] = useState({
+
+  const [filtersDraft, setFiltersDraft] = useState<Filters>({
     activity_title: "",
     type_activity: undefined,
     user_id: undefined,
@@ -87,13 +102,12 @@ export function useTaskAction() {
     service_id: undefined,
     channel_id: undefined,
   });
-
   const { permissions, loadingp, user } = useAuth();
   const canEdit = !loadingp && permissions.includes("edit-task");
   const canDelete = !loadingp && permissions.includes("delete-task");
   const canCreate = !loadingp && permissions.includes("create-task");
   const showActionsColumn = canDelete || canEdit;
-  const actor_id = !loadingp && user.service_id;
+  const actor_id = !loadingp && user?.service_id;
 
   // const selectedService = watch("service_id");
   // const selectedActivityType = watch("type_activity_id");
@@ -108,8 +122,11 @@ export function useTaskAction() {
   const handleCreateTask = () => {
     router.push(`/tasks/create`);
   };
-  //Fonction de mise à jour des filtres
-  const handleFilterChange = (name, value) => {
+  //Fonction de mise à jour des filtre
+  const handleFilterChange = (
+    name: keyof Filters,
+    value: number | undefined | string
+  ) => {
     setFiltersDraft((prevFilters) => ({
       ...prevFilters,
       [name]: value,
@@ -123,14 +140,15 @@ export function useTaskAction() {
     }));
   };
   useEffect(() => {
-    if (user && user.service.id) {
+    if (user && user?.service_id) {
+      const serviceId = user.service_id;
       setFiltersDraft((prev) => ({
         ...prev,
-        service_id: user.service.id,
+        service_id: serviceId,
       }));
       setFilters((prev) => ({
         ...prev,
-        service_id: user.service.id,
+        service_id: serviceId,
       }));
     }
   }, [user]);
@@ -147,7 +165,9 @@ export function useTaskAction() {
         result,
         ServicesRes,
       ] = await Promise.all([
-        listUsersAction(null, null, { service_id: filters.service_id }),
+        listUsersAction(undefined, undefined, {
+          service_id: filters.service_id,
+        }),
         listTypeActivities(),
         listStatusAction(),
         listChannelAction(),
@@ -219,7 +239,9 @@ export function useTaskAction() {
     const result = await deleteTaskAction(taskId);
 
     if (result.success) {
-      const updatedtasks = tasks.filter((task) => task.id !== taskId);
+      const updatedtasks = tasks.filter(
+        (task) => task.id.toString() !== taskId
+      );
       setTasks(updatedtasks);
       setFilteredTasks(updatedtasks); // Mise à jour correcte
 
@@ -282,14 +304,16 @@ export function useTaskAction() {
 
 export function useUpdateTask() {
   const { id, taskId } = useParams();
+  const stringId = id?.toString();
+  const stringTaskId = id?.toString();
   const isUpdate = !!taskId;
 
   const router = useRouter();
   const [allActivities, setAllActvities] = useState<ActivityDetailsType[]>([]);
   const [allUsers, setAllUsers] = useState<UserData[]>([]);
-  const [allStatus, setAllStatus] = useState<StatusData[]>([]);
-  const [allPriorities, setAllPriorities] = useState<PriorityData[]>([]);
-  const [allChannels, setAllChannels] = useState<ChannelData[]>([]);
+  const [allStatus, setAllStatus] = useState<StatusType[]>([]);
+  const [allPriorities, setAllPriorities] = useState<PriorityType[]>([]);
+  const [allChannels, setAllChannels] = useState<ChannelType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -334,10 +358,10 @@ export function useUpdateTask() {
         const [channelsRes, actvityRes, statusRes, priorityRes, usersRes] =
           await Promise.all([
             listChannelAction(),
-            listActivitiesAction(null, null, actor_id),
+            listActivitiesAction(undefined, undefined, actor_id as number),
             listStatusAction(),
             listPriorityAction(),
-            listUsersAction(null, null, filters),
+            listUsersAction(undefined, undefined, filters),
           ]);
 
         const channelData = channelsRes.data;
@@ -353,9 +377,9 @@ export function useUpdateTask() {
         setAllUsers(userData);
         //console.log("new ", userData);
 
-        if (isUpdate) {
+        if (isUpdate && stringTaskId) {
           // console.log("is update yes ", isUpdate);
-          const taskRes = await getTaskByIdAction(taskId);
+          const taskRes = await getTaskByIdAction(stringTaskId);
 
           const taskData = taskRes.data;
           //console.log("data update", taskData);
@@ -375,7 +399,7 @@ export function useUpdateTask() {
           //console.log("task service_id récupéré :", taskData.service_id);
           setValue(
             "channels",
-            taskData.channels.map((channel) => channel.id)
+            taskData.channels.map((channel: ChannelType) => channel.id)
           );
         }
       } catch (err) {
@@ -386,14 +410,22 @@ export function useUpdateTask() {
     }
 
     fetchData();
-  }, [taskId, setValue, actor_id, isUpdate, user.service_id]);
+  }, [
+    taskId,
+    setValue,
+    actor_id,
+    isUpdate,
+    user?.service_id,
+    stringId,
+    stringTaskId,
+  ]);
 
   async function onSubmit(data: TaskData) {
     //console.log("Submitting data:", data);
     setIsSubmitting(true);
     try {
-      if (isUpdate) {
-        await updateTaskAction(taskId, data);
+      if (isUpdate && stringTaskId) {
+        await updateTaskAction(stringTaskId, data);
       } else {
         await createTaskAction(data);
       }

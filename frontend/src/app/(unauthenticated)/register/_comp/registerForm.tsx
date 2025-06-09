@@ -14,10 +14,11 @@ import { listServiceAction } from "@/actions/services";
 import { Eye, EyeOff, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import SelectComponent from "@/components/Selectcomponents";
+import { Service } from "@/app/(authenticated)/services/model";
 
 export default function RegisterForm() {
   const { handleRegister, error, loading } = useRegister();
-  const [services, setServices] = useState<{ id: string; name: string }[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -25,7 +26,7 @@ export default function RegisterForm() {
     async function fetchServices() {
       const serviceList = await listServiceAction();
       const serviceData = serviceList.data.data;
-      console.log("services ", serviceList.data.data);
+      //console.log("services ", serviceList.data.data);
       setServices(serviceData);
     }
     fetchServices();
@@ -43,7 +44,7 @@ export default function RegisterForm() {
   });
 
   const onSubmit = (data: SignUpFormInputs) => {
-    console.log("Form Data:", data);
+    //console.log("Form Data:", data);
     handleRegister(data);
   };
 
@@ -117,14 +118,15 @@ export default function RegisterForm() {
         <div className="space-y-1">
           <SelectComponent
             options={services.map((service) => ({
-              value: service.id.toString(),
+              value: service.id,
               label: service.name,
             }))}
-            value={watch("service_id")?.toString()}
-            onChange={(value) =>
-              setValue("service_id", value ? value.toString() : "")
+            value={watch("service_id") ? Number(watch("service_id")) : null}
+            onChange={
+              (value) =>
+                setValue("service_id", value !== null ? String(value) : "") // doit rester number ou null
             }
-            hideLabel={true}
+            //hideLabel={true}
           />
           <p className="text-red-500 text-sm min-h-[20px]">
             {errors.service_id?.message}

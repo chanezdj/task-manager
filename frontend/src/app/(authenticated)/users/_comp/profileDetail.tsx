@@ -1,30 +1,50 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { checkSession } from "@/actions/auth";
+import { checkSession, UserSession } from "@/actions/auth";
 import { getUserByIdAction } from "@/actions/users";
 import DetailsCard from "@/components/DetailCard";
 import { Briefcase, Users, Key, Shield, Lock } from "lucide-react";
-import { User } from "../model"; // Assure-toi que ce chemin pointe bien vers le type User
+import { User } from "../model";
 
 interface UserDetailsProps {
   userId?: number | null;
 }
+
+type GetUserByIdResponse = {
+  success: boolean;
+  data?: User;
+  error?: string;
+};
 
 export default function UserCard({ userId = null }: UserDetailsProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const permissions = user?.permissions ?? [];
   const roles = user?.roles ?? [];
+
   useEffect(() => {
     const fetchUserDetails = async () => {
+      setLoading(true);
       try {
-        const profile = userId
-          ? await getUserByIdAction(userId)
-          : await checkSession();
-        setUser((profile?.data?.data as User) || (profile as User));
+        if (userId) {
+          const profile = (await getUserByIdAction(
+            userId
+          )) as GetUserByIdResponse;
+          if (profile.success && profile.data) {
+            setUser(profile.data);
+          } else {
+            setUser(null);
+          }
+        } else {
+          const profile = (await checkSession()) as UserSession | null;
+          if (profile) {
+            setUser(profile as unknown as User); // Cast si les types UserSession et User sont compatibles
+          } else {
+            setUser(null);
+          }
+        }
       } catch (error) {
         console.error("Erreur lors de la récupération des informations", error);
+        setUser(null);
       } finally {
         setLoading(false);
       }

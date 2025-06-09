@@ -9,10 +9,10 @@ interface ApiErrorResponse {
   [key: string]: unknown;
 }
 export async function listTaskAction(
-  filters?: Record<string, string>,
+  filters = {},
   activityId?: number | string,
-  page = null,
-  perPage = null
+  page?: number,
+  perPage?: number
 ) {
   try {
     //console.log("📡 Appel API avec :", { filters, activityId, page, perPage });
@@ -22,7 +22,7 @@ export async function listTaskAction(
     return { success: true, data: response.data };
   } catch (err) {
     const error = err as AxiosError<ApiErrorResponse>;
-    console.error("❌ Erreur lors de la récupération des canaux :", error);
+    console.error("❌ Erreur lors de la récupération des TACHES :", error);
 
     if (error.response?.status === 403) {
       redirect("/errors/403");
@@ -32,7 +32,7 @@ export async function listTaskAction(
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors du chargement des canaux.",
+        "Erreur lors du chargement des TACHES.",
     };
   }
 }
@@ -44,7 +44,7 @@ export async function getTaskByIdAction(id: number | string) {
     return { success: true, data: response.data.data };
   } catch (err) {
     const error = err as AxiosError<ApiErrorResponse>;
-    console.error("❌ Erreur lors de la récupération des canaux :", error);
+    console.error("❌ Erreur lors de la récupération des TACHES :", error);
 
     if (error.response?.status === 403) {
       redirect("/errors/403");
@@ -54,7 +54,7 @@ export async function getTaskByIdAction(id: number | string) {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors du chargement des canaux.",
+        "Erreur lors du chargement des TACHES.",
     };
   }
 }
@@ -67,7 +67,7 @@ export async function updateTaskAction(id: number | string, taskData: object) {
     return { success: true, data: response.data };
   } catch (err) {
     const error = err as AxiosError<ApiErrorResponse>;
-    console.error("❌ Erreur lors de la récupération des canaux :", error);
+    console.error("❌ Erreur lors de la récupération des TACHES :", error);
 
     if (error.response?.status === 403) {
       redirect("/errors/403");
@@ -77,7 +77,7 @@ export async function updateTaskAction(id: number | string, taskData: object) {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors du chargement des canaux.",
+        "Erreur lors du chargement des TACHES.",
     };
   }
 }
@@ -90,7 +90,7 @@ export async function createTaskAction(taskData: object) {
     return { success: true, data: response.data };
   } catch (err) {
     const error = err as AxiosError<ApiErrorResponse>;
-    console.error("❌ Erreur lors de la récupération des canaux :", error);
+    console.error("❌ Erreur lors de la récupération des TACHES :", error);
 
     if (error.response?.status === 403) {
       redirect("/errors/403");
@@ -100,7 +100,7 @@ export async function createTaskAction(taskData: object) {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors du chargement des canaux.",
+        "Erreur lors du chargement des TACHES.",
     };
   }
 }
@@ -113,7 +113,7 @@ export async function deleteTaskAction(id: number | string) {
     return { success: true };
   } catch (err) {
     const error = err as AxiosError<ApiErrorResponse>;
-    console.error("❌ Erreur lors de la récupération des canaux :", error);
+    console.error("❌ Erreur lors de la récupération des TACHES :", error);
 
     if (error.response?.status === 403) {
       redirect("/errors/403");
@@ -123,7 +123,7 @@ export async function deleteTaskAction(id: number | string) {
       success: false,
       error:
         error.response?.data?.message ||
-        "Erreur lors du chargement des canaux.",
+        "Erreur lors du chargement des TACHES.",
     };
   }
 }

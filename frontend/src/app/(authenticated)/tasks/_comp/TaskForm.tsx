@@ -93,7 +93,9 @@ export default function TaskFormPage({
                         label: a.title,
                       }))}
                       value={selectedActivity}
-                      onChange={(value) => setValue("activity_id", value)}
+                      onChange={(value) =>
+                        setValue("activity_id", value as number)
+                      }
                       placeholder="Select activity"
                       menuPortalTarget={
                         typeof document !== "undefined" ? document.body : null
@@ -200,11 +202,11 @@ export default function TaskFormPage({
                     <Label htmlFor="user_id">Assigned User*</Label>
                     <SelectComponent
                       options={allUsers.map((u) => ({
-                        value: u.id,
+                        value: u.id as number,
                         label: `${u.firstname} ${u.lastname}`,
                       }))}
                       value={selectedUser}
-                      onChange={(value) => setValue("user_id", value)}
+                      onChange={(value) => setValue("user_id", value as number)}
                       placeholder="Select user"
                       menuPortalTarget={
                         typeof document !== "undefined" ? document.body : null
@@ -240,8 +242,10 @@ export default function TaskFormPage({
                       value: p.id,
                       label: p.name,
                     }))}
-                    value={selectedPriority}
-                    onChange={(value) => setValue("priority_id", value)}
+                    value={selectedPriority as number}
+                    onChange={(value) =>
+                      setValue("priority_id", value as number)
+                    }
                     placeholder="Select priority"
                     menuPortalTarget={
                       typeof document !== "undefined" ? document.body : null
@@ -279,7 +283,9 @@ export default function TaskFormPage({
                         label: s.name,
                       }))}
                       value={selectedStatus}
-                      onChange={(value) => setValue("status_id", value)}
+                      onChange={(value) =>
+                        setValue("status_id", value as number)
+                      }
                       placeholder="Select status"
                       menuPortalTarget={
                         typeof document !== "undefined" ? document.body : null
@@ -301,7 +307,9 @@ export default function TaskFormPage({
                       label: c.name,
                     }))}
                     value={selectedChannels ?? []}
-                    onChange={(values) => setValue("channels", values)}
+                    onChange={(values) =>
+                      setValue("channels", values as number[])
+                    }
                     placeholder="Select channels"
                     isMulti
                     menuPortalTarget={

@@ -6,11 +6,12 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
+import { ReactNode } from "react";
 
 interface TableHistoriqueProps {
   title: string;
   columns: string[];
-  data: string[][];
+  data: ReactNode[][];
 }
 
 export default function TableHistorique({

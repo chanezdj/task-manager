@@ -125,18 +125,18 @@ const UserFormFields = ({
                 label: service.name,
               }))}
               value={selectedService}
-              onChange={(value) => setValue("service_id", value)}
+              onChange={(value) => setValue("service_id", value as number)}
               placeholder="Select service"
               menuPortalTarget={document.body}
               menuPosition="fixed"
               className="w-full text-base"
-              styles={{
-                control: (provided) => ({
-                  ...provided,
-                  minHeight: "44px",
-                  height: "44px",
-                }),
-              }}
+              // styles={{
+              //   control: (provided: object) => ({
+              //     ...provided,
+              //     minHeight: "44px",
+              //     height: "44px",
+              //   }),
+              // }}
               error={errors.service_id?.message}
             />
           </div>

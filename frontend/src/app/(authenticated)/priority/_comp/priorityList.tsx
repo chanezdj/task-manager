@@ -37,6 +37,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import PriorityDialog from "./priorityDialog"; // Renommer le fichier en PriorityDialog
+import { PriorityType } from "../model";
 
 export default function PriorityList() {
   const { filteredPriorities, loading, error, search, setSearch } =
@@ -70,7 +71,7 @@ export default function PriorityList() {
     setOpenDialog(true);
   };
 
-  const openEditDialog = (priority) => {
+  const openEditDialog = (priority: PriorityType) => {
     setSelectedPriority(priority);
     setOpenDialog(true);
   };
@@ -111,11 +112,12 @@ export default function PriorityList() {
             {Object.keys(visibleColumns).map((key) => (
               <DropdownMenuCheckboxItem
                 key={key}
-                checked={visibleColumns[key]}
+                checked={visibleColumns[key as keyof typeof visibleColumns]}
                 onCheckedChange={() =>
                   setVisibleColumns((prev) => ({
                     ...prev,
-                    [key]: !prev[key],
+
+                    [key]: !prev[key as keyof typeof visibleColumns],
                   }))
                 }
               >

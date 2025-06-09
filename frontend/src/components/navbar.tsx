@@ -164,8 +164,8 @@ export function Navbar({ isSidebarOpen, setSidebarOpen }: NavbarProps) {
 
               <DropdownMenuSubContent
                 className="w-48"
-                side="bottom"
-                align="start"
+                //side="bottom"
+                //align="start"
               >
                 <DropdownMenuItem asChild>
                   <Link href="/users/MyProfile">

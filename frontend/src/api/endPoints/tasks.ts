@@ -10,10 +10,10 @@ export const END_POINTS = {
 
 export const TaskApi = {
   list: (
-    filters?: Record<string, string>,
+    filters?: Record<string, string | undefined>,
     activityId?: number | string,
-    page = null,
-    perPage = null
+    page?: number,
+    perPage?: number
   ) => {
     const params = {
       ...(page !== null ? { page } : {}),

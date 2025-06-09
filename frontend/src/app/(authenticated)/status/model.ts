@@ -8,4 +8,6 @@ export const StatusSchema = z.object({
 export type StatusData = z.infer<typeof StatusSchema>;
 export type StatusType = StatusData & {
   id: number; // Garantit que l'id est présent et de type number
+  created_at: string;
+  updated_at: string;
 };

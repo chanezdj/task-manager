@@ -43,7 +43,7 @@ export function useDashboard() {
 
   const [loadingByUser, setLoadingByUser] = useState(false);
   useEffect(() => {
-    if (user && user.service.id) {
+    if (user && user?.service?.id) {
       setserviceSelected(user.service.id);
     }
   }, [user]);
@@ -70,7 +70,9 @@ export function useDashboard() {
           getProjectByYearAction(year, selectedService),
           // AllByUserAction(year, userId),
 
-          listUsersAction(null, null, { service_id: selectedService }),
+          listUsersAction(undefined, undefined, {
+            service_id: selectedService,
+          }),
           listServiceAction(),
         ]);
         const ServicesData = ServicesRes.data.data;

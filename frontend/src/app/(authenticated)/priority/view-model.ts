@@ -12,7 +12,7 @@ import {
   deletePriorityAction,
 } from "@/actions/priorities"; // Assure-toi que ces actions sont bien définies
 
-import { PriorityData, PrioritySchema } from "./model";
+import { PriorityData, PrioritySchema, PriorityType } from "./model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/context/AuthContext";
@@ -65,8 +65,8 @@ export function usePriorityActions() {
 
 // 📌 Gestion de la liste des priorités
 export function usePriorityList() {
-  const [priorities, setPriorities] = useState<PriorityData[]>([]);
-  const [filteredPriorities, setFilteredPriorities] = useState<PriorityData[]>(
+  const [priorities, setPriorities] = useState<PriorityType[]>([]);
+  const [filteredPriorities, setFilteredPriorities] = useState<PriorityType[]>(
     []
   );
   const [loading, setLoading] = useState(true);

@@ -17,5 +17,12 @@ export type UserData = z.infer<typeof userSchema>;
 export type Role = {
   id: number;
   name: string;
-  permissions: string[];
+  permissions: Permissions[];
+};
+export type Permissions = {
+  description: string;
+  id: number;
+  name: string;
+
+  display_name?: string;
 };

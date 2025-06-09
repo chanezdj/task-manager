@@ -93,7 +93,7 @@ export default function TasksTable() {
   const exportData = filteredTasks.map((task) => ({
     ID: task.id,
     Title: task.title,
-    Type: task.activity?.type_activity.name ?? "",
+    Type: task.activity?.type_activity?.name ?? "",
     Activity: task.activity?.title,
     Description: task.description,
     StartDate: task.start_date,
@@ -190,7 +190,7 @@ export default function TasksTable() {
                 className="h-9 text-white bg-black"
                 onClick={() => {
                   Object.keys(filtersDraft).forEach((key) => {
-                    handleFilterChange(key, null);
+                    handleFilterChange(key, undefined);
                   });
                 }}
               >
@@ -254,7 +254,9 @@ export default function TasksTable() {
                   label: type.name,
                 }))}
                 value={filtersDraft.type_activity || null}
-                onChange={(value) => handleFilterChange("type_activity", value)}
+                onChange={(value) =>
+                  handleFilterChange("type_activity", value as number)
+                }
                 placeholder="Select type"
                 className="h-9 text-sm"
               />
@@ -264,11 +266,13 @@ export default function TasksTable() {
             <div className="space-y-1">
               <SelectComponent
                 options={allUsers.map((user) => ({
-                  value: user.id,
+                  value: user.id as number,
                   label: `${user.firstname} ${user.lastname}`,
                 }))}
                 value={filtersDraft.user_id || null}
-                onChange={(value) => handleFilterChange("user_id", value)}
+                onChange={(value) =>
+                  handleFilterChange("user_id", value as number)
+                }
                 placeholder="Select actor"
                 //isSearchable
                 className="h-9 text-sm"
@@ -283,7 +287,9 @@ export default function TasksTable() {
                   label: status.name,
                 }))}
                 value={filtersDraft.status_id || null}
-                onChange={(value) => handleFilterChange("status_id", value)}
+                onChange={(value) =>
+                  handleFilterChange("status_id", value as number)
+                }
                 placeholder="Select status"
                 className="h-9 text-sm"
               />
@@ -297,7 +303,9 @@ export default function TasksTable() {
                   label: Channel.name,
                 }))}
                 value={filtersDraft.channel_id || null}
-                onChange={(value) => handleFilterChange("channel_id", value)}
+                onChange={(value) =>
+                  handleFilterChange("channel_id", value as number)
+                }
                 placeholder="Select channel"
                 className="h-9 text-sm"
               />
@@ -305,11 +313,13 @@ export default function TasksTable() {
             <div className="space-y-1">
               <SelectComponent
                 options={allServices.map((service) => ({
-                  value: service.id,
+                  value: service.id as number,
                   label: service.name,
                 }))}
                 value={filtersDraft.service_id || null}
-                onChange={(value) => handleFilterChange("service_id", value)}
+                onChange={(value) =>
+                  handleFilterChange("service_id", value as number)
+                }
                 placeholder="Select service"
                 //isSearchable
                 className="h-10 text-sm"
@@ -405,12 +415,12 @@ export default function TasksTable() {
               {filteredTasks.map((task) => (
                 <TableRow
                   key={task.id}
-                  onClick={() => handleViewTask(task.id)}
+                  onClick={() => handleViewTask(task.id.toString())}
                   className="cursor-pointer hover:bg-gray-50"
                 >
                   {visibleColumns.type_activity && (
                     <TableCell className="text-sm">
-                      {task.activity?.type_activity.name ?? "Unassigned"}
+                      {task.activity?.type_activity?.name ?? "Unassigned"}
                     </TableCell>
                   )}
                   {visibleColumns.activity && (
@@ -484,7 +494,7 @@ export default function TasksTable() {
                   {visibleColumns.channels && (
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {task.channels?.length > 0 ? (
+                        {task.channels && task.channels.length > 0 ? (
                           task.channels.map((channel: ChannelType) => (
                             <Badge
                               key={`${task.id}-${channel.id}`}
@@ -533,7 +543,7 @@ export default function TasksTable() {
                                 <DropdownMenuItem
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleUpdateTask(task.id);
+                                    handleUpdateTask(task.id.toString());
                                   }}
                                   className="text-blue-500 text-sm"
                                 >
@@ -581,7 +591,7 @@ export default function TasksTable() {
           {taskToDelete && (
             <p>
               Are you sure you want to delete {taskToDelete.title} of activity{" "}
-              {taskToDelete?.activity.title} ?
+              {taskToDelete?.activity?.title} ?
             </p>
           )}
           <DialogFooter>
@@ -596,7 +606,7 @@ export default function TasksTable() {
               variant="destructive"
               onClick={() => {
                 if (taskToDelete) {
-                  handleDeleteTask(taskToDelete.id);
+                  handleDeleteTask(taskToDelete.id.toString());
                   setOpenDeleteDialog(false);
                   setTaskToDelete(null);
                 }

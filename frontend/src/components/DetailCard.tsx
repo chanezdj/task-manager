@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LucideIcon } from "lucide-react";
+import { JSX } from "react";
 
 interface DetailsCardProps {
   title: string;

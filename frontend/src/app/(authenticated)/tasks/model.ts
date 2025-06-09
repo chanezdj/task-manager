@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { ChannelType } from "../channel/model";
+import { PriorityType } from "../priority/model";
+import { StatusType } from "../status/model";
 
 export const taskSchema = z
   .object({
@@ -38,16 +41,9 @@ export type TaskType = {
     lastname: string;
   } | null;
 
-  status?: {
-    id: number;
-    name: string;
-    color: string;
-  } | null;
+  status?: StatusType | null;
 
-  priority?: {
-    id: number;
-    name: string;
-  } | null;
+  priority?: PriorityType | null;
 
   activity?: {
     id: number;
@@ -62,13 +58,7 @@ export type TaskType = {
     service_id?: number | null;
   } | null;
 
-  channels?: {
-    id: number;
-    name: string;
-  }[];
-
-  created_at: string;
-  updated_at: string;
+  channels?: ChannelType[] | null;
 
   users_history?: {
     id: number;

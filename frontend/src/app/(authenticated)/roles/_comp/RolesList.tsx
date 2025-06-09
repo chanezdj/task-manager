@@ -53,6 +53,7 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
+import { Permissions } from "../model";
 
 export default function RoleList() {
   const {
@@ -78,11 +79,6 @@ export default function RoleList() {
     showActionsColumn,
     canCreate,
   } = useRoleActions();
-  interface Permission {
-    id: number;
-    name: string;
-    display_name?: string; // optionnel
-  }
 
   const [visibleColumns, setVisibleColumns] = useState({
     ID: true,
@@ -103,10 +99,10 @@ export default function RoleList() {
 
   // Fonction pour grouper les permissions par catégorie
   const groupPermissionsByCategory = (
-    permissions: Permission[]
-  ): Record<string, Permission[]> => {
+    permissions: Permissions[]
+  ): Record<string, Permissions[]> => {
     return permissions.reduce(
-      (acc: Record<string, Permission[]>, permission) => {
+      (acc: Record<string, Permissions[]>, permission) => {
         const category = permission.display_name || "Other";
         if (!acc[category]) {
           acc[category] = [];
@@ -119,7 +115,7 @@ export default function RoleList() {
   };
 
   // Fonction pour afficher les permissions de manière compacte
-  const renderCompactPermissions = (permissions) => {
+  const renderCompactPermissions = (permissions: Permissions[]) => {
     const firstThree = permissions.slice(0, 3);
     const remainingCount = permissions.length - 3;
 
@@ -160,7 +156,7 @@ export default function RoleList() {
   };
 
   // Fonction pour afficher toutes les permissions organisées
-  const renderExpandedPermissions = (permissions) => {
+  const renderExpandedPermissions = (permissions: Permissions[]) => {
     const groupedPermissions = groupPermissionsByCategory(permissions);
 
     return (
@@ -232,7 +228,9 @@ export default function RoleList() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {Object.keys(visibleColumns).map((key) => (
+                {(
+                  Object.keys(visibleColumns) as (keyof typeof visibleColumns)[]
+                ).map((key) => (
                   <DropdownMenuCheckboxItem
                     key={key}
                     checked={visibleColumns[key]}
@@ -373,7 +371,7 @@ export default function RoleList() {
                                 <DropdownMenuItem
                                   onClick={() => {
                                     setDeletedRole(role);
-                                    confirmDeleteRole(role);
+                                    confirmDeleteRole(role.id);
                                   }}
                                   className="cursor-pointer"
                                 >

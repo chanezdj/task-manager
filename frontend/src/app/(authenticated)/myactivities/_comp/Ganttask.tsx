@@ -1,11 +1,13 @@
 "use client";
 import React from "react";
-import { Gantt } from "gantt-task-react";
+import { Gantt, ViewMode } from "gantt-task-react";
 import "gantt-task-react/dist/index.css";
 import { useGanttTask } from "../view-model";
 import TaskTooltip from "./TaskTooltip";
-
-const GanttChart = ({ activityId }) => {
+interface GanttChartProps {
+  activityId: string;
+}
+const GanttChart = ({ activityId }: GanttChartProps) => {
   const { ganttasks, loading, error, dataFetched, handleViewTask } =
     useGanttTask(activityId);
 
@@ -29,24 +31,15 @@ const GanttChart = ({ activityId }) => {
           <Gantt
             tasks={ganttasks}
             TooltipContent={TaskTooltip}
-            columnWidth={20} // Largeur très réduite
-            locale="eng"
+            columnWidth={20}
+            locale="en"
             barFill={80}
             barCornerRadius={2}
             fontSize="10px"
-            dateFormat={{
-              day: "numeric", // Seulement le numéro du jour
-              month: "", // Masque le mois
-              year: "", // Masque l'année
-              weekday: "", // Masque le jour de la semaine
-            }}
             headerHeight={0}
-            listCellWidth="120px" // Colonne étroite pour les noms
-            listCellRenderer={({ task }) => (
-              <span className="text-xs truncate">{task.name}</span>
-            )}
+            listCellWidth="120px"
             onClick={(task) => handleViewTask(task.id)}
-            viewMode="Day"
+            viewMode={ViewMode.Day}
           />
         </div>
         //</div>

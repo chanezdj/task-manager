@@ -26,6 +26,7 @@ interface TaskDetailsProps {
 interface TaskHistoryItem {
   id: number;
   name: string;
+  color: string;
   changed_at: string;
 }
 

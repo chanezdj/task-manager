@@ -6,11 +6,13 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import tinycolor from "tinycolor2";
+import { TaskType } from "../tasks/model";
 
-export function useGanttTask(activityId) {
+export function useGanttTask(activityId: string) {
   const [ganttasks, setGantTasks] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<Error | null>(null);
+
   const [dataFetched, setDataFetched] = useState(false);
   useEffect(() => {
     if (!activityId) return;
@@ -28,50 +30,55 @@ export function useGanttTask(activityId) {
         if (!result?.data.data || !Array.isArray(result.data.data)) {
           throw new Error("Les données de l'API sont invalides ou vides.");
         }
-        console.log(result.data.data);
-        const formattedTasks = result.data.data.map((task, index) => {
-          const startDate = task.start_date
-            ? new Date(task.start_date)
-            : new Date();
-          const endDate = task.end_date
-            ? new Date(task.end_date)
-            : task.due_date
-            ? new Date(task.due_date)
-            : new Date();
+        //console.log(result.data.data);
+        const formattedTasks = result.data.data.map(
+          (task: TaskType, index: number | string) => {
+            const startDate = task.start_date
+              ? new Date(task.start_date)
+              : new Date();
+            const endDate = task.end_date
+              ? new Date(task.end_date)
+              : task.due_date
+              ? new Date(task.due_date)
+              : new Date();
 
-          const duration = Math.ceil(
-            (endDate - startDate) / (1000 * 60 * 60 * 24)
-          );
+            const duration = Math.ceil(
+              (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
+            );
 
-          const taskColor = task.status.color;
-          const darkerColor = tinycolor(taskColor).darken(20).toString();
-          return {
-            id: task.id || index,
-            name: task.title || "Sans titre",
-            start: startDate,
-            end: endDate,
-            progress: task.progress ?? 0,
-            type: "task",
-            duration,
-            userFirstname: task.user?.firstname || "Inconnu",
-            userLastname: task.user?.lastname || "Inconnu",
-            channels: Array.isArray(task.channels)
-              ? task.channels.map((ch) => ch.name).join(", ")
-              : "Non spécifié",
-            styles: {
-              backgroundColor: taskColor,
-              progressColor: darkerColor,
-              textColor: "#ffffff",
-            },
-          };
-        });
+            const taskColor = task.status?.color;
+            const darkerColor = tinycolor(taskColor).darken(20).toString();
+            return {
+              id: task.id || index,
+              name: task.title || "Sans titre",
+              start: startDate,
+              end: endDate,
+              progress: task.progress ?? 0,
+              type: "task",
+              duration,
+              userFirstname: task.user?.firstname || "Inconnu",
+              userLastname: task.user?.lastname || "Inconnu",
+              channels: Array.isArray(task.channels)
+                ? task.channels.map((ch) => ch.name).join(", ")
+                : "Non spécifié",
+              styles: {
+                backgroundColor: taskColor,
+                progressColor: darkerColor,
+                textColor: "#ffffff",
+              },
+            };
+          }
+        );
 
         setGantTasks(formattedTasks);
         console.log("formatted", formattedTasks);
         setDataFetched(true);
       } catch (err) {
-        console.error("❌ Erreur lors du chargement des tâches :", err);
-        setError(err);
+        if (err instanceof Error) {
+          setError(err);
+        } else {
+          setError(new Error("Erreur inconnue"));
+        }
       } finally {
         setLoading(false);
       }
@@ -95,10 +102,10 @@ export function useGanttTask(activityId) {
   };
 }
 
-export const useTasks = (activityId) => {
-  const [detailTask, setDetailTask] = useState([]);
+export const useTasks = (activityId: string) => {
+  const [detailTask, setDetailTask] = useState(<TaskType[]>[]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [dataFetched, setDataFetched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
@@ -139,8 +146,11 @@ export const useTasks = (activityId) => {
 
         setDataFetched(true);
       } catch (err) {
-        console.error("❌ Erreur lors du chargement des tâches :", err);
-        setError(err);
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Erreur inconnue");
+        }
       } finally {
         setLoading(false);
       }

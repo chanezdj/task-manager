@@ -17,6 +17,7 @@ import {
   listRolesAction,
 } from "@/actions/roles";
 import { useAuth } from "@/context/AuthContext";
+import { Permissions, Role } from "./model";
 
 // 📌 Gestion des actions sur les rôles
 export function useRoleActions() {
@@ -126,11 +127,10 @@ export function useRoleList() {
 // Hook pour gérer le formulaire de création/mise à jour d'un rôle
 export function useRoleForm() {
   const { id } = useParams();
+  const effectiveId = id?.toString();
   const router = useRouter();
   const isUpdate = !!id;
-  const [allPermissions, setAllPermissions] = useState<
-    { id: number; name: string }[]
-  >([]);
+  const [allPermissions, setAllPermissions] = useState<Permissions[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const {
@@ -158,10 +158,10 @@ export function useRoleForm() {
         //console.log("Permissions récupérées", permissionsRes.data);
 
         // Si c'est une mise à jour, charger les données du rôle
-        if (isUpdate) {
-          const roleRes = await getRoleByIdAction(id);
+        if (isUpdate && effectiveId) {
+          const roleRes = await getRoleByIdAction(effectiveId);
           const roleData = roleRes.data.data;
-          console.log(roleData.permissions);
+          //console.log(roleData.permissions);
 
           setValue("name", roleData.name);
           setValue(
@@ -177,12 +177,12 @@ export function useRoleForm() {
     }
 
     fetchData();
-  }, [id, isUpdate, setValue]);
+  }, [id, isUpdate, setValue, effectiveId]);
 
   async function onSubmit(data: RoleData) {
     try {
-      if (isUpdate) {
-        await updateRoleAction(id, data);
+      if (isUpdate && effectiveId) {
+        await updateRoleAction(effectiveId, data);
       } else {
         await createRoleAction(data);
       }

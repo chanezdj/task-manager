@@ -38,6 +38,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import WeightDialog from "./weightDialog";
+import { Weight } from "../model";
 
 export default function WeightList() {
   const { filteredWeights, loading, error, search, setSearch } =
@@ -63,17 +64,14 @@ export default function WeightList() {
   });
 
   const [openDialog, setOpenDialog] = useState(false);
-  const [selectedWeight, setSelectedWeight] = useState<{
-    id: number;
-    name: string;
-  } | null>(null);
+  const [selectedWeight, setSelectedWeight] = useState<Weight | null>(null);
 
   const openCreateDialog = () => {
     setSelectedWeight(null);
     setOpenDialog(true);
   };
 
-  const openEditDialog = (weight) => {
+  const openEditDialog = (weight: Weight) => {
     setSelectedWeight(weight);
     setOpenDialog(true);
   };
@@ -110,7 +108,9 @@ export default function WeightList() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns).map((key) => (
+            {(
+              Object.keys(visibleColumns) as (keyof typeof visibleColumns)[]
+            ).map((key) => (
               <DropdownMenuCheckboxItem
                 key={key}
                 checked={visibleColumns[key]}

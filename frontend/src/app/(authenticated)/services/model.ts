@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export interface User {
+  avatar: string | undefined;
   id: number;
   email: string;
   firstname: string;

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { useState } from "react";
+import { JSX, useState } from "react";
 import { usePathname } from "next/navigation";
 import DjezzyLogo from "./ui/DjezzyLogo";
 
@@ -127,7 +127,8 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
         )}
       >
         <div className="h-16 flex items-center px-4 space-x-14">
-          <DjezzyLogo className="w-8 h-8" />
+          <DjezzyLogo //className="w-8 h-8"
+          />
           <span
             className={cn(
               "text-lg font-bold  text-gray-700 transition-opacity duration-300 whitespace-nowrap overflow-hidden",

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { listNotificationsAction, markAsSeenAction } from "@/actions/users";
+import { Notification } from "./model";
 
 export const useNotificationsViewModel = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -13,7 +14,7 @@ export const useNotificationsViewModel = () => {
     setIsLoading(true);
     try {
       const result = await listNotificationsAction();
-      console.log("🔍 Notifications reçues :", result); // DEBUG
+      //console.log("🔍 Notifications reçues :", result); // DEBUG
       if (result.success) {
         setNotifications(result.data.notifications);
         setUnreadCount(result.data.unread_count);
@@ -32,11 +33,11 @@ export const useNotificationsViewModel = () => {
   }, [fetchNotifications]);
 
   const handleMarkAsSeen = async (id: string, url?: string) => {
-    window.location.href = url;
+    window.location.href = url as string;
 
     const result = await markAsSeenAction(id);
     if (result.success) {
-      console.log("✅ Notification mise à jour !");
+      //console.log("✅ Notification mise à jour !");
       // Rafraîchir la liste des notifications
       fetchNotifications();
     } else {

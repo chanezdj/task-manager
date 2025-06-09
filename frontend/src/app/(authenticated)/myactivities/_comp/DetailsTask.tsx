@@ -61,7 +61,7 @@ export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
     nextPage,
     setCurrentPage,
     totalPages,
-  } = useTasks(activityId);
+  } = useTasks(activityId.toString());
   const { user, loadingp } = useAuth();
 
   return (
@@ -126,7 +126,7 @@ export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
               {detailTask.map((task) => (
                 <TableRow
                   key={task.id}
-                  onClick={() => handleViewTask(task.id)}
+                  onClick={() => handleViewTask(task.id.toString())}
                   className="cursor-pointer hover:bg-gray-50"
                 >
                   <TableCell className="font-medium">{task.title}</TableCell>
@@ -159,7 +159,7 @@ export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
 
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                      {task.channels?.length > 0 ? (
+                      {task?.channels?.length && task?.channels?.length > 0 ? (
                         task.channels.map((channel) => (
                           <Badge
                             key={channel.id}
@@ -197,7 +197,7 @@ export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
 
                   <TableCell className="text-right">
                     {!loadingp &&
-                      user.id == task.user.id &&
+                      user?.id == task?.user?.id &&
                       canEdit &&
                       canDelete && (
                         <DropdownMenu>
@@ -214,7 +214,7 @@ export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleUpdateTask(task.id);
+                                  handleUpdateTask(task.id.toString());
                                 }}
                               >
                                 <Edit className="w-4 h-4 mr-2" />
@@ -270,7 +270,7 @@ export default function DetailsTasks({ activityId }: ActivityDetailsProps) {
               variant="destructive"
               onClick={() => {
                 if (taskToDelete) {
-                  handleDeleteTask(taskToDelete.id);
+                  handleDeleteTask(taskToDelete.id.toString());
                   setOpenDeleteDialog(false);
                   setTaskToDelete(null);
                 }

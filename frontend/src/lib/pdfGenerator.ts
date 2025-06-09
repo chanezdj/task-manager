@@ -53,10 +53,10 @@ export async function generateActivityReport(activityId: number) {
   // Colors
   // const primaryColor = [41, 128, 185];
   // const secondaryColor = [52, 152, 219];
-  const lightGray = [245, 245, 245];
-  const darkGray = [64, 64, 64];
-  const white = [255, 255, 255];
-  const blackColor = [0, 0, 0];
+  const lightGray: [number, number, number] = [245, 245, 245];
+  const darkGray: [number, number, number] = [64, 64, 64];
+  const white: [number, number, number] = [255, 255, 255];
+  const blackColor: [number, number, number] = [0, 0, 0];
 
   // Helper function to set text color
   const setTextColor = (color: number[]) => {

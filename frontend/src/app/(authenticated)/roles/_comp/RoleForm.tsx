@@ -53,7 +53,7 @@ export default function RoleFormPage() {
   };
 
   const groupedPermissions = allPermissionsArray.reduce((acc, permission) => {
-    const group = permission.display_name;
+    const group = permission.display_name || "Other";
     if (!acc[group]) {
       acc[group] = [];
     }
