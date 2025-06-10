@@ -305,7 +305,7 @@ export function useTaskAction() {
 export function useUpdateTask() {
   const { id, taskId } = useParams();
   const stringId = id?.toString();
-  const stringTaskId = id?.toString();
+  const stringTaskId = taskId?.toString();
   const isUpdate = !!taskId;
 
   const router = useRouter();

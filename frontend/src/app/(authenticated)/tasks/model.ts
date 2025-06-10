@@ -22,7 +22,17 @@ export const taskSchema = z
   .refine((data) => new Date(data.due_date) >= new Date(data.start_date), {
     message: "Start date should be before or equal to the due date",
     path: ["due_date"], // Attach the error to the "due_date" field
-  });
+  })
+  .refine(
+    (data) =>
+      data.end_date === null ||
+      data.end_date === undefined ||
+      new Date(data.end_date) >= new Date(data.start_date),
+    {
+      message: "End date must be after or equal to start date",
+      path: ["end_date"],
+    }
+  );
 
 export type TaskData = z.infer<typeof taskSchema>;
 export type TaskType = {

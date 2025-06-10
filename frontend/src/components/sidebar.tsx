@@ -14,6 +14,7 @@ import {
   FileCheck2,
   FolderKanban,
   Gauge,
+  ArrowUpCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -86,7 +87,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
     {
       href: "/typeActivities",
       icon: <ClipboardList size={20} />,
-      label: "Programs Types",
+      label: "Activity Types",
     },
 
     {
@@ -104,11 +105,11 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
       icon: <GitBranch size={20} />,
       label: "Channels",
     },
-    /*{
+    {
       href: "/priority",
       icon: <ArrowUpCircle size={20} />,
       label: "Priorities",
-    },*/
+    },
   ];
 
   return (
