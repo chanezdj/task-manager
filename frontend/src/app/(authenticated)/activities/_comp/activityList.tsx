@@ -248,12 +248,9 @@ export default function ActivityList() {
                   value: type.id,
                   label: type.name,
                 }))}
-                value={filtersDraft.typeActivity_id || null}
+                value={filtersDraft.typeActivity_id ?? null}
                 onChange={(value) =>
-                  handleFilterChange(
-                    "typeActivity_id",
-                    value !== null ? String(value) : null
-                  )
+                  handleFilterChange("typeActivity_id", value)
                 }
                 placeholder="Select type"
                 className="h-9 text-sm"
@@ -268,12 +265,7 @@ export default function ActivityList() {
                   label: service.name,
                 }))}
                 value={filtersDraft.service_id || null}
-                onChange={(value) =>
-                  handleFilterChange(
-                    "service_id",
-                    value !== null ? String(value) : null
-                  )
-                }
+                onChange={(value) => handleFilterChange("service_id", value)}
                 placeholder="Select service"
                 //isSearchable
                 className="h-9 text-sm"
@@ -288,12 +280,7 @@ export default function ActivityList() {
                   label: status.name,
                 }))}
                 value={filtersDraft.status_id || null}
-                onChange={(value) =>
-                  handleFilterChange(
-                    "status_id",
-                    value !== null ? String(value) : null
-                  )
-                }
+                onChange={(value) => handleFilterChange("status_id", value)}
                 placeholder="Select status"
                 className="h-9 text-sm"
               />

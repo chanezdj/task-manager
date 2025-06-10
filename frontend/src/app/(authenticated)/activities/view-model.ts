@@ -186,15 +186,26 @@ export function useActivityList(typeFilter?: string) {
   };
   const handleFilterChange = (
     key: string | "date",
-    value: string | "date" | null
+    value: number | number[] | null | string
   ) => {
     setFiltersDraft((prev) => {
       if (key === "date") {
-        const date = value ? new Date(value) : new Date(); // si null → date actuelle
+        let date: Date;
+
+        if (Array.isArray(value)) {
+          // Si c'est un tableau [year, month], on l'utilise pour construire la date
+          const [year, month] = value;
+          date = new Date(year, month - 1); // mois en JS commence à 0
+        } else if (value !== null) {
+          date = new Date(value); // string ou number
+        } else {
+          date = new Date(); // valeur par défaut : maintenant
+        }
+
         return {
           ...prev,
-          month: (date.getMonth() + 1).toString(), // string attendue
-          year: date.getFullYear(), // number attendu
+          month: (date.getMonth() + 1).toString(), // +1 pour avoir le vrai mois
+          year: date.getFullYear(),
         };
       }
 

@@ -58,9 +58,15 @@ export function useGanttTask(activityId: string) {
               duration,
               userFirstname: task.user?.firstname || "Inconnu",
               userLastname: task.user?.lastname || "Inconnu",
-              channels: Array.isArray(task.channels)
-                ? task.channels.map((ch) => ch.name).join(", ")
-                : "Non spécifié",
+
+              channels:
+                Array.isArray(task.channels) &&
+                task.channels.every(
+                  (ch) => typeof ch === "object" && "name" in ch
+                )
+                  ? task.channels.map((ch) => ch.name).join(", ")
+                  : "Non spécifié",
+
               styles: {
                 backgroundColor: taskColor,
                 progressColor: darkerColor,
@@ -71,7 +77,7 @@ export function useGanttTask(activityId: string) {
         );
 
         setGantTasks(formattedTasks);
-        console.log("formatted", formattedTasks);
+        //console.log("formatted", formattedTasks);
         setDataFetched(true);
       } catch (err) {
         if (err instanceof Error) {

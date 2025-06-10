@@ -42,7 +42,7 @@ const TaskTooltip: React.FC<TaskTooltipProps> = ({
       </p>
       <p>
         <strong>Channels:</strong>{" "}
-        {task.channels && task.channels.length > 0
+        {Array.isArray(task.channels) && task.channels.length > 0
           ? task.channels.map((ch) => ch.name).join(", ")
           : "None"}
       </p>
