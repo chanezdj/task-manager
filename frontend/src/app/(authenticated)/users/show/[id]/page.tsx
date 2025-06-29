@@ -4,7 +4,7 @@ import UserDetails from "@/app/(authenticated)/users/_comp/profileDetail";
 
 export default function UserShow() {
   const params = useParams(); // Récupère l'ID depuis l'URL
-  const userId = params.id ? parseInt(params.id as string, 10) : null;
+  const userId = typeof params === "string" ? parseInt(params, 10) : null;
 
   return <UserDetails userId={userId} />;
 }

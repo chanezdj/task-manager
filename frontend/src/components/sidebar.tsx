@@ -136,7 +136,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
               !isOpen && "opacity-0 hidden"
             )}
           >
-            Planit Djezzy
+            Planit
           </span>
         </div>
       </div>
